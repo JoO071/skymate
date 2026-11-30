@@ -1,16 +1,50 @@
-# React + Vite
+# Skymate (Travel Explorer) - frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite + Tailwind CSS v4. Frontend only: there is no backend in this repo.
+All data that would come from a server is mock data, and every server call goes through one file: `src/api/client.ts`.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+```
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Pages: onboarding, home, explore, regions, destination, place, trips (list, new, detail), map, my travels (journal), translator, food, notifications, profile, account (sign in / register), community.
+- Language switch: English (US flag) and Arabic (Saudi flag), with right-to-left layout for Arabic. The choice is saved on the device.
+- After sign in or register, the home page greets the user by name ("Welcome, Yousef" / "مرحبا يوسف").
+- Mobile first: bottom navigation on phones, sidebar on desktop, works on tablet and PC.
+- Dark theme, and data (saved places, trips, journal) kept in localStorage.
 
-## Expanding the Oxlint configuration
+## Folder structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```
+src/
+  api/          client.ts - the only place that talks to a backend (mock now)
+  components/
+    layout/     AppShell, language switch, navigation items
+    ui/         Button, fields, cards, photo, flag, stars
+  data/         mock content (JSON) + types + phrasebook
+  hooks/        useAuth
+  i18n/         en.ts, ar.ts, provider (language + direction)
+  lib/          small helpers (class names, trip maths)
+  pages/        one file per route
+  store/        appStore.ts - app state saved in localStorage
+  styles/       index.css - design tokens and Tailwind setup
+```
+
+## Connecting your backend
+
+Open `src/api/client.ts`:
+
+1. Set `USE_MOCK = false` and set `API_BASE_URL`.
+2. Each function (`login`, `register`, `logout`, `listCommunitySpots`, `submitCommunitySpot`, `translate`) already has the call it would make. Match the paths and response shapes to your backend, or change them.
+
+Saved places, trips and journal currently live in `src/store/appStore.ts` (localStorage). Move those to API calls the same way when your backend supports them.
+
+## Adding the files to an existing repo
+
+Do not delete the old repo. Copy this project's files in on a new branch, review, then merge. See the steps in the chat message that came with this repo.
