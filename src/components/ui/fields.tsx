@@ -18,5 +18,5 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn("h-11 rounded-full border bg-card px-4 text-sm", className)} {...props} />;
+  return <select className={cn("h-11 max-w-full rounded-full border bg-card px-4 text-sm", className)} {...props} />;
 }

@@ -134,7 +134,7 @@ export function TravelsPage() {
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-semibold">{m.travels.journal}</h2>
-          <Select aria-label={m.travels.journalFilter} value={scope} onChange={(e) => setScope(e.target.value)}>
+          <Select aria-label={m.travels.journalFilter} className="max-w-full" value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value="all">{m.travels.allPlaces}</option>
             {places.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
           </Select>
@@ -176,7 +176,9 @@ export function TravelsPage() {
                   <div>
                     <p className="text-xs text-muted-foreground">{visit.date} · {getDestination(place!.destinationId)?.name}</p>
                     <p className="font-semibold">{place!.name}</p>
-                    <span className="flex items-center gap-1 text-sm"><Star className="h-3 w-3 fill-sun text-sun" />{visit.rating}/5</span>
+                    {typeof visit.rating === "number" && (
+                      <span className="flex items-center gap-1 text-sm"><Star className="h-3 w-3 fill-sun text-sun" />{visit.rating}/5</span>
+                    )}
                   </div>
                 </Link>
               </li>
