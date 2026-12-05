@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, CircleMarker, Popup, AttributionControl } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { getDestination, places } from "../data";
 import { useAppState } from "../store/appStore";
@@ -29,7 +29,7 @@ export function PlacesMap({
   onSelect?: (placeId: string) => void;
   selectedId?: string | null;
 }) {
-  const { m } = useI18n();
+  const { m, dir } = useI18n();
   const visits = useAppState((s) => s.visits);
   const saved = useAppState((s) => s.saved);
   const journal = useAppState((s) => s.journal);
@@ -71,7 +71,8 @@ export function PlacesMap({
           ))}
         </div>
       )}
-      <MapContainer key={`${center[0]},${center[1]},${zoom}`} center={center} zoom={zoom} scrollWheelZoom className="h-full min-h-[320px] w-full">
+      <MapContainer key={`${center[0]},${center[1]},${zoom}`} center={center} zoom={zoom} scrollWheelZoom attributionControl={false} className="h-full min-h-[320px] w-full">
+        <AttributionControl position={dir === "rtl" ? "bottomleft" : "bottomright"} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
