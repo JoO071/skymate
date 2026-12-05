@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, Clock, Info, Star, Trash2, Wallet } from "lucide-react";
+import { ArrowLeft, Bookmark, Clock, Info, Navigation, Star, Trash2, Wallet } from "lucide-react";
 import { categories, placeCost, getDestination, getPlace } from "../data";
 import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
@@ -50,17 +50,22 @@ export function PlacePage() {
           </div>
         </div>
         <div className="space-y-5 lg:col-span-2">
-          <p className="text-sm font-semibold text-teal">{categories.find((c) => c.id === place.category)?.label ?? place.category}</p>
+          <p className="text-sm font-semibold text-teal">
+            {categories.find((c) => c.id === place.category)?.emoji} {categories.find((c) => c.id === place.category)?.label ?? place.category} · {destination?.name}
+          </p>
           <h1 className="mt-1 text-4xl font-semibold">{place.name}</h1>
           <p className="text-muted-foreground">{place.description}</p>
           <div className="grid grid-cols-3 gap-2 text-center text-sm">
-            <div className="rounded-2xl bg-card p-3 shadow-soft"><Star className="mx-auto mb-1 h-4 w-4 fill-sun text-sun" />{place.rating.toFixed(1)}</div>
-            <div className="rounded-2xl bg-card p-3 shadow-soft"><Clock className="mx-auto mb-1 h-4 w-4 text-teal" />{lang === "ar" ? `${place.hours} س` : `${place.hours} h`}</div>
+            <div className="rounded-2xl bg-card p-3 shadow-soft"><Star className="mx-auto mb-1 h-4 w-4 fill-sun text-sun" />{place.rating ? place.rating.toFixed(1) : "—"}</div>
+            <div className="rounded-2xl bg-card p-3 shadow-soft"><Clock className="mx-auto mb-1 h-4 w-4 text-teal" />{place.hours > 0 ? (lang === "ar" ? `${place.hours} س` : `${place.hours} h`) : m.place.notListed}</div>
             <div className="rounded-2xl bg-card p-3 shadow-soft"><Wallet className="mx-auto mb-1 h-4 w-4 text-teal" />{placeCost(place)}</div>
           </div>
           <p className="text-xs text-muted-foreground">{m.common.indicative}</p>
           <p className="flex gap-2 rounded-2xl bg-accent p-4 text-sm text-accent-foreground"><Info className="h-4 w-4 shrink-0" /> {place.tip}</p>
           <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <a href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}`} target="_blank" rel="noreferrer"><Navigation />{m.place.directions}</a>
+            </Button>
             <Button asChild variant="outline"><Link to={`/map?destination=${place.destinationId}`}>{m.common.showOnMap}</Link></Button>
             <Button variant={saved ? "secondary" : "default"} onClick={() => actions.toggleSaved(place.id)}>
               <Bookmark className={saved ? "fill-sun text-sun" : ""} /> {saved ? m.place.saved : m.place.save}

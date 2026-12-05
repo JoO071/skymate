@@ -61,6 +61,7 @@ export const en = {
     activities: "Activities", placesToSee: "Places to see", dishes: "Local dishes", unavailable: "Destination unavailable.", budget: "Daily budget",
   },
   place: {
+    notListed: "Not listed", directions: "Directions",
     unavailable: "Place unavailable", visited: "Visited", yourRating: "Your rating", date: "Date", notes: "Notes",
     notesPlaceholder: "Opening hours, who to ask, what to wear…", saveNote: "Save note", memories: "Your memories here", addMemory: "Add memory",
     reviews: "Your reviews", reviewPlaceholder: "What should other travellers know?", postReview: "Post review", save: "Save to bucket list", saved: "Saved",

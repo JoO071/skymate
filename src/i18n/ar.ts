@@ -63,6 +63,7 @@ export const ar: Messages = {
     activities: "الأنشطة", placesToSee: "أماكن للزيارة", dishes: "أطباق محلية", unavailable: "الوجهة غير متاحة.", budget: "الميزانية اليومية",
   },
   place: {
+    notListed: "غير مذكور", directions: "الاتجاهات",
     unavailable: "المكان غير متاح", visited: "تمت الزيارة", yourRating: "تقييمك", date: "التاريخ", notes: "ملاحظات",
     notesPlaceholder: "مواعيد العمل، من تسأل، ماذا ترتدي…", saveNote: "حفظ الملاحظة", memories: "ذكرياتك هنا", addMemory: "إضافة ذكرى",
     reviews: "تقييماتك", reviewPlaceholder: "ماذا يجب أن يعرف المسافرون الآخرون؟", postReview: "نشر التقييم", save: "حفظ في قائمة الأمنيات", saved: "تم الحفظ",
