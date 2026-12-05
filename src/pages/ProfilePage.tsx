@@ -96,109 +96,62 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <PageHeader title={m.profile.title} />
+    <div className="mx-auto max-w-3xl space-y-8">
+      <PageHeader eyebrow={m.profile.eyebrow} title={m.profile.title} />
 
-      <Card className="overflow-hidden p-0">
+      <section className="space-y-4">
         <div
-          className="h-32 w-full bg-gradient-to-br from-teal to-ocean bg-cover bg-center"
+          className="h-40 overflow-hidden rounded-lg bg-secondary bg-cover bg-center"
           style={s.cover ? { backgroundImage: `url(${s.cover})` } : undefined}
         />
-        <div className="-mt-10 flex items-end gap-4 px-5">
-          <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-3xl font-bold text-primary-foreground ring-4 ring-card">
+        <div className="flex items-center gap-4">
+          <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-primary font-display text-3xl text-primary-foreground">
             {s.avatar ? <img src={s.avatar} alt="" className="h-full w-full object-cover" /> : (s.name || "T").slice(0, 1).toUpperCase()}
           </div>
-          <div className="pb-1">
-            <p className="text-xl font-semibold">{s.name || m.profile.name}</p>
-            <p className="text-sm text-muted-foreground">{fill(m.home.level, { n: Math.floor(xp / 500) + 1 })} · {xp} XP</p>
+          <div>
+            <p className="font-display text-xl">{s.name || m.profile.name}</p>
+            <p className="text-sm text-teal">{fill(m.home.level, { n: Math.floor(xp / 500) + 1 })} · {xp} XP</p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 px-5 py-4">
+        <div className="flex flex-wrap gap-2">
           <FilePick label={m.profile.avatar} onPick={(url) => actions.update({ avatar: url })} />
           <FilePick label={m.profile.cover} onPick={(url) => actions.update({ cover: url })} />
         </div>
-      </Card>
+        <label className="block text-sm">{m.profile.name}<Input className="mt-1" aria-label={m.profile.name} value={s.name} onChange={(e) => actions.update({ name: e.target.value })} /></label>
+        <label className="block text-sm">{m.profile.bio}<Textarea className="mt-1" aria-label={m.profile.bio} placeholder={m.profile.bioPlaceholder} value={s.bio} onChange={(e) => actions.update({ bio: e.target.value })} /></label>
+      </section>
 
-      <Card>
-        <h2 className="mb-3 text-xl font-semibold">{m.profile.analytics}</h2>
-        <div className="grid grid-cols-3 gap-3">
-          {counters.map((c) => (
-            <div key={c.label} className="rounded-2xl bg-muted p-3 text-center">
-              <p className="text-2xl font-semibold text-primary">{c.value}</p>
-              <p className="text-xs text-muted-foreground">{c.label}</p>
-            </div>
-          ))}
-        </div>
-        {byCategory.length > 0 && (
-          <div className="mt-4 space-y-2">
-            <p className="text-sm font-medium">{m.profile.byCategory}</p>
-            {byCategory.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 text-sm">
-                <span className="w-28 shrink-0 truncate">{c.emoji} {c.label}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-teal" style={{ width: `${(c.count / maxCategory) * 100}%` }} />
-                </div>
-                <span className="w-6 text-end text-xs text-muted-foreground">{c.count}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      <Card>
-        <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold"><Award className="h-5 w-5 text-sun" /> {m.profile.achievements}</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {achievements.map(({ key, value, target }) => {
-            const [name, description] = m.profile.ach[key];
-            const done = value >= target;
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">{m.profile.country}</h2>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={m.profile.country}>
+          {countries.map((c) => {
+            const selected = c.code === s.country;
             return (
-              <li key={key} className={cn("rounded-2xl p-3", done ? "bg-accent" : "bg-muted")}>
-                <p className="text-sm font-semibold">{name}</p>
-                <p className="text-xs text-muted-foreground">{description}</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background">
-                  <div className={cn("h-full rounded-full", done ? "bg-emerald-600" : "bg-sun")} style={{ width: `${Math.min(100, (value / target) * 100)}%` }} />
-                </div>
-              </li>
+              <button
+                key={c.code}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => actions.update({ country: c.code })}
+                className={cn(
+                  "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
+                  selected ? "bg-primary text-primary-foreground" : "bg-card shadow-soft hover:bg-accent",
+                )}
+              >
+                <Flag code={c.code} className="h-4 w-6 rounded-sm" /> {c.name}
+                {selected && <Check className="h-4 w-4" />}
+              </button>
             );
           })}
-        </ul>
-      </Card>
-
-      <Card className="space-y-4">
-        <label className="block text-sm font-medium">{m.profile.name}<Input className="mt-1" value={s.name} onChange={(e) => actions.update({ name: e.target.value })} /></label>
-        <label className="block text-sm font-medium">{m.profile.bio}<Textarea className="mt-1" placeholder={m.profile.bioPlaceholder} value={s.bio} onChange={(e) => actions.update({ bio: e.target.value })} /></label>
-        <div>
-          <p className="mb-2 text-sm font-medium">{m.profile.country}</p>
-          <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={m.profile.country}>
-            {countries.map((c) => {
-              const selected = c.code === s.country;
-              return (
-                <button
-                  key={c.code}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => actions.update({ country: c.code })}
-                  className={cn(
-                    "relative flex items-center gap-3 rounded-3xl bg-muted p-4 text-start transition-colors hover:bg-accent",
-                    selected && "ring-2 ring-primary",
-                  )}
-                >
-                  <Flag code={c.code} className="h-6 w-9 rounded-sm" />
-                  <span className="font-medium">{c.name}</span>
-                  {selected && <Check className="absolute end-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" />}
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">{m.profile.countryHint}</p>
         </div>
-        <div>
-          <p className="mb-2 text-sm font-medium">{m.shell.language}</p>
-          <LanguageSwitch />
-        </div>
-      </Card>
+        <p className="mt-2 text-xs text-muted-foreground">{m.profile.countryHint}</p>
+      </section>
 
-      <Card>
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">{m.shell.language}</h2>
+        <LanguageSwitch />
+      </section>
+
+      <section>
         <h2 className="mb-3 text-xl font-semibold">{m.profile.interests}</h2>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
@@ -208,39 +161,95 @@ export function ProfilePage() {
               aria-pressed={s.interests.includes(c.id)}
               onClick={() => actions.toggleInterest(c.id)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                s.interests.includes(c.id) ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-accent",
+                "inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-medium transition-colors",
+                s.interests.includes(c.id) ? "bg-primary text-primary-foreground" : "bg-card shadow-soft hover:bg-accent",
               )}
             >
               {c.emoji} {c.label}
             </button>
           ))}
         </div>
-      </Card>
+      </section>
 
-      <Card>
-        <h2 className="mb-1 text-xl font-semibold">{m.profile.appearance}</h2>
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">{m.profile.appearance}</h2>
         <Toggle label={m.profile.dark} checked={s.theme === "dark"} onChange={(v) => actions.update({ theme: v ? "dark" : "light" })} />
-        <h2 className="mb-1 mt-4 text-xl font-semibold">{m.profile.reminders}</h2>
-        <Toggle label={m.profile.tripReminders} checked={s.notifications.tripReminders} onChange={(v) => actions.update({ notifications: { ...s.notifications, tripReminders: v } })} />
-        <Toggle label={m.profile.journalReminders} checked={s.notifications.journalReminders} onChange={(v) => actions.update({ notifications: { ...s.notifications, journalReminders: v } })} />
-        <h2 className="mb-1 mt-4 text-xl font-semibold">{m.profile.privacy}</h2>
-        <Toggle label={m.profile.preciseLocation} checked={s.privacy.preciseLocation} onChange={(v) => actions.update({ privacy: { ...s.privacy, preciseLocation: v } })} />
-        <Toggle label={m.profile.shareJournal} checked={s.privacy.shareJournal} onChange={(v) => actions.update({ privacy: { ...s.privacy, shareJournal: v } })} />
-        <Toggle label={m.profile.usageStats} checked={s.privacy.usageStats} onChange={(v) => actions.update({ privacy: { ...s.privacy, usageStats: v } })} />
-      </Card>
+      </section>
 
-      <Card>
-        <h2 className="mb-2 text-xl font-semibold">{m.profile.about}</h2>
-        <p className="text-sm text-muted-foreground">{m.profile.aboutText}</p>
-        <button
-          type="button"
-          onClick={clearData}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-white shadow-soft transition-opacity hover:opacity-90"
-        >
-          <Trash2 className="h-4 w-4" /> {m.profile.clearData}
-        </button>
-      </Card>
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">{m.profile.privacy}</h2>
+        <div className="border-t">
+          <Toggle label={m.profile.preciseLocation} checked={s.privacy.preciseLocation} onChange={(v) => actions.update({ privacy: { ...s.privacy, preciseLocation: v } })} />
+          <Toggle label={m.profile.shareJournal} checked={s.privacy.shareJournal} onChange={(v) => actions.update({ privacy: { ...s.privacy, shareJournal: v } })} />
+          <Toggle label={m.profile.usageStats} checked={s.privacy.usageStats} onChange={(v) => actions.update({ privacy: { ...s.privacy, usageStats: v } })} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">{m.profile.reminders}</h2>
+        <div className="border-t">
+          <Toggle label={m.profile.tripReminders} checked={s.notifications.tripReminders} onChange={(v) => actions.update({ notifications: { ...s.notifications, tripReminders: v } })} />
+          <Toggle label={m.profile.journalReminders} checked={s.notifications.journalReminders} onChange={(v) => actions.update({ notifications: { ...s.notifications, journalReminders: v } })} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-2xl font-semibold">{m.profile.analytics}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {counters.map((c) => (
+            <div key={c.label} className="rounded-lg bg-card p-4 shadow-soft">
+              <p className="font-display text-3xl text-primary">{c.value}</p>
+              <p className="text-sm text-muted-foreground">{c.label}</p>
+            </div>
+          ))}
+        </div>
+        {byCategory.length > 0 && (
+          <div className="mt-4 space-y-2">
+            {byCategory.map((c) => (
+              <div key={c.id} className="flex items-center gap-3 text-sm">
+                <span className="w-28 shrink-0 truncate">{c.emoji} {c.label}</span>
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${(c.count / maxCategory) * 100}%` }} />
+                </div>
+                <span className="w-6 text-end text-xs text-muted-foreground">{c.count}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-2xl font-semibold">{fill(m.profile.achievements, { done: achievements.filter((a) => a.value >= a.target).length, total: achievements.length })}</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {achievements.map(({ key, value, target }) => {
+            const [name, description] = m.profile.ach[key];
+            const done = value >= target;
+            return (
+              <div key={key} className="flex gap-3 rounded-lg border bg-card p-4">
+                <Award className={done ? "h-5 w-5 shrink-0 text-sun" : "h-5 w-5 shrink-0 text-muted-foreground"} />
+                <div>
+                  <h3 className="font-semibold">{name}</h3>
+                  <p className="text-xs text-muted-foreground">{Math.min(value, target)} / {target} · {done ? m.profile.earned : m.profile.inProgress}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="border-t pt-5">
+        <h2 className="text-xl font-semibold">{m.profile.about}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{m.profile.aboutText}</p>
+      </section>
+
+      <button
+        type="button"
+        onClick={clearData}
+        className="inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-semibold shadow-soft transition-colors hover:bg-accent"
+      >
+        <Trash2 className="h-4 w-4" /> {m.profile.clearData}
+      </button>
     </div>
   );
 }
