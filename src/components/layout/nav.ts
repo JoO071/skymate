@@ -1,4 +1,4 @@
-import { Bell, Compass, Home, Languages, Layers, Map, Plane, User, UserCircle, Users, UtensilsCrossed, Image } from "lucide-react";
+import { BarChart3, Bell, BookOpen, Bookmark, CalendarDays, Compass, Home, Languages, Layers, Map, MapPin, MessagesSquare, Plane, Sparkles, User, UserCircle, Users, UtensilsCrossed, Image, Wrench } from "lucide-react";
 import type { Messages } from "../../i18n/en";
 
 export const navItems: { to: string; key: keyof Messages["nav"]; icon: typeof Home }[] = [
@@ -13,6 +13,14 @@ export const navItems: { to: string; key: keyof Messages["nav"]; icon: typeof Ho
   { to: "/food", key: "food", icon: UtensilsCrossed },
   { to: "/notifications", key: "notifications", icon: Bell },
   { to: "/profile", key: "profile", icon: User },
+  { to: "/assistant", key: "assistant", icon: Sparkles },
+  { to: "/bucket", key: "bucket", icon: Bookmark },
+  { to: "/seasons", key: "seasons", icon: CalendarDays },
+  { to: "/phrasebook", key: "phrasebook", icon: BookOpen },
+  { to: "/conversation", key: "conversation", icon: MessagesSquare },
+  { to: "/my-places", key: "myPlaces", icon: MapPin },
+  { to: "/analytics", key: "analytics", icon: BarChart3 },
+  { to: "/tools", key: "tools", icon: Wrench },
   { to: "/auth", key: "account", icon: UserCircle },
 ];
 

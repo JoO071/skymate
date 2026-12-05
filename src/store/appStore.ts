@@ -41,6 +41,17 @@ export interface CustomPlace {
   name: string;
   destinationId: string;
   date: string;
+  tip?: string;
+}
+
+export type PhraseCategory = "Travel" | "Work" | "Study" | "Others";
+
+export interface SavedPhrase {
+  id: string;
+  original: string;
+  translated: string;
+  category: PhraseCategory;
+  language: string;
 }
 
 export interface AppState {
@@ -65,6 +76,7 @@ export interface AppState {
   translatorHistory: TranslationRecord[];
   translatorFavorites: string[];
   customPlaces: CustomPlace[];
+  phrases: SavedPhrase[];
   notifications: { tripReminders: boolean; journalReminders: boolean };
   privacy: { preciseLocation: boolean; shareJournal: boolean; usageStats: boolean };
 }
@@ -91,6 +103,7 @@ export const initialState: AppState = {
   translatorHistory: [],
   translatorFavorites: [],
   customPlaces: [],
+  phrases: [],
   notifications: { tripReminders: false, journalReminders: false },
   privacy: { preciseLocation: false, shareJournal: false, usageStats: false },
 };
@@ -153,7 +166,7 @@ const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter(
 /** Fields that belong to one account. A new or different user starts from zero. */
 const userData = (): Partial<AppState> => ({
   saved: [], visits: {}, notes: {}, trips: [], journal: [], foodWanted: [], foodTried: [],
-  bio: "", interests: [], reviews: {}, readNotifications: [], translatorHistory: [], translatorFavorites: [], customPlaces: [],
+  bio: "", interests: [], reviews: {}, readNotifications: [], translatorHistory: [], translatorFavorites: [], customPlaces: [], phrases: [],
 });
 
 export const actions = {
@@ -207,6 +220,16 @@ export const actions = {
   addCustomPlace: (place: Omit<CustomPlace, "id">) =>
     setState((s) => ({ ...s, customPlaces: [{ ...place, id: newId() }, ...s.customPlaces] })),
   deleteCustomPlace: (id: string) => setState((s) => ({ ...s, customPlaces: s.customPlaces.filter((p) => p.id !== id) })),
+  updateCustomPlace: (place: CustomPlace) =>
+    setState((s) => ({ ...s, customPlaces: s.customPlaces.map((p) => (p.id === place.id ? place : p)) })),
+  savePhrase: (phrase: SavedPhrase) =>
+    setState((s) => ({
+      ...s,
+      phrases: s.phrases.some((p) => p.id === phrase.id)
+        ? s.phrases.map((p) => (p.id === phrase.id ? phrase : p))
+        : [phrase, ...s.phrases],
+    })),
+  deletePhrase: (id: string) => setState((s) => ({ ...s, phrases: s.phrases.filter((p) => p.id !== id) })),
   clearAllData: () => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
