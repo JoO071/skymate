@@ -36,7 +36,7 @@ export function NotificationsPage() {
       <ul className="space-y-3">
         {reminders.map(({ id, to, title, text, icon: Icon }) => (
           <li key={id}>
-            <Link to={to} onClick={() => actions.markNotificationRead(id)} className={cn("flex gap-3 rounded-3xl bg-card p-4 shadow-soft", readNotifications.includes(id) && "opacity-60")}>
+            <Link to={to} onClick={() => actions.markNotificationRead(id)} className={cn("flex gap-3 rounded-3xl bg-card p-4 shadow-soft hover:shadow-lift", !readNotifications.includes(id) && "ring-2 ring-sun")}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"><Icon className="h-5 w-5" /></span>
               <span>
                 <span className="block font-semibold">{title}</span>

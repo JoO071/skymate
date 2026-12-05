@@ -77,20 +77,20 @@ export function HomePage() {
     <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-10">
       {/* Hero */}
       <motion.section variants={rise} className="relative overflow-hidden rounded-[2rem] shadow-lift">
-        <Img src={hero.image} alt={`${hero.name}, ${hero.region}`} gradient={hero.gradient} className="h-[31rem] w-full sm:h-[28rem]" eager />
+        <Img src={hero.image} alt={`${hero.name}, ${hero.region}`} gradient={hero.gradient} className="h-[30rem] w-full sm:h-[28rem]" eager />
         <div className="absolute inset-0 bg-scrim" />
         <div className="absolute inset-x-0 top-0 hidden items-center justify-between p-6 text-on-image sm:flex sm:p-8">
           <SkyMateLogo />
           <span className="hidden rounded-full bg-on-image/15 px-4 py-2 text-xs font-semibold backdrop-blur sm:block">{m.home.madeFor}</span>
         </div>
         <div className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-8">
-          <p className="text-sm opacity-90">{greeting}</p>
-          <h1 className="mt-2 max-w-2xl text-[2rem] font-semibold leading-[1.08] sm:text-6xl sm:leading-[1.06]">
+          <p className="mb-5 text-sm leading-5 opacity-90">{greeting}</p>
+          <h1 className="max-w-2xl text-[1.75rem] font-semibold leading-[1.14] sm:text-6xl sm:leading-[1.12]">
             {m.home.heroLine1}
             <br />
             <em className="italic text-sun">{m.home.heroLine2}</em>
           </h1>
-          <p className="mt-4 max-w-lg text-sm leading-6 opacity-85 sm:text-base">{m.home.heroSub}</p>
+          <p className="mt-5 max-w-lg text-sm leading-6 opacity-85 sm:text-base">{m.home.heroSub}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild variant="sun">
               <Link to="/trips/new">{m.home.heroPlan} <ArrowRight className="rtl-flip" /></Link>
