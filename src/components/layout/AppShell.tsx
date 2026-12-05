@@ -176,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-64 pt-6 sm:px-6 lg:pb-28">
+      <main id="main" className="mx-auto max-w-6xl px-4 pb-64 pt-8 sm:px-6 lg:pb-28">
         <motion.div
           key={pathname}
           initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }}

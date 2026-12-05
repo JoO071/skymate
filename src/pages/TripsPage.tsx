@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Plane, Plus, Trash2 } from "lucide-react";
-import { formatMoney, getDestination } from "../data";
+import { formatMoney, getDestination, getPlace } from "../data";
 import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
@@ -57,7 +57,10 @@ export function TripsPage() {
             const destination = getDestination(trip.destinationId);
             const days = tripDays(trip);
             const perPerson = tripCostPerPerson(trip);
-            const partial = days > 0 && trip.days.flat().length === 0;
+            const planned = trip.days.flat();
+            // Reference rule: the estimate is incomplete when the destination has no daily budget, a day has nothing
+            // planned, or a stop has no known cost. It only counts entry costs, so most trips show the note.
+            const partial = !destination?.dailyBudget || planned.length === 0 || trip.days.some((day) => day.length === 0) || planned.some((id) => !getPlace(id)?.cost);
             return (
               <motion.div key={trip.id} variants={rise} whileHover={{ y: -3 }} className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
                 <Link to={`/trips/${trip.id}`} className="block">
@@ -66,8 +69,8 @@ export function TripsPage() {
                     <h2 className="text-xl font-semibold">{trip.title}</h2>
                     <p className="text-sm text-muted-foreground">{fill(m.trips.summary, { date: trip.startDate, days, travellers: trip.travellers })}</p>
                     <div className="mt-3 flex justify-between text-sm">
-                      <span>{fill(m.trips.perPerson, { amount: formatMoney(perPerson, trip.destinationId) })}</span>
-                      <b>{fill(m.trips.groupTotal, { amount: formatMoney(perPerson * trip.travellers, trip.destinationId) })}</b>
+                      <span>{planned.length ? fill(m.trips.perPerson, { amount: formatMoney(perPerson, trip.destinationId) }) : "—"}</span>
+                      <b>{planned.length ? fill(m.trips.groupTotal, { amount: formatMoney(perPerson * trip.travellers, trip.destinationId) }) : "—"}</b>
                     </div>
                     {partial && <p className="mt-1 text-xs text-muted-foreground">{m.trips.knownCosts}</p>}
                   </div>
