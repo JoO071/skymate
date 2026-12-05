@@ -1,0 +1,1 @@
+import{lt as e}from"./index-CocQqRzN.js";var t=e({type:`function`});export{t};

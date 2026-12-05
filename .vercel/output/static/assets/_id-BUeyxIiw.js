@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-lyXjfMfH.js";import{t}from"./link-3XXGA0DW.js";var n=e(),r=()=>(0,n.jsxs)(`div`,{className:`py-20 text-center`,children:[(0,n.jsx)(`h1`,{className:`text-3xl`,children:`Place not found`}),(0,n.jsx)(t,{to:`/explore`,className:`mt-4 inline-block text-teal underline`,children:`Back to Explore`})]});export{r as notFoundComponent};
