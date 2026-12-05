@@ -91,3 +91,8 @@
 .leaflet-pane { z-index: 1; }
 .leaflet-top, .leaflet-bottom { z-index: 2; }
 .leaflet-popup-content-wrapper { border-radius: 1rem; }
+
+/* Leaflet chrome: keep the attribution readable inside the rounded map frame. */
+.leaflet-container { font: inherit; }
+.leaflet-control-attribution { max-width: calc(100% - 12px); white-space: normal; font-size: 10px; }
+.leaflet-control-zoom a { border-radius: 8px; }

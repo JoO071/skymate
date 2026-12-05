@@ -61,7 +61,7 @@ export function PlacesMap({
   ];
 
   return (
-    <div className={className}>
+    <div className={`h-full w-full ${className}`}>
       {showFilters && (
         <div role="group" aria-label={m.map.title} className="no-scrollbar -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 py-1">
           {filters.map((f) => (
@@ -71,7 +71,7 @@ export function PlacesMap({
           ))}
         </div>
       )}
-      <MapContainer key={`${center[0]},${center[1]},${zoom}`} center={center} zoom={zoom} scrollWheelZoom className="h-full w-full">
+      <MapContainer key={`${center[0]},${center[1]},${zoom}`} center={center} zoom={zoom} scrollWheelZoom className="h-full min-h-[320px] w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
