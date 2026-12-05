@@ -99,6 +99,7 @@ export const en = {
     legendVisited: "Visited", legendBucket: "Bucket list", legendMemory: "Memories", legendOther: "Other places",
   },
   travels: {
+    addPlaceShort: "Add place", newMemory: "New memory", allPlaces: "All places", journalFilter: "Journal place filter", memory: "Travel memory", timeline: "Visit timeline", emptyTimeline: "No visits yet. Your visited places will appear here.",
     title: "My Travels", subtitle: "Your visited places and journal.", journal: "Journal", add: "Add memory", caption: "What do you remember?",
     place: "Place", date: "Date", empty: "No memories yet.", bucket: "Bucket list", visited: "Visited places", emptyBucket: "Nothing saved yet.",
     stats: { places: "Places", cities: "Cities", regions: "Regions", countries: "Countries" },

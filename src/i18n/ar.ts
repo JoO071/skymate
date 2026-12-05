@@ -101,6 +101,7 @@ export const ar: Messages = {
     legendVisited: "زرتها", legendBucket: "قائمة الأمنيات", legendMemory: "الذكريات", legendOther: "أماكن أخرى",
   },
   travels: {
+    addPlaceShort: "أضف مكانا", newMemory: "ذكرى جديدة", allPlaces: "كل الأماكن", journalFilter: "فلتر أماكن اليوميات", memory: "ذكرى سفر", timeline: "خط زمني للزيارات", emptyTimeline: "لا زيارات بعد. الأماكن التي زرتها هتظهر هنا.",
     title: "رحلاتي", subtitle: "الأماكن التي زرتها ويومياتك.", journal: "اليوميات", add: "إضافة ذكرى", caption: "ماذا تتذكر؟",
     place: "المكان", date: "التاريخ", empty: "لا توجد ذكريات بعد.", bucket: "قائمة الأمنيات", visited: "أماكن زرتها", emptyBucket: "لم تحفظ شيئا بعد.",
     stats: { places: "أماكن", cities: "مدن", regions: "مناطق", countries: "دول" },
