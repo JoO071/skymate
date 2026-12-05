@@ -1,1 +1,0 @@
-import{t as e}from"./createClientRpc-DMHHHBjH.js";import{t}from"./createServerFn-DDz7ZhZO.js";var n=t({method:`POST`}).handler(e(`3aca1ea66100a438db7ec47307501634e52641f2aee3f82566d247ce4c8467cc`));export{n as t};
