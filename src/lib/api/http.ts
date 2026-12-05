@@ -70,6 +70,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       signal: controller.signal,
     });
     if (response.status === 204) return undefined as T;
+    // A static host rewrites unknown paths to index.html, so a missing API answers 200 with HTML.
+    // Treat anything that is not JSON as "no API here", so the app falls back to the device copy.
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      throw new ApiError("The SkyMate API did not answer.", { status: response.status, offline: true });
+    }
     const text = await response.text();
     let parsed: unknown = null;
     if (text) {
@@ -83,6 +89,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       const problem = (parsed as ProblemBody | null) ?? null;
       throw new ApiError(messageFrom(response.status, problem), { status: response.status, code: problem?.code ?? "" });
     }
+    if (parsed === null) throw new ApiError("The SkyMate API sent an empty answer.", { status: response.status, offline: true });
     return parsed as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;

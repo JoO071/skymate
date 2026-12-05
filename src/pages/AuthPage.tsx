@@ -150,10 +150,10 @@ export function AuthPage() {
                   </label>
                 )}
                 {(needsPassword || step === "reset") && (
-                  <label className="block text-sm font-medium">{step === "reset" ? m.auth.newPassword : m.auth.password}<Input required type="password" minLength={6} className="mt-1" autoComplete={step === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+                  <label className="block text-sm font-medium">{step === "reset" ? m.auth.newPassword : m.auth.password}<Input required type="password" minLength={step === "signin" ? 6 : 8} className="mt-1" autoComplete={step === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
                 )}
                 {step === "reset" && (
-                  <label className="block text-sm font-medium">{m.auth.confirmPassword}<Input required type="password" minLength={6} className="mt-1" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
+                  <label className="block text-sm font-medium">{m.auth.confirmPassword}<Input required type="password" minLength={8} className="mt-1" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
                 )}
                 {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
                 {note && <p role="status" className="text-sm font-medium text-teal">{note}</p>}

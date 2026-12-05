@@ -1,4 +1,4 @@
-import { getToken, request, setToken } from "./http";
+import { ApiError, getToken, request, setToken } from "./http";
 
 /** The account profile the API returns. */
 export interface AuthUser {
@@ -29,6 +29,9 @@ export interface RegisterInput {
 /** POST /auth/login */
 export async function loginWithPassword(email: string, password: string): Promise<AuthSession> {
   const session = await request<AuthSession>("/auth/login", { method: "POST", body: { email, password } });
+  if (!session?.accessToken) {
+    throw new ApiError("The server did not return a token.", { status: 0, offline: true });
+  }
   setToken(session.accessToken);
   return session;
 }
