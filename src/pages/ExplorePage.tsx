@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { categories, countries, destinations, dishes, getCountry, getDestination, places, searchText } from "../data";
 import { useAppState } from "../store/appStore";
@@ -8,6 +9,8 @@ import { Button } from "../components/ui/Button";
 import { Input, Select } from "../components/ui/fields";
 import { DestinationCard, PlaceCard } from "../components/ui/Cards";
 import { EmptyState } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
+import { rise, stagger } from "../lib/motion";
 
 type Sort = "rating" | "cost" | "name";
 type Quick = "" | "popular" | "hiddenGems" | "free" | "paid" | "visited" | "unvisited";
@@ -89,24 +92,38 @@ export function ExplorePage() {
   ];
 
   return (
-    <div>
-      <div role="group" aria-label="Quick filters" className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
+    <motion.div variants={stagger} initial="hidden" animate="show">
+      <motion.div variants={rise}>
+        <PageHeader eyebrow={m.explore.eyebrow} title={m.explore.title} />
+        <label className="relative mb-4 flex h-12 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground shadow-soft focus-within:text-foreground">
+          <Search className="h-5 w-5 shrink-0" />
+          <input
+            type="search"
+            aria-label={m.explore.searchPlaceholder}
+            placeholder={m.explore.searchPlaceholder}
+            value={query}
+            onChange={(e) => setParam("q", e.target.value)}
+            className="h-full w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+          />
+        </label>
+      </motion.div>
+      <motion.div variants={rise} role="group" aria-label="Quick filters" className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
         {quickChips.map((chip) => (
           <Button key={chip.id} size="sm" variant={quick === chip.id ? "default" : "outline"} aria-pressed={quick === chip.id} onClick={() => setParam("quick", quick === chip.id ? "" : chip.id)}>
             {chip.label}
           </Button>
         ))}
-      </div>
-      <div aria-label="Categories" className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
+      </motion.div>
+      <motion.div variants={rise} aria-label="Categories" className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
         <Button size="sm" variant={category ? "outline" : "default"} onClick={() => setParam("category", "")}>{m.common.all}</Button>
         {categories.map((c) => (
           <Button key={c.id} size="sm" variant={category === c.id ? "default" : "outline"} onClick={() => setParam("category", c.id)}>
             <span aria-hidden>{c.emoji}</span> {c.label}
           </Button>
         ))}
-      </div>
+      </motion.div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <motion.div variants={rise} className="mt-3 flex flex-wrap items-center gap-2">
         <Select aria-label="Country filter" value={country} onChange={(e) => setParam("country", e.target.value)}>
           <option value="">{m.explore.allCountries}</option>
           {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
@@ -123,10 +140,10 @@ export function ExplorePage() {
         {hasFilters && (
           <Button variant="ghost" onClick={() => setParams({}, { replace: true })}>{m.explore.clear}</Button>
         )}
-      </div>
+      </motion.div>
 
       {filteredDestinations.length > 0 && (
-        <section className="mt-8">
+        <motion.section variants={rise} className="mt-8">
           <h2 className="mb-4 text-2xl font-semibold">{m.explore.destinations}</h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {filteredDestinations.slice(0, destinationLimit).map((d) => <DestinationCard key={d.id} destination={d} />)}
@@ -138,11 +155,11 @@ export function ExplorePage() {
               </Button>
             </div>
           )}
-        </section>
+        </motion.section>
       )}
 
       {filteredDishes.length > 0 && (
-        <section className="mt-8">
+        <motion.section variants={rise} className="mt-8">
           <h2 className="mb-3 text-2xl font-semibold">{m.explore.dishes}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {filteredDishes.map((d) => (
@@ -152,10 +169,10 @@ export function ExplorePage() {
               </Link>
             ))}
           </div>
-        </section>
+        </motion.section>
       )}
 
-      <section className="mt-8">
+      <motion.section variants={rise} className="mt-8">
         <h2 className="mb-4 text-2xl font-semibold">{m.explore.places}</h2>
         {filteredPlaces.length ? (
           <>
@@ -171,7 +188,7 @@ export function ExplorePage() {
         ) : (
           <EmptyState>{m.explore.nothing}</EmptyState>
         )}
-      </section>
-    </div>
+      </motion.section>
+    </motion.div>
   );
 }

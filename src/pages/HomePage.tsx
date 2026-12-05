@@ -1,22 +1,39 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Compass, Image, Languages, Map, Plane, UtensilsCrossed } from "lucide-react";
-import { destinations, placeCost, getDestination, getPlace, places, categories } from "../data";
-import { useAppState } from "../store/appStore";
+import { motion } from "framer-motion";
+import { ArrowRight, BookImage, BookOpen, CalendarDays, ChartNoAxesColumn, Compass, Heart, Languages, Map, MapPin, MapPinPlus, MessageCircle, Plane, Users, UtensilsCrossed, Wrench } from "lucide-react";
+import { destinations, placeCost, formatMoney, getDestination, getPlace, places, categories } from "../data";
+import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
-import { Photo } from "../components/ui/Photo";
+import { Img } from "../components/ui/Img";
+import { AnimatedNumber } from "../components/ui/AnimatedNumber";
 import { Card } from "../components/ui/Section";
 import { DestinationCard, PlaceCard } from "../components/ui/Cards";
+import { SkyMateLogo } from "../components/brand/SkyMateLogo";
+import { rise, stagger } from "../lib/motion";
 import { useAuth } from "../hooks/useAuth";
 
+/** The row of shortcuts under the hero. Order follows the reference. */
 const quickLinks = [
-  { to: "/trips/new", key: "plan", icon: Plane },
-  { to: "/explore", key: "explore", icon: Compass },
-  { to: "/map", key: "map", icon: Map },
-  { to: "/translator", key: "translate", icon: Languages },
-  { to: "/food", key: "food", icon: UtensilsCrossed },
-  { to: "/travels", key: "journal", icon: Image },
-] as const;
+  { to: "/assistant", icon: MessageCircle, key: "assistant" as const },
+  { to: "/trips/new", icon: Plane, key: null },
+  { to: "/explore", icon: Compass, key: "explore" as const },
+  { to: "/map", icon: Map, key: "map" as const },
+  { to: "/translator", icon: Languages, key: "translator" as const },
+  { to: "/food", icon: UtensilsCrossed, key: "food" as const },
+  { to: "/travels", icon: BookImage, key: "travels" as const },
+  { to: "/tools", icon: Wrench, key: "tools" as const },
+  { to: "/trips", icon: CalendarDays, key: "trips" as const },
+  { to: "/community", icon: Users, key: "community" as const },
+  { to: "/states", icon: MapPin, key: "regions" as const },
+  { to: "/profile", icon: Users, key: "profile" as const },
+  { to: "/bucket", icon: Heart, key: "bucket" as const },
+  { to: "/seasons", icon: CalendarDays, key: "seasons" as const },
+  { to: "/phrasebook", icon: BookOpen, key: "phrasebook" as const },
+  { to: "/conversation", icon: Languages, key: "conversation" as const },
+  { to: "/my-places", icon: MapPinPlus, key: "myPlaces" as const },
+  { to: "/analytics", icon: ChartNoAxesColumn, key: "analytics" as const },
+];
 
 export function HomePage() {
   const { m, fill } = useI18n();
@@ -44,6 +61,7 @@ export function HomePage() {
   const today = new Date().toISOString().slice(0, 10);
   const nextTrip = trips.filter((t) => t.startDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   const nextTripDestination = nextTrip ? getDestination(nextTrip.destinationId) : undefined;
+  const daysToGo = nextTrip ? Math.max(0, Math.ceil((new Date(`${nextTrip.startDate}T00:00:00Z`).getTime() - new Date(`${today}T00:00:00Z`).getTime()) / 86400000)) : 0;
 
   const stats = [
     { label: m.home.visited, value: Object.keys(visits).length },
@@ -52,157 +70,179 @@ export function HomePage() {
     { label: m.home.memories, value: journal.length },
   ];
   const xp = Object.keys(visits).length * 140;
+  const level = Math.floor(xp / 500) + 1;
+  const levelProgress = xp % 500 / 5;
 
   return (
-    <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-[2rem] shadow-lift">
-        <Photo src={hero.image} alt={hero.name} gradient={hero.gradient} className="h-72 w-full sm:h-80" />
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-10">
+      {/* Hero */}
+      <motion.section variants={rise} className="relative overflow-hidden rounded-[2rem] shadow-lift">
+        <Img src={hero.image} alt={`${hero.name}, ${hero.region}`} gradient={hero.gradient} className="h-[31rem] w-full sm:h-[28rem]" eager />
         <div className="absolute inset-0 bg-scrim" />
-        <div className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-8">
-          <p className="text-xl font-medium sm:text-2xl">{greeting}</p>
-          <h1 className="max-w-xl text-3xl font-semibold sm:text-5xl">{m.appName}</h1>
-          <Button asChild variant="sun" className="mt-5">
-            <Link to="/explore">
-              {m.home.findNext} <ArrowRight className="rtl-flip" />
-            </Link>
-          </Button>
+        <div className="absolute inset-x-0 top-0 hidden items-center justify-between p-6 text-on-image sm:flex sm:p-8">
+          <SkyMateLogo />
+          <span className="hidden rounded-full bg-on-image/15 px-4 py-2 text-xs font-semibold backdrop-blur sm:block">{m.home.madeFor}</span>
         </div>
-      </section>
+        <div className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-8">
+          <p className="text-sm opacity-90">{greeting}</p>
+          <h1 className="mt-2 max-w-2xl text-[2rem] font-semibold leading-[1.08] sm:text-6xl sm:leading-[1.06]">
+            {m.home.heroLine1}
+            <br />
+            <em className="italic text-sun">{m.home.heroLine2}</em>
+          </h1>
+          <p className="mt-4 max-w-lg text-sm leading-6 opacity-85 sm:text-base">{m.home.heroSub}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button asChild variant="sun">
+              <Link to="/trips/new">{m.home.heroPlan} <ArrowRight className="rtl-flip" /></Link>
+            </Button>
+            <Button asChild variant="glass">
+              <Link to="/explore">{m.home.heroExplore}</Link>
+            </Button>
+          </div>
+        </div>
+      </motion.section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Quick actions: one swipeable row, like the reference */}
+      <motion.section variants={rise} aria-label={m.home.quick}>
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 className="text-2xl font-semibold">{m.home.quick}</h2>
+          <span className="shrink-0 text-xs text-muted-foreground">{fill(m.home.quickHint, { n: quickLinks.length })}</span>
+        </div>
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1">
+          {quickLinks.map(({ to, icon: Icon, key }) => (
+            <Button key={to} asChild variant="ghost" className="h-auto min-h-24 w-[5.5rem] shrink-0 snap-start flex-col gap-2 whitespace-normal rounded-lg bg-card px-2 py-3 text-center text-[11px] shadow-soft sm:w-24 sm:text-sm">
+              <Link to={to}>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground"><Icon className="h-5 w-5" /></span>
+                <span>{key ? m.nav[key] : m.home.actions.plan}</span>
+              </Link>
+            </Button>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* Numbers */}
+      <motion.section variants={rise} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-3xl bg-card p-5 shadow-soft">
-            <p className="font-display text-4xl font-semibold text-primary">{stat.value}</p>
+            <AnimatedNumber value={stat.value} className="font-display text-4xl font-semibold text-primary" />
             <p className="mt-1 text-sm text-muted-foreground">{stat.label}</p>
           </div>
         ))}
-      </section>
+      </motion.section>
 
-      {interests.length > 0 && (
-        <section>
-          <h2 className="mb-3 text-2xl font-semibold">{m.home.interestsRow}</h2>
-          <div className="flex flex-wrap gap-2">
-            {interests.map((id) => {
-              const category = categories.find((c) => c.id === id);
-              return category ? (
-                <Link key={id} to={`/explore?category=${id}`} className="rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-accent">
-                  {category.emoji} {category.label}
-                </Link>
-              ) : null;
-            })}
-          </div>
-        </section>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">{m.home.recentMemories}</h2>
-            <Link to="/travels" className="text-sm font-semibold text-teal">{m.home.seeAll}</Link>
-          </div>
-          {journal.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{m.home.emptyMemories}</p>
-          ) : (
-            <ul className="space-y-2">
-              {journal.slice(0, 3).map((entry) => {
-                const place = getPlace(entry.placeId);
-                return (
-                  <li key={entry.id}>
-                    <Link to={`/place/${entry.placeId}`} className="flex items-center gap-3 rounded-2xl bg-muted p-2 hover:bg-accent">
-                      <Photo src={place?.image} alt={place?.name ?? ""} className="h-12 w-12 rounded-xl" />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">{place?.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{entry.date} · {entry.caption}</p>
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">{m.home.bucket}</h2>
-            <Link to="/travels" className="text-sm font-semibold text-teal">{m.home.seeAll}</Link>
-          </div>
-          {saved.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{m.travels.emptyBucket}</p>
-          ) : (
-            <ul className="space-y-2">
-              {saved.slice(0, 4).map((id) => {
-                const place = getPlace(id);
-                return place ? (
-                  <li key={id}>
-                    <Link to={`/place/${id}`} className="flex items-center gap-3 rounded-2xl bg-muted p-2 hover:bg-accent">
-                      <Photo src={place.image} alt={place.name} className="h-12 w-12 rounded-xl" />
-                      <span className="truncate text-sm font-semibold">{place.name}</span>
-                    </Link>
-                  </li>
-                ) : null;
-              })}
-            </ul>
-          )}
-        </Card>
-      </div>
-
-      <section className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-5">
+        <motion.section variants={rise} className="rounded-3xl bg-card p-6 shadow-soft lg:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-semibold">{m.home.nextTrip}</h2>
-            <Link to="/trips" className="text-sm font-semibold text-teal">{m.home.allTrips}</Link>
+            <Link to="/trips" className="text-sm font-semibold text-teal hover:underline">{m.home.allTrips}</Link>
           </div>
           {nextTrip && nextTripDestination ? (
-            <Link to={`/trips/${nextTrip.id}`} className="mt-4 flex items-center gap-4">
-              <Photo src={nextTripDestination.image} alt={nextTripDestination.name} gradient={nextTripDestination.gradient} className="h-20 w-20 rounded-2xl" />
+            <Link to={`/trips/${nextTrip.id}`} className="mt-4 flex gap-4 rounded-2xl p-2 hover:bg-muted">
+              <Img src={nextTripDestination.image} alt={nextTripDestination.name} gradient={nextTripDestination.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />
               <div>
                 <p className="font-semibold">{nextTrip.title}</p>
-                <p className="text-sm text-muted-foreground">{nextTrip.startDate} → {nextTrip.endDate}</p>
+                <p className="flex items-center gap-1 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4" />{nextTrip.startDate} · {nextTrip.endDate}</p>
+                <p className="text-sm font-semibold text-teal">{fill(m.home.daysToGo, { n: daysToGo })}</p>
+                <p className="mt-2 text-sm">~{formatMoney(nextTripDestination.dailyBudget)}</p>
               </div>
             </Link>
           ) : (
-            <div className="mt-4 rounded-2xl bg-muted p-5 text-muted-foreground">
-              <p>{m.home.noTrips}</p>
-              <Button asChild className="mt-3"><Link to="/trips/new">{m.home.planTrip}</Link></Button>
+            <div className="mt-4 rounded-2xl bg-muted p-5">
+              <p className="text-muted-foreground">{m.home.noTrips}</p>
+              <Button asChild className="mt-4"><Link to="/trips/new">{m.home.planTrip}</Link></Button>
             </div>
           )}
-        </Card>
-        <div className="rounded-3xl bg-primary p-5 text-primary-foreground shadow-soft">
-          <h2 className="font-display text-2xl font-semibold">{fill(m.home.level, { n: Math.floor(xp / 500) + 1 })}</h2>
-          <p className="mt-1 text-sm">{fill(m.home.xp, { xp, pct: progress })}</p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-primary-foreground/20">
-            <div className="h-full rounded-full bg-sun" style={{ width: `${progress}%` }} />
-          </div>
-          <p className="mt-3 text-sm">{fill(m.home.progress, { done: visitedCount, total: countryPlaces.length })}</p>
-        </div>
-      </section>
+        </motion.section>
 
-      <section>
-        <h2 className="mb-4 text-2xl font-semibold">{m.home.quick}</h2>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {quickLinks.map(({ to, key, icon: Icon }) => (
-            <Link key={to} to={to} className="flex flex-col items-center gap-2 rounded-3xl bg-card p-4 text-center text-sm font-medium shadow-soft transition-shadow hover:shadow-lift">
-              <Icon className="h-6 w-6 text-teal" />
-              {m.home.actions[key]}
-            </Link>
+        <motion.section variants={rise} className="rounded-3xl bg-primary p-6 text-primary-foreground shadow-soft lg:col-span-2">
+          <h2 className="text-2xl font-semibold">{fill(m.home.level, { n: level })}</h2>
+          <p className="text-sm opacity-90">{fill(m.home.xp, { xp, pct: levelProgress })}</p>
+          <p className="mt-1 text-sm opacity-85">{fill(m.home.progress, { done: visitedCount, total: countryPlaces.length })}</p>
+          <div className="mt-6 h-3 overflow-hidden rounded-full bg-primary-foreground/20" role="progressbar" aria-label={fill(m.home.level, { n: level })} aria-valuenow={levelProgress} aria-valuemin={0} aria-valuemax={100}>
+            <motion.div initial={{ width: 0 }} animate={{ width: `${levelProgress}%` }} transition={{ duration: 1.2, ease: "easeOut" }} className="h-full rounded-full bg-sun" />
+          </div>
+          <p className="mt-3 font-display text-5xl font-semibold"><AnimatedNumber value={levelProgress} />%</p>
+          <p className="mt-1 text-xs opacity-85">{fill(m.home.exploredPct, { pct: progress })}</p>
+        </motion.section>
+      </div>
+
+      {/* Memories */}
+      <motion.section variants={rise}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-2xl font-semibold">{m.home.recentMemories}</h2>
+          <Link to="/travels" className="text-sm font-semibold text-teal hover:underline">{m.home.memoriesCta}</Link>
+        </div>
+        {journal.length === 0 ? (
+          <p className="text-muted-foreground">{m.home.emptyMemories}</p>
+        ) : (
+          <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
+            {journal.slice(0, 6).map((entry) => {
+              const place = getPlace(entry.placeId);
+              return (
+                <Link key={entry.id} to={place ? `/place/${place.id}` : "/travels"} className="w-64 shrink-0 snap-start overflow-hidden rounded-3xl bg-card shadow-soft">
+                  <Img src={place?.image} alt={place?.name ?? entry.caption} className="aspect-[4/3]" />
+                  <div className="p-4">
+                    <p className="text-xs text-muted-foreground">{entry.date}</p>
+                    <p className="line-clamp-2 text-sm">{entry.caption}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </motion.section>
+
+      {/* Bucket list */}
+      <motion.section variants={rise}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-2xl font-semibold">{m.home.bucket}</h2>
+          <Link to="/explore" className="text-sm font-semibold text-teal hover:underline">{m.home.bucketAll}</Link>
+        </div>
+        {saved.length === 0 ? (
+          <p className="text-muted-foreground">{m.travels.emptyBucket}</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {saved.slice(0, 3).map((id) => {
+              const place = getPlace(id);
+              return place ? <PlaceCard key={id} place={place} /> : null;
+            })}
+          </div>
+        )}
+      </motion.section>
+
+      {/* Interests */}
+      <motion.section variants={rise}>
+        <h2 className="mb-4 text-2xl font-semibold">{m.home.interestsRow}</h2>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((category) => (
+            <Button
+              key={category.id}
+              variant={interests.includes(category.id) ? "default" : "outline"}
+              aria-pressed={interests.includes(category.id)}
+              onClick={() => actions.update({ interests: interests.includes(category.id) ? interests.filter((i) => i !== category.id) : [...interests, category.id] })}
+            >
+              <span aria-hidden>{category.emoji}</span> {category.label}
+            </Button>
           ))}
         </div>
-      </section>
+      </motion.section>
 
-      <section>
+      {/* Recommended */}
+      <motion.section variants={rise}>
         <h2 className="mb-4 text-2xl font-semibold">{m.home.forYou}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {suggestions.map((place) => <PlaceCard key={place.id} place={place} />)}
         </div>
         {suggestions[0] && <p className="mt-3 text-xs text-muted-foreground">{placeCost(suggestions[0])} · {m.common.indicative}</p>}
-      </section>
+      </motion.section>
 
-      <section>
+      {/* Featured */}
+      <motion.section variants={rise}>
         <h2 className="mb-4 text-2xl font-semibold">{m.home.featured}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          {featured.slice(0, 6).map((d) => <DestinationCard key={d.id} destination={d} />)}
+          {featured.slice(0, 6).map((destination) => <DestinationCard key={destination.id} destination={destination} />)}
         </div>
-      </section>
-    </div>
+      </motion.section>
+    </motion.div>
   );
 }
