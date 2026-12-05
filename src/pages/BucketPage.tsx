@@ -83,14 +83,14 @@ export function BucketPage() {
         <>
           {savedDestinations.length > 0 && (
             <section>
-              <h2 className="mb-4 text-2xl font-semibold">{m.bucket.destinations}</h2>
+              <h2 className="mb-4 text-2xl">{m.bucket.destinations}</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {savedDestinations.map((d) => <DestinationCard key={d.id} destination={d} />)}
               </div>
             </section>
           )}
           <section>
-            <h2 className="mb-4 text-2xl font-semibold">{fill(m.bucket.places, { n: savedPlaces.length })}</h2>
+            <h2 className="mb-4 text-2xl">{fill(m.bucket.places, { n: savedPlaces.length })}</h2>
             {savedPlaces.length ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {savedPlaces.map((p) => <PlaceCard key={p.id} place={p} />)}
@@ -112,10 +112,10 @@ export function BucketPage() {
           {wishedDishes.length ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {wishedDishes.map((d) => (
-                <li key={d.id} className="flex gap-3 rounded-3xl bg-card p-4 shadow-soft">
-                  <img src={d.image} alt={d.name} loading="lazy" className="h-20 w-20 shrink-0 rounded-2xl object-cover" />
+                <li key={d.id} className="flex gap-3 rounded-lg border bg-card p-3">
+                  <img src={d.image} alt={d.name} loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-lg font-semibold">{d.name}</h2>
+                    <h2 className="text-xl">{d.name}</h2>
                     <p className="text-sm text-muted-foreground">{getDestination(d.destinationId)?.name}</p>
                     <label className="mt-2 flex min-h-11 items-center gap-2 text-sm">
                       <input type="checkbox" className="accent-primary" checked={foodTried.includes(d.id)} onChange={() => actions.toggleFoodTried(d.id)} />
@@ -143,8 +143,8 @@ export function BucketPage() {
           {trips.length ? (
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {trips.map((trip) => (
-                <Link key={trip.id} to={`/trips/${trip.id}`} className="rounded-3xl bg-card p-5 shadow-soft transition-shadow hover:shadow-lift">
-                  <h2 className="text-xl font-semibold">{trip.title}</h2>
+                <Link key={trip.id} to={`/trips/${trip.id}`} className="rounded-lg border bg-card p-5">
+                  <h2 className="text-xl">{trip.title}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
                     {trip.startDate} · {fill(m.bucket.days, { n: trip.days.length })} · {fill(m.bucket.travellers, { n: trip.travellers })}
                   </p>

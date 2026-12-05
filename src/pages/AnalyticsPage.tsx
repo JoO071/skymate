@@ -61,7 +61,7 @@ export function AnalyticsPage() {
 
   const bars = (title: string, rows: { label: string; value: number }[]) => (
     <section key={title}>
-      <h2 className="mb-4 text-2xl font-semibold">{title}</h2>
+      <h2 className="mb-4 text-2xl">{title}</h2>
       {rows.length ? (
         <div className="space-y-3">
           {rows.map((row) => (
@@ -86,7 +86,7 @@ export function AnalyticsPage() {
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-3xl bg-card p-5 shadow-soft">
+          <div key={stat.label} className="rounded-lg border bg-card p-5">
             <dt className="text-sm text-muted-foreground">{stat.label}</dt>
             <dd className="mt-2 font-display text-3xl text-primary">{stat.value}</dd>
           </div>
@@ -98,16 +98,16 @@ export function AnalyticsPage() {
       {bars(m.analytics.monthly, months)}
 
       <section>
-        <h2 className="mb-4 text-2xl font-semibold">{fill(m.analytics.achievements, { done: earned, total: achievements.length })}</h2>
+        <h2 className="mb-4 text-2xl">{fill(m.analytics.achievements, { done: earned, total: achievements.length })}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {achievements.map((badge) => {
             const unlocked = badge.value >= badge.target;
             const [name] = m.profile.ach[badge.key];
             return (
-              <div key={badge.key} className="flex gap-3 rounded-3xl bg-card p-4 shadow-soft">
+              <div key={badge.key} className="flex gap-3 rounded-lg border bg-card p-4">
                 <Award className={cn("h-5 w-5 shrink-0", unlocked ? "text-sun" : "text-muted-foreground")} />
                 <div>
-                  <h3 className="text-sm font-semibold">{name}</h3>
+                  <h3 className="font-semibold">{name}</h3>
                   <p className="text-xs text-muted-foreground">
                     {Math.min(badge.value, badge.target)} / {badge.target} · {unlocked ? m.analytics.earned : m.analytics.inProgress}
                   </p>

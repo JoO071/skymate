@@ -79,7 +79,7 @@ export function PhrasebookPage() {
       {shown.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {shown.map((p) => (
-            <li key={p.id} className="rounded-3xl bg-card p-4 shadow-soft">
+            <li key={p.id} className="rounded-lg border bg-card p-4">
               <p className="text-xs font-semibold text-teal">{categoryLabel(p.category)} · {p.language}</p>
               <h2 className="mt-2 break-words font-semibold">{p.original}</h2>
               <p dir={RTL_LANGS.has(p.language) ? "rtl" : "ltr"} className="mt-2 break-words text-muted-foreground">{p.translated}</p>

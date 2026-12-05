@@ -22,21 +22,20 @@ export function MyPlacesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHeader eyebrow={m.myPlaces.eyebrow} title={m.myPlaces.title} />
+      <PageHeader eyebrow={m.myPlaces.eyebrow} title={m.myPlaces.title}>
         <Button onClick={() => setEditing({ id: newId(), name: "", destinationId: destinations[0]?.id ?? "", date: today(), tip: "" })}>
           <MapPinPlus className="h-4 w-4" /> {m.myPlaces.add}
         </Button>
-      </div>
+      </PageHeader>
       <p className="text-sm text-muted-foreground">{m.myPlaces.private}</p>
       <Input aria-label={m.myPlaces.search} placeholder={m.myPlaces.search} value={query} onChange={(e) => setQuery(e.target.value)} />
 
       {shown.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((place) => (
-            <div key={place.id} className="rounded-3xl bg-card p-5 shadow-soft">
+            <div key={place.id} className="rounded-lg border bg-card p-4">
               <p className="text-xs font-semibold text-teal">{getDestination(place.destinationId)?.name}</p>
-              <h2 className="mt-1 break-words text-xl font-semibold">{place.name}</h2>
+              <h2 className="mt-1 break-words text-xl">{place.name}</h2>
               <p className="mt-1 text-xs text-muted-foreground">{fill(m.myPlaces.added, { date: place.date })}</p>
               {place.tip && <p className="mt-2 text-sm text-muted-foreground">{place.tip}</p>}
               <div className="mt-3 flex gap-1">

@@ -30,19 +30,16 @@ export function SeasonsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={m.seasons.eyebrow} title={m.seasons.title} />
-
-      <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
-        {m.seasons.homeCountry}
+      <PageHeader eyebrow={m.seasons.eyebrow} title={m.seasons.title}>
         <Select aria-label={m.seasons.homeCountry} value={country} onChange={(e) => setCountry(e.target.value)}>
           <option value="all">{getCountry(target)?.flag} {getCountry(target)?.name}</option>
           {countries.filter((c) => c.code !== target).map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
         </Select>
-      </label>
+      </PageHeader>
 
       <div role="group" aria-label={m.seasons.monthLabel} className="grid grid-cols-4 gap-2 sm:grid-cols-6">
         {months.map((name, i) => (
-          <Button key={name} className="rounded-2xl px-2" variant={month === i + 1 ? "default" : "outline"} aria-pressed={month === i + 1} onClick={() => setMonth(i + 1)}>
+          <Button key={name} className="rounded-lg px-2" variant={month === i + 1 ? "default" : "outline"} aria-pressed={month === i + 1} onClick={() => setMonth(i + 1)}>
             {name}
           </Button>
         ))}
@@ -52,16 +49,16 @@ export function SeasonsPage() {
 
       {groups.map((group) => (
         <section key={group.key}>
-          <h2 className="mb-4 text-2xl font-semibold">
+          <h2 className="mb-4 text-2xl">
             {group.label} <span className="text-sm font-normal text-muted-foreground">· {group.items.length}</span>
           </h2>
           {group.items.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {group.items.map((d) => (
-                <Link key={d.id} to={`/destination/${d.id}`} className="flex gap-4 rounded-3xl bg-card p-3 shadow-soft transition-shadow hover:shadow-lift">
-                  <Photo src={d.image} alt={d.name} gradient={d.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />
+                <Link key={d.id} to={`/destination/${d.id}`} className="flex gap-4 rounded-lg border bg-card p-3">
+                  <Photo src={d.image} alt={d.name} gradient={d.gradient} className="h-24 w-24 shrink-0 rounded-lg" />
                   <div className="min-w-0">
-                    <h3 className="text-xl font-semibold">{d.name}</h3>
+                    <h3 className="break-words text-xl">{d.name}</h3>
                     <p className="mt-1 text-xs font-semibold text-teal">{fill(m.seasons.best, { best: d.bestTime })}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{hasSeasonGuide(d.id) ? d.tagline : m.seasons.noData}</p>
                   </div>
