@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://fltosctkekphuhawaqqb.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "skymate",
+      "version": "0.2.0",
+      "title": "SkyMate"
+    },
+    "tools": [
+      {
+        "name": "search_destinations",
+        "title": "Search travel destinations",
+        "description": "Search the bundled travel guide; guide budgets are indicative, not live quotes.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "",
+              "description": "Destination, country code or region to search."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_conversations",
+        "title": "List my travel conversations",
+        "description": "List up to 20 of the OAuth caller's travel assistant conversations, using existing account permissions.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

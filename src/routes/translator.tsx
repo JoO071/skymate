@@ -1,0 +1,152 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeftRight, Copy, Mic, Star, Trash2, Volume2, Loader2, AlertCircle, BookOpen, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
+import { PageHeader } from "@/components/ui-bits";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { LANGUAGES, PHRASE_SUGGESTIONS, RTL, languageName } from "@/lib/translator";
+import { useTranslation } from "@/hooks/useTranslation";
+import { actions, uid, useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/translator")({
+  head: () => ({ meta: [
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { title: "Translator — SkyMate" },
+    { name: "description", content: "Translate travel phrases between 100+ languages, with history and favorites." },
+    { property: "og:title", content: "Translator — SkyMate" },
+    { property: "og:description", content: "Travel phrase translator with voice, history and favorites." },
+  ] }),
+  component: Translator,
+});
+
+function LangPicker({ value, onChange, label }: { value: string; onChange: (c: string) => void; label: string }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const list = useMemo(() => (label === "From" ? [{ code: "auto", name: "Detect language" }, ...LANGUAGES] : LANGUAGES).filter((l) => l.name.toLowerCase().includes(q.toLowerCase())), [q, label]);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild><Button variant="outline" aria-label={`${label}: ${languageName(value)}`} className="min-w-36 justify-between">{languageName(value)}</Button></PopoverTrigger>
+      <PopoverContent className="w-72 rounded-2xl p-2">
+        <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${LANGUAGES.length} languages`} aria-label="Search languages" className="mb-2 h-10 rounded-full" />
+        <ul className="max-h-64 overflow-y-auto" role="listbox" aria-label={label}>
+          {list.map((l) => (
+            <li key={l.code}><button role="option" aria-selected={l.code === value} onClick={() => { onChange(l.code); setOpen(false); setQ(""); }} className={cn("flex h-10 w-full items-center rounded-xl px-3 text-left text-sm hover:bg-muted", l.code === value && "bg-secondary font-semibold")}>{l.name}</button></li>
+          ))}
+          {list.length === 0 && <li className="p-3 text-sm text-muted-foreground">No language found</li>}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function Translator() {
+  const service = useTranslation();
+  const history = useApp((s) => s.translations);
+  const [from, setFrom] = useState("ar");
+  const [to, setTo] = useState("en");
+  const [text, setText] = useState("مرحبا");
+  const [result, setResult] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [error, setError] = useState("");
+  const [listening, setListening] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [tab, setTab] = useState<"history" | "favorites">("history");
+
+  async function run() {
+    if (!text.trim()) return;
+    setStatus("loading"); setError("");
+    try {
+      const r = await service.translate({ text, from, to });
+      setResult(r.text); setStatus("idle");
+      actions.addTranslation({ id: uid(), from, to, source: text.trim(), result: r.text, favorite: false, at: Date.now() });
+    } catch (e) { setResult(""); setError(e instanceof Error ? e.message : "Translation unavailable. Please try again."); setStatus("error"); }
+  }
+  function speak(t: string, lang: string) {
+    if (!("speechSynthesis" in window)) { toast.error("Speech isn't supported in this browser."); return; }
+    const u = new SpeechSynthesisUtterance(t); u.lang = lang; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  }
+  function listen() {
+    const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
+    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+    if (!Ctor) { toast.error("Voice input isn't available in this browser."); return; }
+    const r = new Ctor(); r.lang = from; setListening(true);
+    r.onresult = (e) => setText(e.results[0]?.[0]?.transcript ?? "");
+    r.onend = () => setListening(false); r.onerror = () => { setListening(false); toast.error("Voice input failed or microphone permission was denied."); };
+    try { r.start(); } catch { setListening(false); toast.error("Voice input could not start."); }
+  }
+  const shown = history.filter((h) => (tab !== "favorites" || h.favorite) && `${h.source} ${h.result} ${languageName(h.from)} ${languageName(h.to)}`.toLowerCase().includes(historyQuery.toLowerCase()));
+
+  return (
+    <div className="space-y-6">
+      <PageHeader eyebrow="Speak local" title="Translator" />
+      <nav aria-label="Translation tools" className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/phrasebook"><BookOpen />My phrasebook</Link></Button><Button asChild variant="outline"><Link to="/conversation"><MessageCircle />Conversation</Link></Button></nav>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Translation mode"><Button variant={!service.offline ? "default" : "outline"} aria-pressed={!service.offline} disabled={status === "loading"} onClick={() => { service.setOffline(false); setResult(""); }}>Online</Button><Button variant={service.offline ? "default" : "outline"} aria-pressed={service.offline} disabled={status === "loading"} onClick={() => { service.setOffline(true); setResult(""); }}>Offline phrases</Button></div>
+      <p className="text-sm text-muted-foreground">{service.offline ? "Built-in travel phrases only. Text stays on this device." : "Text is sent to the online translation service (Google Translate) when you select Translate. Saved translations stay on this device."}</p>
+
+      <div className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <LangPicker label="From" value={from} onChange={(lang) => { setFrom(lang); setResult(""); setStatus("idle"); }} />
+          <motion.div whileTap={{ rotate: 180 }}><Button size="icon" variant="ghost" aria-label="Swap languages" disabled={status === "loading" || from === "auto"} onClick={() => { setFrom(to); setTo(from); if (result) { setText(result); setResult(text); } }}><ArrowLeftRight /></Button></motion.div>
+          <LangPicker label="To" value={to} onChange={(lang) => { setTo(lang); setResult(""); setStatus("idle"); }} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <Textarea dir={RTL.has(from) ? "rtl" : "ltr"} value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to translate" maxLength={500} className="min-h-36 rounded-2xl text-lg" onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void run(); }} />
+            <div className="mt-2 flex items-center gap-1">
+              <Button size="icon" variant={listening ? "sun" : "ghost"} aria-label={listening ? "Listening" : "Voice input"} aria-pressed={listening} onClick={listen}><Mic /></Button>
+              <Button size="icon" variant="ghost" aria-label="Listen to source" onClick={() => speak(text, from)}><Volume2 /></Button>
+              <span className="ml-auto text-xs text-muted-foreground">{text.length}/500</span>
+              <Button onClick={() => void run()} disabled={!text.trim() || status === "loading"}>{status === "loading" && <Loader2 className="animate-spin" />}Translate</Button>
+            </div>
+          </div>
+          <div className="flex min-h-36 flex-col rounded-2xl bg-secondary p-4" aria-live="polite">
+            {status === "error" ? <p role="alert" className="flex items-center gap-2 text-destructive"><AlertCircle className="h-4 w-4" />{error}</p>
+              : <p dir={RTL.has(to) ? "rtl" : "ltr"} className={cn("flex-1 text-lg text-secondary-foreground", !result && "opacity-60")}>{status === "loading" ? "Translating…" : result || "Translation appears here"}</p>}
+            {result && status === "idle" && (
+              <div className="mt-2 flex gap-1">
+                <span className="mr-auto self-center text-xs text-muted-foreground">{service.mode === "live" ? "Online" : "Offline phrase"}</span>
+                <Button size="icon" variant="ghost" aria-label="Copy translation" onClick={() => { if (!navigator.clipboard) { toast.error("Copy is unavailable in this browser."); return; } void navigator.clipboard.writeText(result).then(() => toast.success("Copied")).catch(() => toast.error("Copy permission was denied.")); }}><Copy /></Button>
+                <Button size="icon" variant="ghost" aria-label="Listen to translation" onClick={() => speak(result, to)}><Volume2 /></Button>
+                <Button size="icon" variant="ghost" aria-label="Save to phrasebook" title="Save to phrasebook" onClick={() => { actions.savePhrase({ id: uid(), original: text.trim(), translated: result, category: "Travel", language: to }); toast.success("Saved to phrasebook"); }}><BookOpen /></Button>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {PHRASE_SUGGESTIONS.map((s) => <button key={s} onClick={() => { setFrom("en"); setText(s); }} className="h-9 rounded-full bg-muted px-3 text-xs font-medium hover:bg-secondary">{s}</button>)}
+        </div>
+      </div>
+
+      <section>
+        <div className="mb-3 flex items-center gap-2">
+          {(["history", "favorites"] as const).map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={cn("h-10 rounded-full px-4 text-sm font-medium capitalize", tab === t ? "bg-primary text-primary-foreground" : "bg-card shadow-soft")}>{t}</button>)}
+          {history.length > 0 && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => actions.clearTranslations()}><Trash2 />Clear history</Button>}
+        </div>
+        <Input aria-label="Search translation history" value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search translations…" className="mb-3" />
+        {shown.length === 0 ? <p className="rounded-2xl bg-card p-6 text-center text-sm text-muted-foreground">{tab === "favorites" ? "Star a translation to keep it here." : "Your translations will appear here."}</p> : (
+          <ul className="space-y-2">
+            <AnimatePresence initial={false}>
+              {shown.map((h) => (
+                <motion.li key={h.id} layout initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-soft">
+                  <button className="min-w-0 flex-1 text-left" onClick={() => { setFrom(h.from); setTo(h.to); setText(h.source); setResult(h.result); }}>
+                    <p className="text-xs text-muted-foreground">{languageName(h.from)} → {languageName(h.to)}</p>
+                    <p className="truncate">{h.source}</p><p className="truncate font-semibold text-primary">{h.result}</p>
+                  </button>
+                  <Button size="icon" variant="ghost" aria-label={h.favorite ? "Remove favorite" : "Add favorite"} aria-pressed={h.favorite} onClick={() => actions.toggleFavTranslation(h.id)}><Star className={cn(h.favorite && "fill-sun text-sun")} /></Button>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+interface SR { lang: string; start(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }

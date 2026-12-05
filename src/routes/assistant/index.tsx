@@ -1,0 +1,20 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Compass } from "lucide-react";
+
+export const Route = createFileRoute("/assistant/")({
+  head: () => ({ meta: [
+    { title: "Ask SkyMate AI" }, { name: "description", content: "Start a private travel conversation about routes, visas, prices, safety and local advice." },
+    { property: "og:title", content: "Ask SkyMate AI" }, { property: "og:description", content: "Start a new travel conversation with SkyMate AI." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+  component: Empty,
+});
+
+function Empty() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center rounded-3xl bg-card p-8 text-center shadow-soft">
+      <div><Compass className="mx-auto h-10 w-10 text-teal" /><h1 className="mt-3 font-display text-3xl">Ask SkyMate AI anything</h1>
+      <p className="mt-2 max-w-md text-muted-foreground">Visas, tickets, current prices, trains, scams to avoid, what to wear, emergencies — it searches the web live. Start a new chat.</p></div>
+    </div>
+  );
+}

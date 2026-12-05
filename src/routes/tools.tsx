@@ -1,0 +1,94 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { ArrowLeftRight, CloudSun, ExternalLink, Phone, Siren } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui-bits";
+import { COUNTRIES, DESTINATIONS, countryOf } from "@/lib/data";
+import { getRates, getWeather } from "@/lib/tools.functions";
+
+export const Route = createFileRoute("/tools")({
+  head: () => ({ meta: [
+    { title: "Travel tools — SkyMate" }, { name: "description", content: "Live weather, exchange rates, emergency numbers and booking links for your destination." },
+    { property: "og:title", content: "Travel tools — SkyMate" }, { property: "og:description", content: "Practical live tools for the road ahead." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+  component: Tools,
+});
+
+const WMO: Record<number, string> = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 95: "Thunderstorm" };
+const EMERGENCY: Record<string, { label: string; num: string }[]> = {
+  IN: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "100" }, { label: "Ambulance", num: "108" }, { label: "Tourist helpline", num: "1363" }],
+  EG: [{ label: "Police", num: "122" }, { label: "Ambulance", num: "123" }, { label: "Fire", num: "180" }, { label: "Tourist police", num: "126" }],
+  JP: [{ label: "Police", num: "110" }, { label: "Ambulance / fire", num: "119" }, { label: "Japan visitor hotline", num: "+81 50 3816 2787" }],
+  ID: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "110" }, { label: "Ambulance", num: "118" }],
+};
+const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
+
+function Tools() {
+  const [destId, setDestId] = useState("udaipur");
+  const d = DESTINATIONS.find((x) => x.id === destId) ?? DESTINATIONS[0]!;
+  const country = countryOf(d.id);
+  const weatherFn = useServerFn(getWeather);
+  const ratesFn = useServerFn(getRates);
+  const [from, setFrom] = useState("USD");
+  const [to, setTo] = useState(country.currency);
+  const [amount, setAmount] = useState(100);
+  const weather = useQuery({ queryKey: ["weather", d.id], queryFn: () => weatherFn({ data: { lat: d.lat, lng: d.lng } }), staleTime: 15 * 60e3 });
+  const rates = useQuery({ queryKey: ["rates", from], queryFn: () => ratesFn({ data: { base: from } }), staleTime: 60 * 60e3 });
+  const rate = rates.data?.rates[to];
+  const q = encodeURIComponent(`${d.name}, ${country.name}`);
+  const links = [
+    { label: "Google Maps", url: `https://www.google.com/maps/search/${q}` },
+    { label: "Hotels on Booking.com", url: `https://www.booking.com/searchresults.html?ss=${q}` },
+    { label: "Flights on Skyscanner", url: `https://www.skyscanner.net/` },
+    { label: "Things to do (Tripadvisor)", url: `https://www.tripadvisor.com/Search?q=${q}` },
+    { label: "Wikivoyage guide", url: `https://en.wikivoyage.org/wiki/${encodeURIComponent(d.name)}` },
+    ...(country.code === "IN" ? [{ label: "Indian trains (IRCTC)", url: "https://www.irctc.co.in/" }, { label: "India e-Visa", url: "https://indianvisaonline.gov.in/" }] : []),
+    ...(country.code === "EG" ? [{ label: "Egypt e-Visa", url: "https://visa2egypt.gov.eg/" }, { label: "Egyptian trains", url: "https://enr.gov.eg/" }] : []),
+    { label: "Uber", url: "https://m.uber.com/" },
+  ];
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader eyebrow="On the road" title="Travel tools" />
+      <label className="block text-sm font-medium">Destination
+        <select value={destId} onChange={(e) => { setDestId(e.target.value); setTo(countryOf(e.target.value).currency); }} className="ml-3 h-11 rounded-full border bg-card px-3">
+          {DESTINATIONS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+      </label>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="rounded-3xl bg-card p-5 shadow-soft">
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><CloudSun className="h-5 w-5 text-sun" />Live weather in {d.name}</h2>
+          {weather.isLoading && <p className="mt-3 text-sm text-muted-foreground">Loading weather…</p>}
+          {weather.data?.error && <p className="mt-3 text-sm text-destructive">Weather is unavailable right now (are you offline?).</p>}
+          {weather.data?.weather && (<>
+            <p className="mt-3 font-display text-4xl">{Math.round(weather.data.weather.temp)}°C <span className="text-base text-muted-foreground">{WMO[weather.data.weather.code] ?? ""} · feels {Math.round(weather.data.weather.feels)}° · wind {Math.round(weather.data.weather.wind)} km/h</span></p>
+            <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">{weather.data.weather.daily.map((x) => <li key={x.date} className="rounded-xl bg-muted p-2"><p className="font-semibold">{new Date(x.date).toLocaleDateString(undefined, { weekday: "short" })}</p><p>{Math.round(x.max)}° / {Math.round(x.min)}°</p><p className="text-muted-foreground">{x.rain}% rain</p></li>)}</ul>
+            <p className="mt-2 text-xs text-muted-foreground">Source: Open-Meteo</p>
+          </>)}
+        </section>
+        <section className="rounded-3xl bg-card p-5 shadow-soft">
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><ArrowLeftRight className="h-5 w-5 text-teal" />Currency converter</h2>
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
+            <Input type="number" aria-label="Amount" min={0} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="h-11 rounded-full" />
+            <select aria-label="From currency" value={from} onChange={(e) => setFrom(e.target.value)} className="h-11 rounded-full border bg-card px-2">{[...new Set([...CURRENCIES, ...COUNTRIES.map((c) => c.currency)])].map((c) => <option key={c}>{c}</option>)}</select>
+            <select aria-label="To currency" value={to} onChange={(e) => setTo(e.target.value)} className="h-11 rounded-full border bg-card px-2">{[...new Set([...CURRENCIES, ...COUNTRIES.map((c) => c.currency)])].map((c) => <option key={c}>{c}</option>)}</select>
+          </div>
+          {rates.isLoading && <p className="mt-3 text-sm text-muted-foreground">Loading live rates…</p>}
+          {rates.data?.error && <p className="mt-3 text-sm text-destructive">Exchange rates are unavailable right now.</p>}
+          {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} {to}</p>}
+          {rates.data?.updated && <p className="mt-1 text-xs text-muted-foreground">Rate updated {rates.data.updated} · open.er-api.com</p>}
+        </section>
+        <section className="rounded-3xl bg-card p-5 shadow-soft">
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />Emergency numbers — {country.name}</h2>
+          <ul className="mt-3 space-y-2">{(EMERGENCY[country.code] ?? []).map((e) => <li key={e.label}><a href={`tel:${e.num.replace(/\s/g, "")}`} className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm"><span>{e.label}</span><span className="flex items-center gap-2 font-semibold"><Phone className="h-4 w-4" />{e.num}</span></a></li>)}</ul>
+        </section>
+        <section className="rounded-3xl bg-card p-5 shadow-soft">
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><ExternalLink className="h-5 w-5 text-ocean" />Book & navigate</h2>
+          <ul className="mt-3 grid grid-cols-2 gap-2">{links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noreferrer" className="block rounded-2xl border px-3 py-2.5 text-sm hover:bg-muted">{l.label} ↗</a></li>)}</ul>
+        </section>
+      </div>
+    </div>
+  );
+}

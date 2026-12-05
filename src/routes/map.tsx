@@ -1,0 +1,100 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClientOnly } from "@tanstack/react-router";
+import { lazy, Suspense, useMemo, useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { MapPinOff, Star, WifiOff, Navigation, LocateFixed } from "lucide-react";
+import { BottomSheet, Img, PageHeader, SaveButton } from "@/components/ui-bits";
+import { Button } from "@/components/ui/button";
+import { DESTINATIONS, PLACES, destinationById } from "@/lib/data";
+import { photoKeys } from "@/lib/analytics";
+import { StoredPhoto } from "@/components/StoredPhoto";
+import { useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import type { MarkerKind } from "@/components/MapCanvas";
+
+const MapCanvas = lazy(() => import("@/components/MapCanvas"));
+
+export const Route = createFileRoute("/map")({
+  validateSearch: (s: Record<string, unknown>): { place?: string } => (typeof s["place"] === "string" ? { place: s["place"] } : {}),
+  head: () => ({ meta: [
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { title: "Map — SkyMate" },
+    { name: "description", content: "An interactive map of your visited places and bucket list." },
+    { property: "og:title", content: "Travel map — SkyMate" },
+    { property: "og:description", content: "See visited and bucket-list places on a map." },
+  ] }),
+  component: MapPage,
+});
+
+type Filter = "all" | "visited" | "saved" | "memories";
+
+function MapPage() {
+  const search = Route.useSearch();
+  const custom = useApp((s) => s.customPlaces);
+  const journal = useApp((s) => s.journal);
+  const precise = useApp((s) => s.privacy.preciseLocation);
+  const [locationError, setLocationError] = useState("");
+  const memoryKeys = Object.fromEntries(journal.filter((j) => j.placeId && photoKeys(j)[0]).map((j) => [j.placeId,photoKeys(j)[0]]));
+  const visits = useApp((s) => s.visits);
+  const saved = useApp((s) => s.saved);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [selected, setSelected] = useState<string | null>(search.place ?? null);
+  const [tilesFailed, setTilesFailed] = useState(false);
+  const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number }>();
+  const kindOf = (id: string): MarkerKind => (visits[id] ? "visited" : saved.includes(id) ? "saved" : "other");
+  const places = useMemo(() => [...PLACES,...custom].filter((p) => filter === "all" || (filter === "visited" ? visits[p.id] : filter === "saved" ? saved.includes(p.id) : journal.some((j) => j.placeId===p.id))), [filter, visits, saved, custom, journal]);
+  const sel = [...PLACES,...custom].find((p) => p.id === selected);
+
+  useEffect(() => { const offline=() => setTilesFailed(true); window.addEventListener("offline",offline); return () => window.removeEventListener("offline",offline); }, []);
+  return (
+    <div>
+      <PageHeader eyebrow="Wander" title="Map">
+        <div className="flex rounded-full bg-muted p-1" role="group" aria-label="Marker filter">
+          {(["all", "visited", "saved", "memories"] as const).map((f) => (
+            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium capitalize", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{f === "saved" ? "Bucket list" : f}</button>
+          ))}
+        </div>
+      </PageHeader>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {DESTINATIONS.map((d) => <Button key={d.id} size="sm" variant="outline" onClick={() => setFocus({ lat: d.lat, lng: d.lng, zoom: 12 })}>{d.name}</Button>)}
+      </div>
+      {precise && <Button variant="outline" className="mb-3" onClick={() => { if (!navigator.geolocation) { setLocationError("Location is unavailable in this browser."); return; } navigator.geolocation.getCurrentPosition((p) => setFocus({lat:p.coords.latitude,lng:p.coords.longitude,zoom:13}), () => setLocationError("Location permission was denied or your position is unavailable.")); }}><LocateFixed />My location</Button>}
+      {locationError && <p role="status" className="mb-3 text-sm text-destructive">{locationError}</p>}
+      <div className="relative h-[60vh] min-h-[420px] overflow-hidden rounded-[2rem] bg-muted shadow-soft">
+        <ClientOnly fallback={<div className="h-full animate-pulse bg-muted" />}>
+          <Suspense fallback={<div className="grid h-full place-items-center text-muted-foreground">Loading map…</div>}>
+            <MapCanvas places={places} memoryKeys={memoryKeys} kindOf={kindOf} selected={selected} onSelect={setSelected} onTilesFailed={() => setTilesFailed(true)} {...(focus ? { focus } : {})} />
+          </Suspense>
+        </ClientOnly>
+        {tilesFailed && (
+          <div role="status" className="absolute left-14 right-3 top-3 z-[450] flex items-start gap-2 rounded-lg bg-card p-3 text-sm shadow-soft">
+            <WifiOff className="h-4 w-4 text-sun" />Map tiles are unavailable. An internet connection is needed for the street map and directions. Your saved and visited pins and local memory photos remain available.
+          </div>
+        )}
+        {places.length === 0 && (
+          <div className="absolute inset-x-0 top-1/3 z-[450] mx-auto w-fit rounded-2xl bg-card p-4 text-center shadow-soft"><MapPinOff className="mx-auto mb-1 text-muted-foreground" />No places in this filter yet.</div>
+        )}
+        <div className="absolute bottom-3 left-3 z-[400] flex gap-3 rounded-full bg-card/90 px-3 py-1.5 text-xs shadow-soft backdrop-blur">
+          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-primary" />Visited</span>
+          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-sun" />Bucket list</span>
+          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-ocean" />Other</span>
+        </div>
+        <BottomSheet open={Boolean(sel)} onClose={() => setSelected(null)} title={sel?.name ?? "Place"}>
+          {sel && (
+            <motion.div key={sel.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4">
+              {memoryKeys[sel.id] ? <StoredPhoto photoKey={memoryKeys[sel.id]} alt={sel.name} className="h-24 w-24 shrink-0 rounded-lg" /> : <Img src={sel.image} alt={sel.name} gradient={destinationById(sel.destinationId)?.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />}
+              <div className="min-w-0 flex-1 pr-8">
+                <p className="text-xs text-muted-foreground">{destinationById(sel.destinationId)?.name} · <Star className="inline h-3 w-3 fill-sun text-sun" /> {sel.rating}{visits[sel.id] && " · Visited"}</p>
+                <h2 className="font-sans text-lg font-semibold">{sel.name}</h2>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{sel.description}</p>
+                <div className="mt-2 flex items-center gap-2"><Button asChild size="sm"><Link to="/place/$id" params={{ id: sel.id }}>View place</Link></Button><SaveButton placeId={sel.id} /><Button asChild size="icon" variant="outline"><a aria-label="Directions to place" href={`https://www.openstreetmap.org/directions?to=${sel.lat}%2C${sel.lng}`} target="_blank" rel="noreferrer"><Navigation /></a></Button></div>
+              </div>
+            </motion.div>
+          )}
+        </BottomSheet>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Map data © OpenStreetMap contributors.</p>
+    </div>
+  );
+}

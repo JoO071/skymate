@@ -1,0 +1,191 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { motion, useReducedMotion } from "framer-motion";
+import { Compass, Home, Languages, Map, Plane, User, UtensilsCrossed, BookImage, Moon, Bell, Layers, Users, UserCircle, Sun, PanelLeftClose, PanelLeftOpen, MessageCircle, Wrench, LayoutGrid, Heart, CalendarDays, BookOpen, MapPinPlus, ChartNoAxesColumn, ChevronDown, LogIn, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { actions, useApp } from "@/lib/store";
+import { COUNTRIES } from "@/lib/data";
+import { cn } from "@/lib/utils";
+import { StoredPhoto } from "@/components/StoredPhoto";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SkyMateLogo } from "@/components/SkyMateLogo";
+import { supabase } from "@/integrations/supabase/client";
+import { enforceSessionPreference } from "@/lib/auth-rules";
+import assistantImage from "@/assets/skymate-assistant.png.asset.json";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+
+const NAV = [
+  { to: "/", label: "Home", icon: Home },
+  { to: "/explore", label: "Explore", icon: Compass },
+  { to: "/bucket", label: "Bucket list", icon: Heart },
+  { to: "/seasons", label: "Best time to visit", icon: CalendarDays },
+  { to: "/states", label: "Regions", icon: Layers },
+  { to: "/community", label: "Community", icon: Users },
+  { to: "/trips", label: "Trips", icon: Plane },
+  { to: "/map", label: "Map", icon: Map },
+  { to: "/travels", label: "My Travels", icon: BookImage },
+  { to: "/my-places", label: "My places", icon: MapPinPlus },
+  { to: "/analytics", label: "Analytics", icon: ChartNoAxesColumn },
+  { to: "/assistant", label: "SkyMate AI", icon: MessageCircle },
+  { to: "/tools", label: "Travel tools", icon: Wrench },
+  { to: "/translator", label: "Translator", icon: Languages },
+  { to: "/phrasebook", label: "Phrasebook", icon: BookOpen },
+  { to: "/conversation", label: "Conversation", icon: Languages },
+  { to: "/food", label: "Food", icon: UtensilsCrossed },
+  { to: "/notifications", label: "Notifications", icon: Bell },
+  { to: "/profile", label: "Profile", icon: User },
+  { to: "/auth", label: "Account", icon: UserCircle },
+  { to: "/backend", label: "Connected SkyMate", icon: Users },
+] as const;
+const MOBILE = ["/", "/explore", "/trips", "/assistant", "/map"];
+const MOBILE_NAV = NAV.filter((item) => MOBILE.includes(item.to)).sort((a, b) => MOBILE.indexOf(a.to) - MOBILE.indexOf(b.to));
+const BARE_ROUTES = ["/onboarding", "/.lovable/oauth/consent", "/auth", "/reset-password", "/terms", "/privacy"];
+
+export function ThemeSync() {
+  const theme = useApp((s) => s.theme);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => document.documentElement.classList.toggle("dark", theme === "dark" || (theme === "system" && mq.matches));
+    apply(); mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
+  useEffect(() => { if (enforceSessionPreference()) void supabase.auth.signOut(); }, []);
+  return null;
+}
+
+function isActive(path: string, to: string) { return to === "/" ? path === "/" : path.startsWith(to); }
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const onboarded = useApp((s) => s.onboarded);
+  const country = useApp((s) => s.country);
+  const theme = useApp((s) => s.theme);
+  const avatarKey = useApp((s) => s.avatarKey);
+  const userName = useApp((s) => s.name);
+  const [railOpen, setRailOpen] = useState(true);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const { user, ready } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const reduce = useReducedMotion();
+
+  const signOut = async () => {
+    setSigningOut(true);
+    const { error } = await supabase.auth.signOut();
+    setSigningOut(false);
+    if (error) toast.error("Could not sign out. Please try again.");
+    else toast.success("Signed out");
+  };
+
+  useEffect(() => {
+    if (BARE_ROUTES.includes(pathname)) return;
+    if (!onboarded) {
+      const raw = window.localStorage.getItem("travel-explorer:v1");
+      try { if (!raw || !JSON.parse(raw).onboarded) void navigate({ to: "/onboarding" }); }
+      catch { void navigate({ to: "/onboarding" }); }
+    }
+  }, [onboarded, pathname, navigate]);
+
+  if (BARE_ROUTES.includes(pathname)) return <>{children}</>;
+  const c = COUNTRIES.find((x) => x.code === country);
+
+  return (
+    <div className={cn("app-frame min-h-screen", railOpen && "rail-open")}>
+      <div className="travel-contours" aria-hidden="true"><svg viewBox="0 0 1000 800" fill="none"><path d="M-100 240C180 20 270 420 590 140S1100 260 1200 40M-100 270C180 50 270 450 590 170S1100 290 1200 70M-100 300C180 80 270 480 590 200S1100 320 1200 100M-100 650C170 400 490 880 790 610S1100 520 1200 420" /></svg></div>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1000] focus:rounded-full focus:bg-card focus:px-4 focus:py-2">Skip to content</a>
+      <motion.aside id="desktop-navigation" aria-label="Desktop navigation" aria-hidden={!railOpen} inert={!railOpen} animate={{ x: railOpen ? 0 : -256 }} transition={{ duration: reduce ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }} className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto bg-sidebar px-4 py-6 text-sidebar-foreground lg:flex">
+        <Link to="/" className="mb-8 px-2" aria-label="SkyMate home"><SkyMateLogo /></Link>
+        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+          {NAV.map(({ to, label, icon: Icon }) => {
+            const active = isActive(pathname, to);
+            return (
+              <Link key={to} to={to} className={cn("relative flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors", active ? "text-sidebar-accent-foreground" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground")}>
+                {active && <motion.span layoutId="side-active" className="absolute inset-0 rounded-2xl bg-sidebar-accent" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
+                <Icon className={cn("relative h-5 w-5", active && "text-sidebar-primary")} aria-hidden />
+                <span className="relative">{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="rounded-2xl bg-sidebar-accent p-4 text-sm">
+          <p className="font-display text-lg">Ready when you are</p>
+          <p className="mt-1 text-sidebar-foreground/75">Your places, trips and journal stay saved on this device.</p>
+        </div>
+      </motion.aside>
+
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+        <div className="flex min-h-16 flex-wrap items-center gap-1.5 px-3 py-2 sm:gap-3 sm:px-6">
+          <Button variant="outline" className="hidden shrink-0 lg:inline-flex" aria-label={railOpen ? "Hide navigation" : "Show navigation"} aria-expanded={railOpen} aria-controls="desktop-navigation" onClick={() => setRailOpen((v) => !v)}>{railOpen ? <PanelLeftClose /> : <PanelLeftOpen />}{railOpen ? "Hide menu" : "Show menu"}</Button>
+          <Link to="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="SkyMate home"><span className="sm:hidden"><SkyMateLogo compact /></span><span className="hidden sm:inline"><SkyMateLogo /></span></Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" className="ml-auto h-10 shrink-0 gap-1 rounded-full px-2.5 sm:h-11 sm:px-3" aria-label={`Country: ${c?.name ?? ""}. Change country`}><span aria-hidden>{c?.flag}</span><span className="hidden sm:inline">{c?.name}</span><ChevronDown className="h-4 w-4 opacity-60" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="max-h-96 w-60 overflow-y-auto">
+              <DropdownMenuLabel>Explore a country</DropdownMenuLabel><DropdownMenuSeparator />
+              <DropdownMenuRadioGroup value={country} onValueChange={(v) => { actions.update({ country: v as typeof country }); void navigate({ to: "/explore" }); }}>
+                {COUNTRIES.map((x) => <DropdownMenuRadioItem key={x.code} value={x.code}><span aria-hidden className="mr-2">{x.flag}</span>{x.name}</DropdownMenuRadioItem>)}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {user ? (
+            <Button variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" aria-label="Sign out" disabled={signingOut} onClick={() => void signOut()}><LogOut className="size-4" /><span>Sign out</span></Button>
+          ) : (
+            <Button asChild variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" disabled={!ready}><Link to="/auth" search={{ next: pathname }} aria-label="Log in"><LogIn className="size-4" /><span>Log in</span></Link></Button>
+          )}
+          <Button variant="ghost" size="icon" type="button" onClick={() => actions.update({ theme: theme === "dark" ? "light" : "dark" })} aria-label="Toggle dark theme" className="h-10 w-10 shrink-0 sm:h-11 sm:w-11">
+            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </Button>
+          <Link to="/profile" aria-label="Open your profile" className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary sm:h-10 sm:w-10 font-display text-lg text-primary-foreground ring-2 ring-background shadow-soft">
+            {avatarKey ? <StoredPhoto photoKey={avatarKey} alt="" /> : (userName.slice(0, 1) || "S").toUpperCase()}
+          </Link>
+        </div>
+      </header>
+
+      <main id="main" className="w-full min-w-0 px-4 pb-48 pt-6 sm:px-6 lg:pb-28">
+        <motion.div key={pathname} initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}>
+          {children}
+        </motion.div>
+      </main>
+
+      <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-3 lg:bottom-6 lg:right-6" aria-label="Quick access">
+        <Sheet open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="h-12 w-12 bg-card shadow-lift" aria-label="All sections" title="All sections"><LayoutGrid className="size-5" /></Button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-2xl overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <SheetHeader><SheetTitle>All sections</SheetTitle><SheetDescription className="sr-only">SkyMate navigation</SheetDescription></SheetHeader>
+            <nav aria-label="All sections" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {NAV.map(({ to, label, icon: Icon }) => (
+                <Button key={to} asChild variant={isActive(pathname, to) ? "secondary" : "ghost"} className="h-auto min-h-16 justify-start whitespace-normal rounded-lg px-3 py-3 text-left">
+                  <Link to={to} onClick={() => setShortcutsOpen(false)} aria-current={isActive(pathname, to) ? "page" : undefined}><Icon className="size-5 text-teal" /><span>{label}</span></Link>
+                </Button>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+        {!pathname.startsWith("/assistant") && <Button asChild size="icon" className="h-14 w-14 overflow-hidden bg-card p-0 shadow-lift ring-4 ring-background hover:bg-card" title="Ask SkyMate AI">
+          <Link to="/assistant" aria-label="Ask SkyMate AI"><img src={assistantImage.url} alt="" width={56} height={56} className="h-full w-full object-cover" /></Link>
+        </Button>}
+      </div>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+        <ul className="mx-auto grid max-w-md grid-cols-5">
+          {MOBILE_NAV.map(({ to, label, icon: Icon }) => {
+            const active = isActive(pathname, to);
+            return (
+              <li key={to}>
+                <Link to={to} className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}>
+                  {active && <motion.span layoutId="bottom-active" className="absolute top-0 h-1 w-8 rounded-full bg-sun" />}
+                  <Icon className="h-5 w-5" aria-hidden />{to === "/assistant" ? "AI Mate" : label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "egypt-taameya",
+    "name": "Taameya",
+    "destinationId": "cairo",
+    "description": "Egyptian falafel commonly made with fava beans.",
+    "veg": true,
+    "price": 0,
+    "spice": 0,
+    "where": "Local Egyptian restaurants",
+    "image": "",
+    "guideOnly": true
+  },
+  {
+    "id": "egypt-fattah",
+    "name": "Fattah",
+    "destinationId": "cairo",
+    "description": "A celebratory dish layered with bread, rice and meat.",
+    "veg": false,
+    "price": 0,
+    "spice": 0,
+    "where": "Local Egyptian restaurants",
+    "image": "",
+    "guideOnly": true
+  },
+  {
+    "id": "egypt-sayadeya",
+    "name": "Sayadeya",
+    "destinationId": "cairo",
+    "description": "A coastal fish-and-rice dish with spiced onions.",
+    "veg": false,
+    "price": 0,
+    "spice": 0,
+    "where": "Local Egyptian restaurants",
+    "image": "",
+    "guideOnly": true
+  }
+]

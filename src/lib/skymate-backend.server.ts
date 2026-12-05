@@ -1,0 +1,64 @@
+import { getCookie, setCookie, deleteCookie, getRequest, setResponseHeader } from "@tanstack/react-start/server";
+
+const BASE = "https://skymate-api.runasp.net/api/v1";
+const COOKIE = "skymate_external_session";
+const REFRESH = "skymate_external_refresh";
+export class BackendError extends Error {}
+export class BackendAuthError extends BackendError {}
+export function verifyBackendRequest() {
+  const request = getRequest();
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== new URL(request.url).origin) throw new BackendError("Request not allowed.");
+  setResponseHeader("Cache-Control", "no-store");
+}
+/** Validation messages (400/404/409) from the SkyMate API are shown so users can fix input; auth failures and other bodies never are. */
+export function problemMessage(body: unknown): string | null {
+  if (!body || typeof body !== "object") return null;
+  const p = body as { title?: unknown; detail?: unknown; errors?: unknown };
+  const fields = p.errors && typeof p.errors === "object" ? Object.values(p.errors as Record<string, unknown>).flat().filter((v): v is string => typeof v === "string") : [];
+  const text = [typeof p.detail === "string" ? p.detail : typeof p.title === "string" ? p.title : "", ...fields].filter(Boolean).join(" ");
+  return text ? text.slice(0, 300) : null;
+}
+export async function backendRequest(path: string, options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; token?: string } = {}) {
+  const response = await fetch(`${BASE}${path}`, {
+    method: options.method ?? "GET", redirect: "manual", signal: AbortSignal.timeout(60000),
+    headers: { "Content-Type": "application/json", ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}) },
+    ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+  });
+  if (response.status === 401 || response.status === 403) throw new BackendAuthError("SkyMate rejected this login or the session has expired. Sign in with your SkyMate backend account.");
+  const text = await response.text();
+  let json: unknown = null;
+  try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+  if (!response.ok) {
+    const message = [400, 404, 409, 422].includes(response.status) ? problemMessage(json) : null;
+    if (!message) console.error("SkyMate backend error", response.status, path);
+    throw new BackendError(message ?? "SkyMate backend could not complete this request. Please try again.");
+  }
+  return json;
+}
+export function externalToken() {
+  const token = getCookie(COOKIE);
+  if (!token) throw new BackendAuthError("Connect your SkyMate backend account first.");
+  return token;
+}
+const secure = () => new URL(getRequest().url).protocol === "https:";
+export function storeExternalToken(token: string, seconds: number) {
+  setCookie(COOKIE, token, { httpOnly: true, secure: secure(), sameSite: "strict", path: "/", maxAge: Math.max(1, Math.min(seconds, 3600)) });
+}
+export function storeSession(login: { accessToken: string; expiresInSeconds: number; refreshToken?: string | null }) {
+  storeExternalToken(login.accessToken, login.expiresInSeconds);
+  if (login.refreshToken) setCookie(REFRESH, login.refreshToken, { httpOnly: true, secure: secure(), sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 14 });
+}
+export function refreshTokenCookie() { return getCookie(REFRESH); }
+export function clearExternalToken() { deleteCookie(COOKIE, { path: "/" }); deleteCookie(REFRESH, { path: "/" }); }
+/** Runs a call with the session token, refreshing once through the rotating refresh token when it expired. */
+export async function withSession<T>(run: (token: string) => Promise<T>): Promise<T> {
+  const token = getCookie(COOKIE);
+  if (token) { try { return await run(token); } catch (error) { if (!(error instanceof BackendAuthError) || !getCookie(REFRESH)) throw error; } }
+  const refreshToken = getCookie(REFRESH);
+  if (!refreshToken) throw new BackendAuthError("Connect your SkyMate backend account first.");
+  const login = await backendRequest("/auth/refresh", { method: "POST", body: { refreshToken } }) as { accessToken?: string; expiresInSeconds?: number; refreshToken?: string };
+  if (!login?.accessToken) throw new BackendAuthError("Your SkyMate session ended. Sign in again.");
+  storeSession({ accessToken: login.accessToken, expiresInSeconds: login.expiresInSeconds ?? 900, refreshToken: login.refreshToken ?? null });
+  return run(login.accessToken);
+}

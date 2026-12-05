@@ -1,0 +1,29 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { MapPinPlus, Pencil, Search, Trash2 } from "lucide-react";
+import { PageHeader, EmptyState, PlaceCard } from "@/components/ui-bits";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PersonalPlaceEditor } from "@/components/PersonalPlaceEditor";
+import { actions, useApp } from "@/lib/store";
+import { type Place } from "@/lib/data";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { photoKeys } from "@/lib/analytics";
+import { deletePhoto } from "@/lib/photos";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/my-places")({ head: () => ({ meta: [{ title: "Places I added — SkyMate" }, { name: "description", content: "Browse and edit your personal travel discoveries, saved privately on this device." }, { property: "og:title", content: "SkyMate personal places" }, { property: "og:description", content: "Your own hidden gems, tips and map pins." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: MyPlaces });
+function MyPlaces() {
+  const places = useApp((s) => s.customPlaces);
+  const journal = useApp((s) => s.journal);
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<Place | "new" | null>(null);
+  const [deleting, setDeleting] = useState<Place | null>(null);
+  const [busy, setBusy] = useState(false);
+  const shown = places.filter((p) => `${p.name} ${p.tip}`.toLowerCase().includes(query.toLowerCase()));
+  return <div className="space-y-6"><PageHeader eyebrow="Your discoveries" title="Places I added"><Button onClick={() => setEditing("new")}><MapPinPlus />Add place</Button></PageHeader><p className="text-sm text-muted-foreground">Private on this device. Community submissions are separate.</p><Input aria-label="Search personal places" placeholder="Search your places…" value={query} onChange={(e) => setQuery(e.target.value)} />
+    {shown.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shown.map((p) => <div key={p.id}><PlaceCard p={p} /><div className="mt-2 flex gap-2"><Button size="icon" variant="ghost" aria-label={`Edit ${p.name}`} title="Edit place" onClick={() => setEditing(p)}><Pencil /></Button><Button size="icon" variant="ghost" aria-label={`Delete ${p.name}`} title="Delete place" onClick={() => setDeleting(p)}><Trash2 /></Button></div></div>)}</div> : <EmptyState icon={query ? <Search /> : <MapPinPlus />} title={query ? "No matching places" : "No personal places yet"} body="Your own discoveries appear here." />}
+    {editing && <PersonalPlaceEditor {...(editing === "new" ? {} : { place: editing })} onClose={() => setEditing(null)} />}
+    <Dialog open={Boolean(deleting)} onOpenChange={(v) => { if (!v && !busy) setDeleting(null); }}><DialogContent><DialogTitle>Delete personal place?</DialogTitle><DialogDescription>This removes {deleting?.name}, its visit, notes and memories from this device. This cannot be undone.</DialogDescription><div className="flex gap-2"><Button disabled={busy} variant="outline" onClick={() => setDeleting(null)}>Cancel</Button><Button disabled={busy} variant="destructive" onClick={async () => { if (!deleting) return; setBusy(true); try { const keys = journal.filter((j) => j.placeId === deleting.id).flatMap(photoKeys); await Promise.all(keys.map(deletePhoto)); actions.deletePlace(deleting.id); setDeleting(null); } catch { toast.error("Could not delete the place photos. Try again."); } finally { setBusy(false); } }}>Delete place</Button></div></DialogContent></Dialog>
+  </div>;
+}

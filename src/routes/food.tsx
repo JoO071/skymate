@@ -1,0 +1,72 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Flame, Leaf, UtensilsCrossed, Heart, Check } from "lucide-react";
+import { EmptyState, Img, PageHeader, rise, stagger } from "@/components/ui-bits";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DISHES, destinationById, formatMoney } from "@/lib/data";
+import { actions, useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { CatalogCredit } from "@/components/CatalogCredit";
+
+export const Route = createFileRoute("/food")({
+  head: () => ({ meta: [
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { title: "Food Explorer — SkyMate" },
+    { name: "description", content: "Local dishes to try in Udaipur, Jaipur, Munnar, Cairo, Giza and Luxor." },
+    { property: "og:title", content: "Food Explorer — SkyMate" },
+    { property: "og:description", content: "Regional dishes, where to eat them and what they cost." },
+  ] }),
+  component: Food,
+});
+
+function Food() {
+  const country = useApp((s) => s.country);
+  const wanted = useApp((s) => s.foodWanted);
+  const tried = useApp((s) => s.foodTried);
+  const [q,setQ] = useState("");
+  const [region,setRegion] = useState("");
+  const [listTab,setListTab] = useState("all");
+  const [vegOnly, setVeg] = useState(false);
+  const [scope, setScope] = useState<"home" | "all">("home");
+  const list = DISHES.filter((d) => (!vegOnly || d.veg) && (listTab !== "wanted" || wanted.includes(d.id)) && (listTab !== "tried" || tried.includes(d.id)) && (!region || destinationById(d.destinationId)?.region===region) && `${d.name} ${d.where} ${d.description} ${destinationById(d.destinationId)?.name}`.toLowerCase().includes(q.toLowerCase()) && (scope === "all" || destinationById(d.destinationId)?.country === country));
+  const btn = (on: boolean) => cn("flex h-10 items-center gap-1 rounded-full px-4 text-sm font-medium", on ? "bg-primary text-primary-foreground" : "bg-card shadow-soft");
+  return (
+    <div>
+      <PageHeader eyebrow="Eat local" title="Food Explorer" />
+      <Input aria-label="Search dishes and spots" placeholder="Search dishes and food spots…" value={q} onChange={(e) => setQ(e.target.value)} className="mb-3" />
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Button variant="ghost" className={btn(scope === "home")} aria-pressed={scope === "home"} onClick={() => setScope("home")}>My country</Button>
+        <Button variant="ghost" className={btn(scope === "all")} aria-pressed={scope === "all"} onClick={() => setScope("all")}>Everywhere</Button>
+        <Button variant="ghost" className={btn(vegOnly)} aria-pressed={vegOnly} onClick={() => setVeg(!vegOnly)}><Leaf className="h-4 w-4" />Vegetarian</Button>
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">{["all","wanted","tried"].map((t) => <Button key={t} variant={listTab===t ? "default" : "outline"} aria-pressed={listTab===t} onClick={() => setListTab(t)}>{t === "all" ? "All dishes" : t === "wanted" ? `Want to try (${wanted.length})` : `Tried (${tried.length})`}</Button>)}<select aria-label="Food region" className="h-11 max-w-full rounded-full border bg-card px-3" value={region} onChange={(e) => setRegion(e.target.value)}><option value="">All regions</option>{[...new Set(DISHES.map((x) => destinationById(x.destinationId)?.region))].filter(Boolean).map((r) => <option key={r}>{r}</option>)}</select></div>
+      <p className="mb-4 text-xs text-muted-foreground">Illustrative dish prices and suggested spots, not live menus or verified availability.</p>
+      {list.length === 0 ? <EmptyState icon={<UtensilsCrossed />} title="Nothing on the menu" body="Try turning off a filter." /> : (
+        <motion.div key={`${vegOnly}${scope}`} variants={stagger} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((x) => {
+            const d = destinationById(x.destinationId);
+            if (!d) return null;
+            return (
+              <motion.article key={x.id} variants={rise} whileHover={{ y: -4 }} className="overflow-hidden rounded-3xl bg-card shadow-soft">
+                <Img src={x.image} alt={x.name} gradient={d.gradient} className="aspect-[4/3]" />
+                <div className="p-5">
+                  <div className="flex items-center justify-between text-xs"><Link to="/destination/$id" params={{ id: d.id }} className="font-semibold text-teal hover:underline">{d.name}</Link>
+                    {x.spice > 0 && <span className="flex" aria-label={`Spice level ${x.spice} of 3`}>{Array.from({ length: x.spice }, (_, i) => <Flame key={i} className="h-3.5 w-3.5 text-sun" />)}</span>}</div>
+                  <h2 className="mt-1 text-xl font-semibold">{x.name}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{x.description}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span>Try at <b>{x.where}</b></span><span className="rounded-full bg-accent px-2.5 py-1 font-semibold text-accent-foreground">{x.guideOnly ? "Price not listed" : `~${formatMoney(x.price, d.id)}`}</span></div>
+                  <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant={wanted.includes(x.id) ? "default" : "outline"} aria-label={`Want to try ${x.name}`} aria-pressed={wanted.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodWanted")}><Heart />Want to try</Button><Button size="sm" variant={tried.includes(x.id) ? "secondary" : "ghost"} aria-label={`Tried ${x.name}`} aria-pressed={tried.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodTried")}><Check />Tried</Button></div>
+                  {x.veg && <p className="mt-2 flex items-center gap-1 text-xs text-teal"><Leaf className="h-3 w-3" />Vegetarian</p>}
+                  <div className="mt-3"><CatalogCredit item={x} /></div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </motion.div>
+      )}
+    </div>
+  );
+}
