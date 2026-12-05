@@ -97,6 +97,7 @@ export const ar: Messages = {
     emptyBody: "اختار وجهة وتواريخ وعدد المسافرين، وإحنا نقترح خطة يوم بيوم تعدل عليها.",
   },
   map: {
+    eyebrow: "تجول", filterLabel: "فلتر العلامات", myLocation: "موقعي", locationUnavailable: "الموقع مش متاح في المتصفح ده.", locationDenied: "إذن الموقع مرفوض أو مكانك مش متاح.", emptyFilter: "لا أماكن في الفلتر ده بعد.", viewPlace: "عرض المكان", directions: "الاتجاهات إلى المكان", credit: "بيانات الخريطة © مساهمو OpenStreetMap.",
     title: "الخريطة", choose: "اختر وجهة", openIn: "افتح في خرائط جوجل", placesHere: "الأماكن هنا", lat: "خط العرض", lng: "خط الطول",
     legendVisited: "زرتها", legendBucket: "قائمة الأمنيات", legendMemory: "الذكريات", legendOther: "أماكن أخرى",
   },

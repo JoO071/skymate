@@ -95,6 +95,7 @@ export const en = {
     emptyBody: "Pick a destination, dates and travellers — we'll suggest a day-by-day plan you can edit.",
   },
   map: {
+    eyebrow: "Wander", filterLabel: "Marker filter", myLocation: "My location", locationUnavailable: "Location is unavailable in this browser.", locationDenied: "Location permission was denied or your position is unavailable.", emptyFilter: "No places in this filter yet.", viewPlace: "View place", directions: "Directions to place", credit: "Map data © OpenStreetMap contributors.",
     title: "Map", choose: "Choose a destination", openIn: "Open in Google Maps", placesHere: "Places here", lat: "Lat", lng: "Lng",
     legendVisited: "Visited", legendBucket: "Bucket list", legendMemory: "Memories", legendOther: "Other places",
   },
