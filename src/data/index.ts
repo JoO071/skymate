@@ -9,7 +9,15 @@ import wikiJson from "./wiki.json";
 import factsJson from "./facts.json";
 import { getDataLang, arFacts, arWiki, localizeCategories, localizeCountries, localizeList, localizedRecord } from "./localize";
 
-const RATE_TO_USD: Record<string, number> = { INR: 0.012, JPY: 0.0067, IDR: 0.000062, EGP: 0.02 };
+/** Local currency -> US dollar, from live rates (open.er-api.com, Dec 2026). Everything on screen is shown in USD. */
+export const RATE_TO_USD: Record<string, number> = {
+  USD: 1, INR: 0.0107, JPY: 0.00622, IDR: 0.0000543, EGP: 0.0185, LKR: 0.003, NPR: 0.00672,
+  THB: 0.0294, VND: 0.0000384, AED: 0.272, MVR: 0.0648, SGD: 0.772, EUR: 1.08, CHF: 1.17,
+  GBP: 1.3, AUD: 0.658, NZD: 0.538,
+};
+
+/** Bundled catalog photos live under public/catalog; resolve them against the deploy base path. */
+const asset = (src: string) => (src.startsWith("catalog/") ? `${import.meta.env.BASE_URL}${src}` : src);
 const toUsd = (amount: number, countryCode: string) => {
   const currency = (countriesJson as Country[]).find((c) => c.code === countryCode)?.currency ?? "USD";
   const usd = amount * (RATE_TO_USD[currency] ?? 1);
@@ -17,9 +25,9 @@ const toUsd = (amount: number, countryCode: string) => {
   return usd < 10 ? Math.max(1, Math.round(usd)) : Math.round(usd / 5) * 5 || 5;
 };
 const countryOf = (destinationId: string) => (destinationsJson as Destination[]).find((d) => d.id === destinationId)?.country ?? "";
-const usdDestinations = (list: Destination[]) => list.map((d) => ({ ...d, dailyBudget: toUsd(d.dailyBudget, d.country) }));
-const usdPlaces = (list: Place[]) => list.map((p) => ({ ...p, cost: toUsd(p.cost, countryOf(p.destinationId)) }));
-const usdDishes = (list: Dish[]) => list.map((d) => ({ ...d, price: toUsd(d.price, countryOf(d.destinationId)) }));
+const usdDestinations = (list: Destination[]) => list.map((d) => ({ ...d, image: asset(d.image), dailyBudget: toUsd(d.dailyBudget, d.country) }));
+const usdPlaces = (list: Place[]) => list.map((p) => ({ ...p, image: asset(p.image), cost: toUsd(p.cost, countryOf(p.destinationId)) }));
+const usdDishes = (list: Dish[]) => list.map((d) => ({ ...d, image: asset(d.image), price: toUsd(d.price, countryOf(d.destinationId)) }));
 
 export const countries = localizeCountries(countriesJson as Country[], ["name", "language", "blurb"]);
 export const categories = localizeCategories(categoriesJson as Category[]);

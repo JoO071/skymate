@@ -42,7 +42,7 @@ export function DestinationPage() {
         <p className="text-lg leading-relaxed lg:col-span-2">{destination.description}</p>
         <div className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
           <p className="flex items-center gap-2 text-sm"><CalendarDays className="h-4 w-4 text-teal" /> {destination.bestTime}</p>
-          <p className="flex items-center gap-2 text-sm"><Wallet className="h-4 w-4 text-teal" /> {m.destination.budget}: {formatMoney(destination.dailyBudget, destination.id)}</p>
+          {destination.dailyBudget > 0 && <p className="flex items-center gap-2 text-sm"><Wallet className="h-4 w-4 text-teal" /> {m.destination.budget}: {formatMoney(destination.dailyBudget, destination.id)}</p>}
           {info && <p className="flex items-center gap-2 text-sm"><Clock className="h-4 w-4 text-teal" /> {m.destination.duration}: {info.duration}</p>}
           <div className="flex flex-wrap gap-2">
             {destination.tags.map((tag) => (

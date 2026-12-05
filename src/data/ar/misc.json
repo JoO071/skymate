@@ -19,6 +19,81 @@
    "name": "مصر",
    "language": "العربية",
    "blurb": "أهرامات ومعابد على النيل وأسواق تاريخية."
+  },
+  "LK": {
+   "name": "سريلانكا",
+   "language": "السنهالية",
+   "blurb": "شواطئ ومزارع شاي وقلاع قديمة."
+  },
+  "NP": {
+   "name": "نيبال",
+   "language": "النيبالية",
+   "blurb": "قمم الهيمالايا والمعابد البوذية."
+  },
+  "TH": {
+   "name": "تايلاند",
+   "language": "التايلاندية",
+   "blurb": "معابد ذهبية وشواطئ وجزر استوائية."
+  },
+  "VN": {
+   "name": "فيتنام",
+   "language": "الفيتنامية",
+   "blurb": "خليج هالونج وأسواق قديمة ومطبخ خفيف."
+  },
+  "AE": {
+   "name": "الإمارات",
+   "language": "العربية",
+   "blurb": "أبراج وصحراء وأسواق حديثة."
+  },
+  "MV": {
+   "name": "المالديف",
+   "language": "الديفيهية",
+   "blurb": "جزر مرجانية ومياه فيروزية."
+  },
+  "SG": {
+   "name": "سنغافورة",
+   "language": "الإنجليزية",
+   "blurb": "مدينة حدائق ومأكولات الشارع."
+  },
+  "FR": {
+   "name": "فرنسا",
+   "language": "الفرنسية",
+   "blurb": "فن وموضة وأحياء تاريخية ومطبخ راقٍ."
+  },
+  "IT": {
+   "name": "إيطاليا",
+   "language": "الإيطالية",
+   "blurb": "آثار رومانية وفن عصر النهضة ومطبخ."
+  },
+  "CH": {
+   "name": "سويسرا",
+   "language": "الألمانية والفرنسية",
+   "blurb": "جبال وبحيرات وقرى جبلية."
+  },
+  "ES": {
+   "name": "إسبانيا",
+   "language": "الإسبانية",
+   "blurb": "مدن أندلسية وفن وطبيعة."
+  },
+  "GB": {
+   "name": "المملكة المتحدة",
+   "language": "الإنجليزية",
+   "blurb": "قصور ومتاحف وريف أخضر."
+  },
+  "US": {
+   "name": "الولايات المتحدة",
+   "language": "الإنجليزية",
+   "blurb": "مدن ضخمة وحدائق وطنية."
+  },
+  "AU": {
+   "name": "أستراليا",
+   "language": "الإنجليزية",
+   "blurb": "شواطئ وحياة برية ومدن ساحلية."
+  },
+  "NZ": {
+   "name": "نيوزيلندا",
+   "language": "الإنجليزية",
+   "blurb": "جبال وبحيرات ومغامرات."
   }
  },
  "categories": {
@@ -353,6 +428,651 @@
     "يوغا"
    ],
    "description": "أوبود بلدة في مرتفعات بالي مشهورة بمدرجات الأرز والمعابد والحرف واليوغا والرقص التقليدي."
+  },
+  "aswan": {
+   "name": "أسوان"
+  },
+  "alexandria": {
+   "name": "الإسكندرية"
+  },
+  "sharm-el-sheikh": {
+   "name": "شرم الشيخ"
+  },
+  "wikidata-q1156": {
+   "name": "مومباي"
+  },
+  "wikidata-q987": {
+   "name": "نيو دلهي"
+  },
+  "wikidata-q1348": {
+   "name": "كلكتا"
+  },
+  "wikidata-q1355": {
+   "name": "بنغالور"
+  },
+  "wikidata-q1352": {
+   "name": "تشيناي"
+  },
+  "wikidata-q1070": {
+   "name": "أحمد آباد"
+  },
+  "wikidata-q42941": {
+   "name": "أغرة"
+  },
+  "wikidata-q79980": {
+   "name": "فاراناسي"
+  },
+  "wikidata-q48403": {
+   "name": "أمرتسر"
+  },
+  "wikidata-q66568": {
+   "name": "كانبور"
+  },
+  "wikidata-q134509": {
+   "name": "بورسعيد"
+  },
+  "wikidata-q29962": {
+   "name": "أسيوط"
+  },
+  "wikidata-q189383": {
+   "name": "دمياط"
+  },
+  "wikidata-q217156": {
+   "name": "الإسماعيلية"
+  },
+  "wikidata-q203299": {
+   "name": "الفيوم"
+  },
+  "wikidata-q271771": {
+   "name": "طنطا"
+  },
+  "wikidata-q140304": {
+   "name": "الزقازيق"
+  },
+  "wikidata-q223587": {
+   "name": "المنصورة"
+  },
+  "wikidata-q395863": {
+   "name": "دسوق"
+  },
+  "wikidata-q243699": {
+   "name": "رشيد"
+  },
+  "wikidata-q192268": {
+   "name": "أبيدوس"
+  },
+  "wikidata-q328153": {
+   "name": "دمنهور"
+  },
+  "wikidata-q394080": {
+   "name": "بني سويف"
+  },
+  "wikidata-q388108": {
+   "name": "سوهاج"
+  },
+  "wikidata-q238452": {
+   "name": "العريش"
+  },
+  "wikidata-q310117": {
+   "name": "المنيا"
+  },
+  "wikidata-q336966": {
+   "name": "بنها"
+  },
+  "wikidata-q626031": {
+   "name": "إسنا"
+  },
+  "wikidata-q867592": {
+   "name": "طابا"
+  },
+  "wikidata-q370495": {
+   "name": "دهب"
+  },
+  "wikidata-q19588497": {
+   "name": "العاصمة الجديدة"
+  },
+  "wikidata-q138833": {
+   "name": "كوم أمبو"
+  },
+  "wikidata-q817286": {
+   "name": "مقابر بني حسن"
+  },
+  "wikidata-q393498": {
+   "name": "ملوي"
+  },
+  "wikidata-q1011488": {
+   "name": "نويبع"
+  },
+  "wikidata-q405881": {
+   "name": "العين السخنة"
+  },
+  "wikidata-q286510": {
+   "name": "الجونة"
+  },
+  "wikidata-q335716": {
+   "name": "أبو كبير"
+  },
+  "wikidata-q3498856": {
+   "name": "المهندسين"
+  },
+  "wikidata-q12199863": {
+   "name": "بورت غالب"
+  },
+  "wikidata-q911885": {
+   "name": "طابا هايتس"
+  },
+  "wikidata-q1490": {
+   "name": "طوكيو"
+  },
+  "wikidata-q35765": {
+   "name": "أوساكا"
+  },
+  "wikidata-q38283": {
+   "name": "يوكوهاما"
+  },
+  "wikidata-q35581": {
+   "name": "هوكايدو"
+  },
+  "wikidata-q11751": {
+   "name": "ناغويا"
+  },
+  "wikidata-q37951": {
+   "name": "سابورو"
+  },
+  "wikidata-q34664": {
+   "name": "هيروشيما"
+  },
+  "wikidata-q13989": {
+   "name": "هونشو"
+  },
+  "wikidata-q38234": {
+   "name": "ناغاساكي، ناغاساكي"
+  },
+  "wikidata-q13987": {
+   "name": "كيوشو"
+  },
+  "wikidata-q48320": {
+   "name": "كوبه"
+  },
+  "wikidata-q3630": {
+   "name": "جاكرتا"
+  },
+  "wikidata-q3757": {
+   "name": "جاوة"
+  },
+  "wikidata-q3492": {
+   "name": "سومطرة"
+  },
+  "wikidata-q36117": {
+   "name": "بورنيو"
+  },
+  "wikidata-q83067": {
+   "name": "تيمور"
+  },
+  "wikidata-q82613": {
+   "name": "كراكاتوا"
+  },
+  "wikidata-q168714": {
+   "name": "جبل تامبورا"
+  },
+  "wikidata-q208134": {
+   "name": "الجزائريون الناس"
+  },
+  "wikidata-q10399": {
+   "name": "تاسيكمالايا"
+  },
+  "wikidata-q739411": {
+   "name": "جزر باندا"
+  },
+  "wikidata-q862471": {
+   "name": "تيمور الغربية"
+  },
+  "wikidata-q35381": {
+   "name": "كولمبو"
+  },
+  "wikidata-q323873": {
+   "name": "ترينكومالي"
+  },
+  "wikidata-q668616": {
+   "name": "نغومبو"
+  },
+  "wikidata-q1340579": {
+   "name": "نوارا إليا"
+  },
+  "wikidata-q390096": {
+   "name": "بادولا"
+  },
+  "wikidata-q508753": {
+   "name": "راتنابورا"
+  },
+  "wikidata-q377343": {
+   "name": "دامبولا"
+  },
+  "wikidata-q776887": {
+   "name": "كورونيغالا"
+  },
+  "wikidata-q13360574": {
+   "name": "ماتارا"
+  },
+  "wikidata-q303317": {
+   "name": "كيلينوتشي"
+  },
+  "wikidata-q1191330": {
+   "name": "فافونيا"
+  },
+  "wikidata-q1280127": {
+   "name": "منار، سريلانكا"
+  },
+  "wikidata-q6640": {
+   "name": "بوخارا"
+  },
+  "wikidata-q6647": {
+   "name": "باتان"
+  },
+  "wikidata-q8247": {
+   "name": "بيراتناغار"
+  },
+  "wikidata-q1025462": {
+   "name": "نيبالغونج"
+  },
+  "wikidata-q376123": {
+   "name": "بازار نامجي"
+  },
+  "wikidata-q1530936": {
+   "name": "بلدية سيدهارثاناجار"
+  },
+  "wikidata-q270375": {
+   "name": "جزيرة ساموي"
+  },
+  "wikidata-q1069922": {
+   "name": "كو فا نجان"
+  },
+  "wikidata-q941265": {
+   "name": "جزيرة تشانغ"
+  },
+  "wikidata-q525940": {
+   "name": "كو تاو"
+  },
+  "wikidata-q1073840": {
+   "name": "جزيرة كوه سميت"
+  },
+  "wikidata-q630024": {
+   "name": "شاطئ باتونغ"
+  },
+  "wikidata-q1777774": {
+   "name": "كو لان"
+  },
+  "wikidata-q1665731": {
+   "name": "كو كوت"
+  },
+  "wikidata-q5617474": {
+   "name": "كو بودا"
+  },
+  "wikidata-q1854": {
+   "name": "مدينة هو تشي منه"
+  },
+  "wikidata-q25315": {
+   "name": "فان ثيت"
+  },
+  "wikidata-q72818": {
+   "name": "هايفونغ"
+  },
+  "wikidata-q216075": {
+   "name": "كن تاه"
+  },
+  "wikidata-q36160": {
+   "name": "هوي أن"
+  },
+  "wikidata-q33408": {
+   "name": "محافظة باك ننه"
+  },
+  "wikidata-q36027": {
+   "name": "دين بيان فو"
+  },
+  "wikidata-q33428": {
+   "name": "فينه"
+  },
+  "wikidata-q30599": {
+   "name": "بليكو"
+  },
+  "wikidata-q36077": {
+   "name": "هالونج"
+  },
+  "wikidata-q36081": {
+   "name": "كوي نهون"
+  },
+  "wikidata-q33421": {
+   "name": "لونج زوين"
+  },
+  "wikidata-q612": {
+   "name": "دبي"
+  },
+  "wikidata-q1519": {
+   "name": "أبو ظبي"
+  },
+  "wikidata-q289693": {
+   "name": "الشارقة"
+  },
+  "wikidata-q234600": {
+   "name": "العين"
+  },
+  "wikidata-q764279": {
+   "name": "خورفكان"
+  },
+  "wikidata-q665502": {
+   "name": "جبل علي"
+  },
+  "wikidata-q1274177": {
+   "name": "جزيرة ياس"
+  },
+  "wikidata-q770233": {
+   "name": "حتا، دبي"
+  },
+  "wikidata-q2289965": {
+   "name": "صير بني ياس"
+  },
+  "wikidata-q615949": {
+   "name": "ليوا"
+  },
+  "wikidata-q3021334": {
+   "name": "ديرة"
+  },
+  "wikidata-q1023786": {
+   "name": "الرويس"
+  },
+  "wikidata-q1636296": {
+   "name": "هولهومالي"
+  },
+  "wikidata-q870844": {
+   "name": "سينتوسا"
+  },
+  "wikidata-q90": {
+   "name": "باريس"
+  },
+  "wikidata-q456": {
+   "name": "ليون"
+  },
+  "wikidata-q6602": {
+   "name": "ستراسبورغ"
+  },
+  "wikidata-q17054": {
+   "name": "مارتينيك"
+  },
+  "wikidata-q1479": {
+   "name": "بوردو"
+  },
+  "wikidata-q7880": {
+   "name": "تولوز"
+  },
+  "wikidata-q33959": {
+   "name": "نيس"
+  },
+  "wikidata-q648": {
+   "name": "ليل"
+  },
+  "wikidata-q12191": {
+   "name": "نانت"
+  },
+  "wikidata-q6441": {
+   "name": "مونبلييه"
+  },
+  "wikidata-q647": {
+   "name": "رين"
+  },
+  "wikidata-q39984": {
+   "name": "كان"
+  },
+  "wikidata-q220": {
+   "name": "روما"
+  },
+  "wikidata-q641": {
+   "name": "البندقية"
+  },
+  "wikidata-q490": {
+   "name": "ميلانو"
+  },
+  "wikidata-q2044": {
+   "name": "فلورنسا"
+  },
+  "wikidata-q2634": {
+   "name": "نابولي"
+  },
+  "wikidata-q1460": {
+   "name": "صقلية"
+  },
+  "wikidata-q1462": {
+   "name": "سردينيا"
+  },
+  "wikidata-q1449": {
+   "name": "جنوة"
+  },
+  "wikidata-q495": {
+   "name": "تورينو"
+  },
+  "wikidata-q1891": {
+   "name": "بولونيا"
+  },
+  "wikidata-q13375": {
+   "name": "بيزا"
+  },
+  "wikidata-q3519": {
+   "name": "باري"
+  },
+  "wikidata-q70": {
+   "name": "برن"
+  },
+  "wikidata-q72": {
+   "name": "زيورخ"
+  },
+  "wikidata-q78": {
+   "name": "بازل"
+  },
+  "wikidata-q807": {
+   "name": "لوزان"
+  },
+  "wikidata-q4191": {
+   "name": "لوسرن"
+  },
+  "wikidata-q7024": {
+   "name": "لوغانو"
+  },
+  "wikidata-q9125": {
+   "name": "فينترتور"
+  },
+  "wikidata-q9009": {
+   "name": "شافهاوزن"
+  },
+  "wikidata-q1034": {
+   "name": "بيال/بيان"
+  },
+  "wikidata-q68978": {
+   "name": "ثون"
+  },
+  "wikidata-q68986": {
+   "name": "سان موريتز"
+  },
+  "wikidata-q64027": {
+   "name": "نيون"
+  },
+  "wikidata-q1492": {
+   "name": "برشلونة"
+  },
+  "wikidata-q5831": {
+   "name": "مليلية"
+  },
+  "wikidata-q8818": {
+   "name": "بلنسية"
+  },
+  "wikidata-q5823": {
+   "name": "سبتة"
+  },
+  "wikidata-q8692": {
+   "name": "بلباو"
+  },
+  "wikidata-q8826": {
+   "name": "ميورقة"
+  },
+  "wikidata-q15695": {
+   "name": "شلمنقة"
+  },
+  "wikidata-q11959": {
+   "name": "لقنت"
+  },
+  "wikidata-q52631": {
+   "name": "يابسة"
+  },
+  "wikidata-q46940": {
+   "name": "القلعة الحجارة"
+  },
+  "wikidata-q15090": {
+   "name": "لاردة"
+  },
+  "wikidata-q484799": {
+   "name": "مربلة"
+  },
+  "wikidata-q84": {
+   "name": "لندن"
+  },
+  "wikidata-q26": {
+   "name": "أيرلندا الشمالية"
+  },
+  "wikidata-q23436": {
+   "name": "إدنبرة"
+  },
+  "wikidata-q18125": {
+   "name": "مانشستر"
+  },
+  "wikidata-q24826": {
+   "name": "ليفربول"
+  },
+  "wikidata-q4093": {
+   "name": "غلاسكو"
+  },
+  "wikidata-q10686": {
+   "name": "بلفاست"
+  },
+  "wikidata-q2256": {
+   "name": "برمنغهام"
+  },
+  "wikidata-q10690": {
+   "name": "كارديف"
+  },
+  "wikidata-q13353": {
+   "name": "مونتسيرات"
+  },
+  "wikidata-q34217": {
+   "name": "أكسفورد"
+  },
+  "wikidata-q350": {
+   "name": "كامبريدج"
+  },
+  "wikidata-q60": {
+   "name": "نيويورك"
+  },
+  "wikidata-q61": {
+   "name": "واشنطن العاصمة"
+  },
+  "wikidata-q1297": {
+   "name": "شيكاغو"
+  },
+  "wikidata-q65": {
+   "name": "لوس أنجلوس"
+  },
+  "wikidata-q62": {
+   "name": "سان فرانسيسكو"
+  },
+  "wikidata-q100": {
+   "name": "بوسطن"
+  },
+  "wikidata-q23556": {
+   "name": "أتلانتا"
+  },
+  "wikidata-q1345": {
+   "name": "فيلادلفيا"
+  },
+  "wikidata-q8652": {
+   "name": "ميامي"
+  },
+  "wikidata-q23768": {
+   "name": "لاس فيغاس"
+  },
+  "wikidata-q18094": {
+   "name": "هونولولو"
+  },
+  "wikidata-q16555": {
+   "name": "هيوستن"
+  },
+  "wikidata-q3130": {
+   "name": "سيدني"
+  },
+  "wikidata-q3114": {
+   "name": "كانبرا"
+  },
+  "wikidata-q3141": {
+   "name": "ملبورن"
+  },
+  "wikidata-q3183": {
+   "name": "برث"
+  },
+  "wikidata-q34932": {
+   "name": "بريزبان"
+  },
+  "wikidata-q5112": {
+   "name": "أديلايد"
+  },
+  "wikidata-q11568": {
+   "name": "داروين، الإقليم الشمالي"
+  },
+  "wikidata-q40191": {
+   "name": "هوبرت"
+  },
+  "wikidata-q57278": {
+   "name": "نيوكاسل"
+  },
+  "wikidata-q140075": {
+   "name": "غولد كوست"
+  },
+  "wikidata-q187861": {
+   "name": "ولونغونغ"
+  },
+  "wikidata-q189133": {
+   "name": "كيرنز"
+  },
+  "wikidata-q23661": {
+   "name": "ويلينغتون"
+  },
+  "wikidata-q37100": {
+   "name": "أوكلاند"
+  },
+  "wikidata-q79990": {
+   "name": "كرايستشرش"
+  },
+  "wikidata-q133073": {
+   "name": "دنيدن"
+  },
+  "wikidata-q200028": {
+   "name": "هاميلتون"
+  },
+  "wikidata-q206650": {
+   "name": "جبال الألب الجنوبية"
+  },
+  "wikidata-q206687": {
+   "name": "نيلسون"
+  },
+  "wikidata-q207756": {
+   "name": "تاورانجا"
+  },
+  "wikidata-q203380": {
+   "name": "نيبيار"
+  },
+  "wikidata-q208948": {
+   "name": "روتوروا"
+  },
+  "wikidata-q31805": {
+   "name": "إنفركارجل"
+  },
+  "wikidata-q59596": {
+   "name": "مقاطعة نورثلاند"
   }
  },
  "food": {

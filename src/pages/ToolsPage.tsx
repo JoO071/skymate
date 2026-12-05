@@ -5,6 +5,7 @@ import { useI18n } from "../i18n";
 import { useAppState } from "../store/appStore";
 import { Input, Select } from "../components/ui/fields";
 import { Card, PageTitle } from "../components/ui/Section";
+import { fetchRates, fetchWeather, type Weather } from "../lib/api";
 
 const WMO: Record<number, string> = {
   0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog",
@@ -19,14 +20,6 @@ const EMERGENCY: Record<string, { label: string; num: string }[]> = {
 };
 
 const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
-
-interface Weather {
-  temp: number;
-  feels: number;
-  wind: number;
-  code: number;
-  daily: { date: string; max: number; min: number; rain: number }[];
-}
 
 export function ToolsPage() {
   const { m, fill } = useI18n();
@@ -44,54 +37,27 @@ export function ToolsPage() {
 
   useEffect(() => {
     if (!destination) return;
-    let cancelled = false;
+    const controller = new AbortController();
     setWeather(null);
     setWeatherError(false);
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + destination.lat + "&longitude=" + destination.lng +
-      "&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=5";
-    fetch(url)
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
-      .then((data: {
-        current: Record<string, number>;
-        daily: { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: number[] };
-      }) => {
-        if (cancelled) return;
-        setWeather({
-          temp: data.current["temperature_2m"] ?? 0,
-          feels: data.current["apparent_temperature"] ?? 0,
-          wind: data.current["wind_speed_10m"] ?? 0,
-          code: data.current["weather_code"] ?? 0,
-          daily: data.daily.time.map((date, index) => ({
-            date,
-            max: data.daily.temperature_2m_max[index] ?? 0,
-            min: data.daily.temperature_2m_min[index] ?? 0,
-            rain: data.daily.precipitation_probability_max[index] ?? 0,
-          })),
-        });
-      })
+    fetchWeather(destination, controller.signal)
+      .then((data) => setWeather(data))
       .catch(() => {
-        if (!cancelled) setWeatherError(true);
+        if (!controller.signal.aborted) setWeatherError(true);
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [destination]);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     setRates(null);
     setRatesError(false);
-    fetch("https://open.er-api.com/v6/latest/" + from)
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
-      .then((data: { rates: Record<string, number>; time_last_update_utc: string }) => {
-        if (!cancelled) setRates({ rates: data.rates, updated: data.time_last_update_utc });
-      })
+    fetchRates(from, controller.signal)
+      .then((data) => setRates(data))
       .catch(() => {
-        if (!cancelled) setRatesError(true);
+        if (!controller.signal.aborted) setRatesError(true);
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [from]);
 
   const rate = rates?.rates[to];

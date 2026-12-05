@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { categories, countries, destinations, dishes, getCountry, getDestination, places, searchText } from "../data";
@@ -22,6 +22,9 @@ export function ExplorePage() {
   const region = params.get("region") ?? "";
   const sort = (params.get("sort") ?? "rating") as Sort;
   const quick = (params.get("quick") ?? "") as Quick;
+  // The guide now holds 258 destinations and 346 places, so both lists page in as you scroll down.
+  const [destinationLimit, setDestinationLimit] = useState(9);
+  const [placeLimit, setPlaceLimit] = useState(30);
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -126,8 +129,15 @@ export function ExplorePage() {
         <section className="mt-8">
           <h2 className="mb-4 text-2xl font-semibold">{m.explore.destinations}</h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {filteredDestinations.slice(0, 9).map((d) => <DestinationCard key={d.id} destination={d} />)}
+            {filteredDestinations.slice(0, destinationLimit).map((d) => <DestinationCard key={d.id} destination={d} />)}
           </div>
+          {filteredDestinations.length > destinationLimit && (
+            <div className="mt-4 flex justify-center">
+              <Button variant="outline" onClick={() => setDestinationLimit((limit) => limit + 27)}>
+                {m.explore.showMore} ({filteredDestinations.length - destinationLimit})
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
@@ -148,9 +158,16 @@ export function ExplorePage() {
       <section className="mt-8">
         <h2 className="mb-4 text-2xl font-semibold">{m.explore.places}</h2>
         {filteredPlaces.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPlaces.map((p) => <PlaceCard key={p.id} place={p} />)}
-          </div>
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredPlaces.slice(0, placeLimit).map((p) => <PlaceCard key={p.id} place={p} />)}
+            </div>
+            {filteredPlaces.length > placeLimit && (
+              <div className="mt-4 flex justify-center">
+                <Button variant="outline" onClick={() => setPlaceLimit((limit) => limit + 30)}>{m.explore.showMore}</Button>
+              </div>
+            )}
+          </>
         ) : (
           <EmptyState>{m.explore.nothing}</EmptyState>
         )}

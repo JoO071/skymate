@@ -42,7 +42,7 @@ export function BestTime({ destinationId, className = "" }: { destinationId: str
             <Sun className="h-4 w-4" /> {season}
           </span>
         )}
-        <span className="text-lg font-semibold">{destination.bestTime}</span>
+        {!season && <span className="text-lg font-semibold">{destination.bestTime}</span>}
       </div>
       <div className="grid grid-cols-[repeat(6,minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(12,minmax(0,1fr))]">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((mo) => (
