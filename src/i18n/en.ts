@@ -77,6 +77,12 @@ export const en = {
     estimate: "Estimated cost", total: "Per person", nights: "{n} days", noPlaces: "No places yet.", remove: "Remove", notFound: "Trip not found.",
     serverTitle: "Trips saved on the server", serverHint: "Read only for now: the API lists trips but cannot create or edit them yet.",
     serverBudget: "Budget {amount} {currency}", serverDays: "{n} days", serverPace: "Pace: {pace}",
+    eyebrow: "Plan", days: "Days", budgetPerPerson: "Budget per person", interests: "Interests", pace: "Pace",
+    paceRelaxed: "Relaxed", paceBalanced: "Balanced", paceBusy: "Busy", requests: "Special requests",
+    requestsPlaceholder: "Anything we should plan around? Dietary needs, kids, mobility, must-see places…",
+    estimateFor: "About {days} days for {travellers} travellers, per person",
+    overBudget: "That is {amount} over the budget you set.", withinBudget: "{amount} left under your budget.", onBudget: "Right on the budget you set.",
+    offlinePlan: "The day-by-day plan is built on this device until the AI planner is connected.",
   },
   map: {
     title: "Map", choose: "Choose a destination", openIn: "Open in Google Maps", placesHere: "Places here", lat: "Lat", lng: "Lng",

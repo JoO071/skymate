@@ -79,6 +79,12 @@ export const ar: Messages = {
     estimate: "التكلفة التقديرية", total: "للشخص", nights: "{n} أيام", noPlaces: "لا توجد أماكن بعد.", remove: "إزالة", notFound: "الرحلة غير موجودة.",
     serverTitle: "رحلات محفوظة على السيرفر", serverHint: "قراءة فقط حاليا: الـ API بيعرض الرحلات لكن لسه مفيش إنشاء أو تعديل.",
     serverBudget: "الميزانية {amount} {currency}", serverDays: "{n} أيام", serverPace: "الوتيرة: {pace}",
+    eyebrow: "تخطيط", days: "الأيام", budgetPerPerson: "الميزانية للشخص", interests: "الاهتمامات", pace: "الوتيرة",
+    paceRelaxed: "هادي", paceBalanced: "متوازن", paceBusy: "مليان", requests: "طلبات خاصة",
+    requestsPlaceholder: "حاجة نحسبها في الخطة؟ أكل معين، أطفال، حركة، أماكن لازم تزورها…",
+    estimateFor: "حوالي {days} أيام لـ {travellers} مسافرين، للشخص",
+    overBudget: "ده زيادة {amount} عن الميزانية اللي حددتها.", withinBudget: "باقي {amount} تحت ميزانيتك.", onBudget: "ماشي بالظبط على ميزانيتك.",
+    offlinePlan: "خطة الأيام بتتبني على الجهاز لحد ما مخطط الـ AI يتوصل.",
   },
   map: {
     title: "الخريطة", choose: "اختر وجهة", openIn: "افتح في خرائط جوجل", placesHere: "الأماكن هنا", lat: "خط العرض", lng: "خط الطول",

@@ -12,6 +12,12 @@ export interface Trip {
   endDate: string;
   travellers: number;
   days: string[][]; // place ids for each day
+  /** What the traveller wants to spend per person for the whole trip, in USD. */
+  budgetPerPerson?: number;
+  /** Categories picked while planning; they also steer the home recommendations. */
+  interests?: string[];
+  pace?: "relaxed" | "balanced" | "busy";
+  requests?: string;
 }
 
 export interface JournalEntry {
