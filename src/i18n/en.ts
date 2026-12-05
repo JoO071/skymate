@@ -24,8 +24,8 @@ export const en = {
     indicative: "Guide ratings and prices are indicative, not live facts.", showOnMap: "Show on map",
   },
   onboarding: {
-    title1: "Where are you", title2: "exploring", title3: "next?",
-    text: "Travel Explorer works offline. Pick a country to tailor destinations, food and phrases — you can change it any time.",
+    eyebrow: "Your next chapter", title1: "Where are you", title2: "exploring", title3: "next?",
+    text: "SkyMate keeps your plans and memories ready offline. Pick a country to tailor destinations, food and phrases — you can change it any time.",
     country: "Country", starter: "Starter", nameLabel: "What should we call you?", namePlaceholder: "Ahmed", start: "Start exploring",
   },
   home: {

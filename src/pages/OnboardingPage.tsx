@@ -26,7 +26,7 @@ export function OnboardingPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden lg:block">
+      <div className="relative hidden lg:sticky lg:top-0 lg:block lg:h-screen">
         <Photo src={hero.image} alt={hero.name} gradient={hero.gradient} className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-scrim" />
         <div className="absolute bottom-12 start-12 max-w-md text-on-image">
@@ -38,11 +38,13 @@ export function OnboardingPage() {
 
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mb-6 flex items-center justify-between">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-foreground">
-            <Compass className="h-6 w-6" />
+          <span className="flex items-center gap-2 font-display text-xl font-semibold">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary text-primary-foreground"><Compass className="h-5 w-5" /></span>
+            {m.appName}
           </span>
           <LanguageSwitch />
         </div>
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-teal">{m.onboarding.eyebrow}</p>
         <h1 className="text-4xl font-semibold sm:text-5xl">
           {m.onboarding.title1} <em className="text-teal">{m.onboarding.title2}</em> {m.onboarding.title3}
         </h1>
@@ -59,8 +61,8 @@ export function OnboardingPage() {
                 aria-pressed={selected}
                 onClick={() => setCountry(c.code)}
                 className={cn(
-                  "relative rounded-3xl bg-card p-5 text-start shadow-soft transition-shadow hover:shadow-lift",
-                  selected && "ring-2 ring-primary",
+                  "relative rounded-3xl border-2 bg-card p-5 text-start transition-all",
+                  selected ? "border-primary shadow-lift" : "border-transparent shadow-soft hover:border-border",
                 )}
               >
                 <Flag code={c.code} className="h-8 w-12 rounded-md" />
@@ -77,7 +79,7 @@ export function OnboardingPage() {
 
         <label className="mt-6 block max-w-sm text-sm font-medium">
           {m.onboarding.nameLabel}
-          <Input className="mt-2" placeholder={m.onboarding.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} />
+          <Input className="mt-2 h-11 rounded-full bg-card px-4" placeholder={m.onboarding.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
 
         <Button size="lg" className="mt-8 w-full sm:w-fit" onClick={start}>
