@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Compass } from "lucide-react";
-import { requestPasswordReset, resetPassword, sendVerificationCode, verifyCode } from "../api/client";
+import { authMode, requestPasswordReset, resetPassword, sendVerificationCode, verifyCode, type AuthMode } from "../api/client";
 import { useI18n } from "../i18n";
 import { useAuth } from "../hooks/useAuth";
 import { LanguageSwitch } from "../components/layout/LanguageSwitch";
@@ -11,7 +11,13 @@ import { Card, PageTitle } from "../components/ui/Section";
 
 type Step = "signin" | "register" | "verify" | "forgot" | "reset";
 
-/** Login, register, email code verification and password reset. UI only: the API file is mock for now. */
+/**
+ * Login, register, email code verification and password reset.
+ *
+ * When the SkyMate API answers, sign-in and sign-up go through it. The email-code and
+ * password-reset steps have no endpoint yet, so on the server they are skipped and the
+ * page says so; offline the whole flow runs on this device.
+ */
 export function AuthPage() {
   const { m, fill } = useI18n();
   const navigate = useNavigate();
@@ -25,12 +31,23 @@ export function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<AuthMode>("device");
+
+  useEffect(() => {
+    let alive = true;
+    void authMode().then((next) => { if (alive) setMode(next); });
+    return () => { alive = false; };
+  }, []);
+
+  const onServer = mode === "server";
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError("");
     try {
       await fn();
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message ? cause.message : m.auth.wrongCode);
     } finally {
       setBusy(false);
     }
@@ -50,6 +67,11 @@ export function AuthPage() {
         await signIn(email, password);
         done();
       } else if (step === "register") {
+        if (onServer) {
+          await signUp(name, email, password);
+          done();
+          return;
+        }
         await sendVerificationCode(email);
         setNote(m.auth.codeSent);
         setStep("verify");
@@ -58,6 +80,7 @@ export function AuthPage() {
         await signUp(name, email, password);
         done();
       } else if (step === "forgot") {
+        if (onServer) return setNote(m.auth.noReset);
         await requestPasswordReset(email);
         setNote(m.auth.codeSent);
         setStep("reset");
@@ -137,7 +160,7 @@ export function AuthPage() {
                 <Button type="submit" size="lg" className="w-full" disabled={busy}>{submitLabel}</Button>
               </form>
 
-              {(step === "signin" || step === "register") && (
+              {(step === "signin" || step === "register") && !onServer && (
                 <>
                   <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="h-px flex-1 bg-border" />{m.auth.or}<span className="h-px flex-1 bg-border" />
@@ -154,6 +177,10 @@ export function AuthPage() {
                 </>
               )}
 
+              {(step === "signin" || step === "register") && onServer && (
+                <p className="mt-4 text-xs text-muted-foreground">{m.auth.noGoogle}</p>
+              )}
+
               <div className="mt-4 flex flex-col items-start gap-2 text-sm font-semibold text-teal">
                 {needsCode && <button type="button" onClick={resend} disabled={busy}>{m.auth.resend}</button>}
                 {step === "signin" && <button type="button" onClick={() => go("forgot")}>{m.auth.forgot}</button>}
@@ -161,7 +188,7 @@ export function AuthPage() {
                 {step === "register" && <button type="button" onClick={() => go("signin")}>{m.auth.haveAccount}</button>}
                 {step !== "signin" && step !== "register" && <button type="button" onClick={() => go("signin")}>{m.auth.backToSignIn}</button>}
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{m.auth.mock}</p>
+              <p className="mt-4 text-xs text-muted-foreground">{onServer ? m.auth.mockServer : m.auth.mock}</p>
             </Card>
           </>
         )}

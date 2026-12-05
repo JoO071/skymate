@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Trash2 } from "lucide-react";
 import { getDestination } from "../data";
@@ -7,10 +8,30 @@ import { Button } from "../components/ui/Button";
 import { Photo } from "../components/ui/Photo";
 import { PageTitle } from "../components/ui/Section";
 import { tripDays } from "../lib/trips";
+import { authMode } from "../api/client";
+import { listTrips, type ApiTrip } from "../lib/api/trips";
 
 export function TripsPage() {
   const { m, fill } = useI18n();
   const trips = useAppState((s) => s.trips);
+  const [serverTrips, setServerTrips] = useState<ApiTrip[]>([]);
+
+  // The API can list a signed-in account's trips but cannot create them yet, so these are read only.
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      if ((await authMode()) !== "server") return;
+      try {
+        const saved = await listTrips();
+        if (alive) setServerTrips(saved);
+      } catch {
+        /* offline: the trips on this device are the whole list */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   return (
     <div>
@@ -41,6 +62,23 @@ export function TripsPage() {
           + {m.trips.empty}
         </Link>
       </div>
+
+      {serverTrips.length > 0 && (
+        <section className="mt-10 space-y-3">
+          <h2 className="font-display text-xl font-semibold">{m.trips.serverTitle}</h2>
+          <p className="text-sm text-muted-foreground">{m.trips.serverHint}</p>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {serverTrips.map((trip) => (
+              <li key={trip.id} className="rounded-3xl bg-card p-5 shadow-soft">
+                <p className="font-display text-lg font-semibold">{trip.destination}</p>
+                <p className="text-sm text-muted-foreground">{trip.startDate} · {fill(m.trips.serverDays, { n: trip.daysNumber })} · {trip.travellersCount} {m.trips.travellers}</p>
+                <p className="mt-2 text-sm">{fill(m.trips.serverBudget, { amount: trip.budget, currency: trip.currency })}</p>
+                <p className="text-sm text-muted-foreground">{fill(m.trips.serverPace, { pace: trip.pace })}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

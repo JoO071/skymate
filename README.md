@@ -38,12 +38,28 @@ src/
 
 ## Connecting your backend
 
-Open `src/api/client.ts`:
+The web app now talks to `Backend/SkyMate.API` (the .NET API in this repo). The calls live in
+`src/lib/api/`, one module per area, and `src/api/client.ts` decides between the API and the
+copy saved on the device, so the app keeps working when the API is unreachable.
 
-1. Set `USE_MOCK = false` and set `API_BASE_URL`.
-2. Each function (`login`, `register`, `logout`, `listCommunitySpots`, `submitCommunitySpot`, `translate`) already has the call it would make. Match the paths and response shapes to your backend, or change them.
+Where it points: `VITE_API_BASE_URL` (see `.env.example`). Empty means `/api/v1` on the same
+origin, which the Vite dev server proxies to `http://localhost:5210` (the API's `http` launch
+profile). A backend on another host needs `Cors:AllowedOrigins` set in its appsettings.
 
-Saved places, trips and journal currently live in `src/store/appStore.ts` (localStorage). Move those to API calls the same way when your backend supports them.
+Wired today:
+
+| Area | Endpoints |
+| --- | --- |
+| Accounts | `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me` |
+| Assistant chat | `GET/POST /api/v1/conversations`, `GET /api/v1/conversations/{id}`, `GET/POST /api/v1/conversations/{id}/messages`, `DELETE /api/v1/conversations/{id}` |
+| Trips (read only) | `GET /api/v1/trips`, `GET /api/v1/trips/{id}` |
+
+Still on the device because the API has no endpoint for them: Google sign-in, the emailed
+6-digit code, password reset, community spots, translation, and creating or editing trips.
+`src/lib/api/README.md` keeps the list with what each missing endpoint would need.
+
+Saved places, journal entries and trip day plans still live in `src/store/appStore.ts`
+(localStorage), since the API has no endpoint for them yet.
 
 ## Adding the files to an existing repo
 

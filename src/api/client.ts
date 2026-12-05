@@ -1,23 +1,13 @@
 /**
- * The only file that talks to a backend.
+ * The app's account and content layer.
  *
- * Everything here runs against local mock data so the frontend works on its own.
- * To connect a real backend: set USE_MOCK to false, set API_BASE_URL, and make
- * each function call `request()` with the endpoint your backend exposes.
+ * Every screen calls these functions. Each one uses the SkyMate API when it answers and
+ * falls back to the copy kept on this device when it does not, so the app still works
+ * offline. Endpoints and types live in `src/lib/api/`; the contract is in its README.
  */
 import { actions } from "../store/appStore";
-
-const USE_MOCK = true;
-const API_BASE_URL = "/api";
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-  return response.json() as Promise<T>;
-}
+import { ApiError, apiReachable } from "../lib/api/http";
+import { loginWithPassword, registerAccount, signOut, type AuthUser } from "../lib/api/auth";
 
 /* ---------- Types ---------- */
 
@@ -36,7 +26,15 @@ export interface CommunitySpot {
   status: "pending" | "approved";
 }
 
-/* ---------- Mock storage ---------- */
+/** Which account store this device is talking to right now. */
+export type AuthMode = "server" | "device";
+
+/** "server" when the API answers, "device" when it does not. Cached for a few seconds. */
+export async function authMode(): Promise<AuthMode> {
+  return (await apiReachable()) ? "server" : "device";
+}
+
+/* ---------- On-device storage ---------- */
 
 const USER_KEY = "skymate:user";
 const SPOTS_KEY = "skymate:community";
@@ -73,9 +71,83 @@ export const AUTH_EVENT = "auth-changed";
 export const getStoredUserRaw = () => window.localStorage.getItem(USER_KEY);
 const emitAuthChange = () => window.dispatchEvent(new Event(AUTH_EVENT));
 
-/** UI-only: mock "Continue with Google". The backend teammate replaces this with real OAuth. */
+/** The API profile mapped onto the shape the screens use. */
+const toUser = (user: AuthUser): User => ({
+  id: String(user.id),
+  name: `${user.firstName} ${user.lastName}`.trim(),
+  email: user.email,
+});
+
+function storeUser(user: User) {
+  const previous = getCurrentUser();
+  if (previous && previous.email !== user.email) actions.resetUserData(); // a different person on this device
+  write(USER_KEY, user);
+  actions.update({ name: user.name });
+  emitAuthChange();
+}
+
+export async function login(input: { email: string; password: string }): Promise<User> {
+  const email = input.email.trim();
+  try {
+    const session = await loginWithPassword(email, input.password);
+    const user = toUser(session.user);
+    storeUser(user);
+    return user;
+  } catch (error) {
+    if (!(error instanceof ApiError) || !error.offline) throw error; // a real rejection: show it
+  }
+  // The API is unreachable: keep the on-device account working.
+  const existing = getCurrentUser();
+  const user: User = {
+    id: existing?.id ?? crypto.randomUUID(),
+    name: existing?.email === email ? existing.name : email.split("@")[0],
+    email,
+  };
+  if (existing && existing.email !== email) actions.resetUserData();
+  write(USER_KEY, user);
+  actions.update({ name: user.name });
+  emitAuthChange();
+  return user;
+}
+
+export async function register(input: { name: string; email: string; password: string }): Promise<User> {
+  const name = input.name.trim();
+  const [firstName, ...rest] = name.split(/\s+/);
+  const email = input.email.trim();
+  try {
+    const session = await registerAccount({
+      firstName: firstName || "Traveller",
+      lastName: rest.join(" ") || firstName || "Traveller",
+      email,
+      password: input.password,
+      confirmPassword: input.password,
+    });
+    const user = toUser(session.user);
+    actions.resetUserData(); // a new account starts with zero saved places, trips and memories
+    storeUser(user);
+    return user;
+  } catch (error) {
+    if (!(error instanceof ApiError) || !error.offline) throw error;
+  }
+  const user: User = { id: crypto.randomUUID(), name, email };
+  write(USER_KEY, user);
+  actions.resetUserData();
+  actions.update({ name: user.name });
+  emitAuthChange();
+  return user;
+}
+
+export async function logout(): Promise<void> {
+  signOut();
+  window.localStorage.removeItem(USER_KEY);
+  emitAuthChange();
+}
+
+/** Google sign-in is not in the API yet: this is the on-device demo account. */
 export async function loginWithGoogle(): Promise<User> {
-  if (!USE_MOCK) return request<User>("/auth/google", { method: "POST" });
+  if ((await authMode()) === "server") {
+    throw new ApiError("Google sign-in is not available on the server yet.", { status: 501, code: "not_available" });
+  }
   await new Promise((r) => setTimeout(r, 500));
   const user: User = { id: crypto.randomUUID(), name: "Google User", email: "user@gmail.com" };
   write(USER_KEY, user);
@@ -84,96 +156,56 @@ export async function loginWithGoogle(): Promise<User> {
   return user;
 }
 
-/** UI-only: pretend to email a 6-digit code. The backend sends the real email. */
-export async function sendVerificationCode(email: string): Promise<void> {
-  if (!USE_MOCK) return void (await request("/auth/send-code", { method: "POST", body: JSON.stringify({ email }) }));
+/* The email-code and password-reset steps have no endpoint in the API yet, so they run on
+   this device only. AuthPage skips them when the server is answering. */
+
+export async function sendVerificationCode(_email: string): Promise<void> {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-/** UI-only: any 6-digit code passes in mock mode. */
-export async function verifyCode(email: string, code: string): Promise<boolean> {
-  if (!USE_MOCK) return (await request<{ ok: boolean }>("/auth/verify-code", { method: "POST", body: JSON.stringify({ email, code }) })).ok;
+/** Any 6-digit code passes while this runs on the device. */
+export async function verifyCode(_email: string, code: string): Promise<boolean> {
   await new Promise((r) => setTimeout(r, 400));
   return /^\d{6}$/.test(code);
 }
 
-/** UI-only: password reset starts with a code sent to the email. */
-export async function requestPasswordReset(email: string): Promise<void> {
-  if (!USE_MOCK) return void (await request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }));
+export async function requestPasswordReset(_email: string): Promise<void> {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-export async function resetPassword(input: { email: string; code: string; password: string }): Promise<void> {
-  if (!USE_MOCK) return void (await request("/auth/reset-password", { method: "POST", body: JSON.stringify(input) }));
+export async function resetPassword(_input: { email: string; code: string; password: string }): Promise<void> {
   await new Promise((r) => setTimeout(r, 400));
-}
-
-export async function register(input: { name: string; email: string; password: string }): Promise<User> {
-  if (!USE_MOCK) return request<User>("/auth/register", { method: "POST", body: JSON.stringify(input) });
-  const user: User = { id: crypto.randomUUID(), name: input.name.trim(), email: input.email.trim() };
-  write(USER_KEY, user);
-  actions.resetUserData(); // a new account starts with zero saved places, trips and memories
-  actions.update({ name: user.name });
-  emitAuthChange();
-  return user;
-}
-
-export async function login(input: { email: string; password: string }): Promise<User> {
-  if (!USE_MOCK) return request<User>("/auth/login", { method: "POST", body: JSON.stringify(input) });
-  const existing = getCurrentUser();
-  const email = input.email.trim();
-  const user: User = {
-    id: existing?.id ?? crypto.randomUUID(),
-    name: existing?.email === email ? existing.name : email.split("@")[0],
-    email,
-  };
-  if (existing && existing.email !== email) actions.resetUserData(); // different person on this device
-  write(USER_KEY, user);
-  actions.update({ name: user.name });
-  emitAuthChange();
-  return user;
-}
-
-export async function logout(): Promise<void> {
-  if (!USE_MOCK) await request("/auth/logout", { method: "POST" });
-  window.localStorage.removeItem(USER_KEY);
-  emitAuthChange();
 }
 
 /* ---------- Community ---------- */
 
+/* No community endpoint exists in the API yet, so spots stay on this device. */
+
 export async function listCommunitySpots(): Promise<CommunitySpot[]> {
-  if (!USE_MOCK) return request<CommunitySpot[]>("/community/spots");
   return read<CommunitySpot[]>(SPOTS_KEY, seedSpots);
 }
 
 export async function submitCommunitySpot(input: Pick<CommunitySpot, "name" | "where" | "text">): Promise<CommunitySpot> {
-  if (!USE_MOCK) return request<CommunitySpot>("/community/spots", { method: "POST", body: JSON.stringify(input) });
   const spot: CommunitySpot = { ...input, id: crypto.randomUUID(), author: getCurrentUser()?.name ?? "You", status: "pending" };
   write(SPOTS_KEY, [spot, ...read<CommunitySpot[]>(SPOTS_KEY, seedSpots)]);
   return spot;
 }
 
-/** UI-only moderation: mark a pending spot approved. The backend teammate replaces this with a real endpoint. */
+/** On-device moderation: mark a pending spot approved. */
 export async function approveCommunitySpot(id: string): Promise<void> {
-  if (!USE_MOCK) return void (await request(`/community/spots/${id}/approve`, { method: "POST" }));
   await new Promise((r) => setTimeout(r, 200));
   write(SPOTS_KEY, read<CommunitySpot[]>(SPOTS_KEY, seedSpots).map((s) => (s.id === id ? { ...s, status: "approved" as const } : s)));
 }
 
-/** UI-only moderation: reject a pending spot (removes it from the list). */
+/** On-device moderation: reject a pending spot (removes it from the list). */
 export async function rejectCommunitySpot(id: string): Promise<void> {
-  if (!USE_MOCK) return void (await request(`/community/spots/${id}`, { method: "DELETE" }));
   await new Promise((r) => setTimeout(r, 200));
   write(SPOTS_KEY, read<CommunitySpot[]>(SPOTS_KEY, seedSpots).filter((s) => s.id !== id));
 }
 
 /* ---------- Translation ---------- */
 
+/** No translation endpoint exists in the API yet: the phrasebook answers on this device. */
 export async function translate(text: string, to: string): Promise<string> {
-  if (!USE_MOCK) {
-    const result = await request<{ text: string }>("/translate", { method: "POST", body: JSON.stringify({ text, to }) });
-    return result.text;
-  }
-  return `[${to}] ${text}`; // placeholder until a translation service is connected
+  return `[${to}] ${text}`;
 }
