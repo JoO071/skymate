@@ -61,6 +61,7 @@ export const ar: Messages = {
     climate: "المناخ", duration: "مدة الإقامة المقترحة", planTrip: "خطط لرحلة هنا", history: "التاريخ والطابع", mapDirections: "الخريطة والاتجاهات",
     foodSpots: "أماكن وأطباق الأكل", gems: "كنوز خفية ومحطات أهدأ", gemsNote: "هذا الدليل يركز على المعالم الرئيسية. أضف اكتشافاتك الهادئة في رحلاتي.",
     activities: "الأنشطة", placesToSee: "أماكن للزيارة", dishes: "أطباق محلية", unavailable: "الوجهة غير متاحة.", budget: "الميزانية اليومية",
+    bestTimeShort: "أفضل وقت", notListed: "غير محدد", around: "حول {name}", tasteOf: "مذاق {name}",
   },
   place: {
     notListed: "غير مذكور", directions: "الاتجاهات",

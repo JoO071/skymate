@@ -59,6 +59,7 @@ export const en = {
     climate: "Climate", duration: "Suggested stay", planTrip: "Plan a trip here", history: "History & character", mapDirections: "Map & directions",
     foodSpots: "Food spots & dishes", gems: "Hidden gems & quieter stops", gemsNote: "This starter guide focuses on major sights. Add your own quieter discoveries to My Travels.",
     activities: "Activities", placesToSee: "Places to see", dishes: "Local dishes", unavailable: "Destination unavailable.", budget: "Daily budget",
+    bestTimeShort: "Best time", notListed: "Not listed", around: "Around {name}", tasteOf: "Taste of {name}",
   },
   place: {
     notListed: "Not listed", directions: "Directions",
