@@ -5,6 +5,8 @@ import { cn } from "../../lib/cn";
 /**
  * Arabic (Saudi flag) / English (US flag) switch.
  * A pill slides under the active flag; it flips direction automatically in RTL.
+ * Both labels stay visible at every width and the track sizes to its content,
+ * so it never stretches into a half-empty bar inside a wide container.
  */
 export function LanguageSwitch() {
   const { lang, setLang, m } = useI18n();
@@ -13,7 +15,7 @@ export function LanguageSwitch() {
     <div
       role="group"
       aria-label={m.shell.language}
-      className="relative grid grid-cols-2 rounded-full bg-muted p-1"
+      className="relative inline-grid w-fit grid-cols-2 rounded-full bg-muted p-1"
     >
       <span
         aria-hidden
@@ -30,12 +32,12 @@ export function LanguageSwitch() {
           aria-label={l.label}
           onClick={() => setLang(l.code)}
           className={cn(
-            "relative z-10 flex h-9 w-11 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-opacity sm:w-[6.5rem]",
+            "relative z-10 flex h-9 min-w-[6rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-opacity",
             lang === l.code ? "opacity-100" : "opacity-60 hover:opacity-90",
           )}
         >
           <Flag code={l.flag} />
-          <span className="hidden sm:inline">{l.label}</span>
+          <span>{l.label}</span>
         </button>
       ))}
     </div>
