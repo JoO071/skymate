@@ -19,11 +19,14 @@ const EMERGENCY: Record<string, { label: EmergencyKey; num: string }[]> = {
 
 const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
 
+/** Arabic uses Latin digits on purpose (Egyptians read them), with Arabic month and day names. */
+const numberLocale = (lang: string) => (lang === "ar" ? "ar-EG-u-nu-latn" : "en-US");
+
 /** The rate API returns an RFC-1123 stamp; show it in the reader's language. */
 function formatRateDate(raw: string, lang: string) {
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return raw;
-  return parsed.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "short", year: "numeric" });
+  return parsed.toLocaleDateString(numberLocale(lang), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function ToolsPage() {
@@ -118,7 +121,7 @@ export function ToolsPage() {
               <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">
                 {weather.daily.map((day) => (
                   <li key={day.date} className="rounded-xl bg-muted p-2">
-                    <p className="font-semibold">{new Date(day.date).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { weekday: "short" })}</p>
+                    <p className="font-semibold">{new Date(day.date).toLocaleDateString(numberLocale(lang), { weekday: "short" })}</p>
                     <p>{Math.round(day.max)}° / {Math.round(day.min)}°</p>
                     <p className="text-muted-foreground">{fill(m.tools.rain, { n: day.rain })}</p>
                   </li>
@@ -144,7 +147,7 @@ export function ToolsPage() {
           </div>
           {!rates && !ratesError && <p className="mt-3 text-sm text-muted-foreground">{m.tools.loadingRates}</p>}
           {ratesError && <p className="mt-3 text-sm text-destructive">{m.tools.ratesError}</p>}
-          {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 })} {to}</p>}
+          {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(numberLocale(lang), { maximumFractionDigits: 2 })} {to}</p>}
           {rates?.updated && <p className="mt-1 text-xs text-muted-foreground">{fill(m.tools.rateUpdated, { date: formatRateDate(rates.updated, lang) })}</p>}
         </Card>
 
