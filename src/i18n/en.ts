@@ -166,6 +166,7 @@ export const en = {
     newPassword: "New password", confirmPassword: "Confirm password", savePassword: "Save password", passwordsDiffer: "Passwords do not match.",
     resetDone: "Password updated. You can sign in now.", backToSignIn: "Back to sign in",
     google: "Continue with Google", or: "or",
+    googleDemo: "Google sign-in is not connected yet: this signs you into a local demo account.",
     mockServer: "Connected to the SkyMate server: your account and chats are stored there.",
     noGoogle: "Google sign-in is not on the server yet. Use your email and password.",
     noReset: "Password reset is not on the server yet. Ask the team to add it.",
