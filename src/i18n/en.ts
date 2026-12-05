@@ -67,6 +67,7 @@ export const en = {
     typical: "Typical visit", tip: "Local tip",
   },
   food: {
+    eyebrow: "Eat local", title: "Food Explorer",
     search: "Search dishes and food spots…", mine: "My country", everywhere: "Everywhere", allRegions: "All regions",
     note: "Illustrative dish prices and suggested spots, not live menus or verified availability.", want: "Want to try", tried: "Tried",
     veg: "Vegetarian", nonVeg: "Non-vegetarian", wantList: "On your list", triedList: "Tried it",
@@ -229,6 +230,9 @@ export const en = {
     currency: "Currency converter", amount: "Amount", from: "From currency", to: "To currency",
     loadingRates: "Loading live rates…", ratesError: "Exchange rates are unavailable right now.", rateUpdated: "Rate updated {date} · open.er-api.com",
     emergency: "Emergency numbers — {country}", book: "Book & navigate", feels: "feels {n}°", wind: "wind {n} km/h", rain: "{n}% rain",
+    wmo: { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 95: "Thunderstorm" } as Record<number, string>,
+    emergencyLabels: { all: "All emergencies", police: "Police", ambulance: "Ambulance", touristHelpline: "Tourist helpline", fire: "Fire", touristPolice: "Tourist police", ambulanceFire: "Ambulance / fire", japanHotline: "Japan visitor hotline" },
+    links: { maps: "Google Maps", hotels: "Hotels on Booking.com", flights: "Flights on Skyscanner", things: "Things to do (Tripadvisor)", wikivoyage: "Wikivoyage guide", irctc: "Indian trains (IRCTC)", indiaVisa: "India e-Visa", egyptVisa: "Egypt e-Visa", egyptTrains: "Egyptian trains", uber: "Uber" },
   },
   assistant: {
     dictate: "Dictate", listening: "Listening…", stopDictation: "Stop dictating", voiceUnsupported: "This browser has no dictation. Typing still works.",

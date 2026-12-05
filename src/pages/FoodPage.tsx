@@ -8,6 +8,7 @@ import { Button } from "../components/ui/Button";
 import { Input, Select } from "../components/ui/fields";
 import { Photo } from "../components/ui/Photo";
 import { cn } from "../lib/cn";
+import { PageHeader } from "../components/ui/PageHeader";
 
 export function FoodPage() {
   const { m, lang } = useI18n();
@@ -30,6 +31,7 @@ export function FoodPage() {
 
   return (
     <div>
+      <PageHeader eyebrow={m.food.eyebrow} title={m.food.title} />
       <Input aria-label={m.food.search} placeholder={m.food.search} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-3" />
       <div className="mb-6 flex flex-wrap gap-2">
         <Button size="sm" variant={mineOnly ? "default" : "outline"} onClick={() => { setMineOnly(true); setRegion(""); }}>{m.food.mine}</Button>

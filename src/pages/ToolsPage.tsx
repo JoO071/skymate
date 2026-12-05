@@ -8,22 +8,26 @@ import { Card } from "../components/ui/Section";
 import { PageHeader } from "../components/ui/PageHeader";
 import { fetchRates, fetchWeather, type Weather } from "../lib/api";
 
-const WMO: Record<number, string> = {
-  0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog",
-  51: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 95: "Thunderstorm",
-};
+type EmergencyKey = "all" | "police" | "ambulance" | "touristHelpline" | "fire" | "touristPolice" | "ambulanceFire" | "japanHotline";
 
-const EMERGENCY: Record<string, { label: string; num: string }[]> = {
-  IN: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "100" }, { label: "Ambulance", num: "108" }, { label: "Tourist helpline", num: "1363" }],
-  EG: [{ label: "Police", num: "122" }, { label: "Ambulance", num: "123" }, { label: "Fire", num: "180" }, { label: "Tourist police", num: "126" }],
-  JP: [{ label: "Police", num: "110" }, { label: "Ambulance / fire", num: "119" }, { label: "Japan visitor hotline", num: "+81 50 3816 2787" }],
-  ID: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "110" }, { label: "Ambulance", num: "118" }],
+const EMERGENCY: Record<string, { label: EmergencyKey; num: string }[]> = {
+  IN: [{ label: "all", num: "112" }, { label: "police", num: "100" }, { label: "ambulance", num: "108" }, { label: "touristHelpline", num: "1363" }],
+  EG: [{ label: "police", num: "122" }, { label: "ambulance", num: "123" }, { label: "fire", num: "180" }, { label: "touristPolice", num: "126" }],
+  JP: [{ label: "police", num: "110" }, { label: "ambulanceFire", num: "119" }, { label: "japanHotline", num: "+81 50 3816 2787" }],
+  ID: [{ label: "all", num: "112" }, { label: "police", num: "110" }, { label: "ambulance", num: "118" }],
 };
 
 const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
 
+/** The rate API returns an RFC-1123 stamp; show it in the reader's language. */
+function formatRateDate(raw: string, lang: string) {
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return parsed.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "short", year: "numeric" });
+}
+
 export function ToolsPage() {
-  const { m, fill } = useI18n();
+  const { m, fill, lang } = useI18n();
   const home = useAppState((state) => state.country);
   const [destinationId, setDestinationId] = useState(() => (destinations.find((d) => d.country === home) ?? destinations[0])?.id ?? "");
   const destination = getDestination(destinationId) ?? destinations[0];
@@ -65,14 +69,14 @@ export function ToolsPage() {
   const place = (destination?.name ?? "") + ", " + (country?.name ?? "");
   const query = encodeURIComponent(place);
   const links = [
-    { label: "Google Maps", url: "https://www.google.com/maps/search/" + query },
-    { label: "Hotels on Booking.com", url: "https://www.booking.com/searchresults.html?ss=" + query },
-    { label: "Flights on Skyscanner", url: "https://www.skyscanner.net/" },
-    { label: "Things to do (Tripadvisor)", url: "https://www.tripadvisor.com/Search?q=" + query },
-    { label: "Wikivoyage guide", url: "https://en.wikivoyage.org/wiki/" + encodeURIComponent(destination?.name ?? "") },
-    ...(country?.code === "IN" ? [{ label: "Indian trains (IRCTC)", url: "https://www.irctc.co.in/" }, { label: "India e-Visa", url: "https://indianvisaonline.gov.in/" }] : []),
-    ...(country?.code === "EG" ? [{ label: "Egypt e-Visa", url: "https://visa2egypt.gov.eg/" }, { label: "Egyptian trains", url: "https://enr.gov.eg/" }] : []),
-    { label: "Uber", url: "https://m.uber.com/" },
+    { label: m.tools.links.maps, url: "https://www.google.com/maps/search/" + query },
+    { label: m.tools.links.hotels, url: "https://www.booking.com/searchresults.html?ss=" + query },
+    { label: m.tools.links.flights, url: "https://www.skyscanner.net/" },
+    { label: m.tools.links.things, url: "https://www.tripadvisor.com/Search?q=" + query },
+    { label: m.tools.links.wikivoyage, url: "https://en.wikivoyage.org/wiki/" + encodeURIComponent(destination?.name ?? "") },
+    ...(country?.code === "IN" ? [{ label: m.tools.links.irctc, url: "https://www.irctc.co.in/" }, { label: m.tools.links.indiaVisa, url: "https://indianvisaonline.gov.in/" }] : []),
+    ...(country?.code === "EG" ? [{ label: m.tools.links.egyptVisa, url: "https://visa2egypt.gov.eg/" }, { label: m.tools.links.egyptTrains, url: "https://enr.gov.eg/" }] : []),
+    { label: m.tools.links.uber, url: "https://m.uber.com/" },
   ];
 
   const currencyOptions = [...new Set([...CURRENCIES, ...countries.map((c) => c.currency)])];
@@ -108,13 +112,13 @@ export function ToolsPage() {
               <p className="mt-3 font-display text-4xl">
                 {Math.round(weather.temp)}°C{" "}
                 <span className="text-base text-muted-foreground">
-                  {WMO[weather.code] ?? ""} · {fill(m.tools.feels, { n: Math.round(weather.feels) })} · {fill(m.tools.wind, { n: Math.round(weather.wind) })}
+                  {m.tools.wmo[weather.code] ?? ""} · {fill(m.tools.feels, { n: Math.round(weather.feels) })} · {fill(m.tools.wind, { n: Math.round(weather.wind) })}
                 </span>
               </p>
               <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">
                 {weather.daily.map((day) => (
-                  <li key={day.date} className="rounded-2xl bg-muted p-2">
-                    <p className="font-semibold">{new Date(day.date).toLocaleDateString(undefined, { weekday: "short" })}</p>
+                  <li key={day.date} className="rounded-xl bg-muted p-2">
+                    <p className="font-semibold">{new Date(day.date).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { weekday: "short" })}</p>
                     <p>{Math.round(day.max)}° / {Math.round(day.min)}°</p>
                     <p className="text-muted-foreground">{fill(m.tools.rain, { n: day.rain })}</p>
                   </li>
@@ -140,8 +144,8 @@ export function ToolsPage() {
           </div>
           {!rates && !ratesError && <p className="mt-3 text-sm text-muted-foreground">{m.tools.loadingRates}</p>}
           {ratesError && <p className="mt-3 text-sm text-destructive">{m.tools.ratesError}</p>}
-          {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} {to}</p>}
-          {rates?.updated && <p className="mt-1 text-xs text-muted-foreground">{fill(m.tools.rateUpdated, { date: rates.updated })}</p>}
+          {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 })} {to}</p>}
+          {rates?.updated && <p className="mt-1 text-xs text-muted-foreground">{fill(m.tools.rateUpdated, { date: formatRateDate(rates.updated, lang) })}</p>}
         </Card>
 
         <Card>
@@ -152,7 +156,7 @@ export function ToolsPage() {
             {(EMERGENCY[country?.code ?? ""] ?? []).map((entry) => (
               <li key={entry.label}>
                 <a href={"tel:" + entry.num.replace(/\s/g, "")} className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm">
-                  <span>{entry.label}</span>
+                  <span>{m.tools.emergencyLabels[entry.label]}</span>
                   <span className="flex items-center gap-2 font-semibold"><Phone className="h-4 w-4" />{entry.num}</span>
                 </a>
               </li>

@@ -69,6 +69,7 @@ export const ar: Messages = {
     typical: "زيارة عادية", tip: "نصيحة محلية",
   },
   food: {
+    eyebrow: "كل بلدي", title: "مستكشف الأكل",
     search: "ابحث عن أطباق وأماكن أكل…", mine: "دولتي", everywhere: "في كل مكان", allRegions: "كل المناطق",
     note: "أسعار الأطباق والأماكن المقترحة توضيحية وليست قوائم حقيقية أو توفرا مؤكدا.", want: "أريد أن أجرب", tried: "جربته",
     veg: "نباتي", nonVeg: "غير نباتي", wantList: "في قائمتك", triedList: "جربته",
@@ -231,6 +232,9 @@ export const ar: Messages = {
     currency: "محول العملات", amount: "المبلغ", from: "من عملة", to: "إلى عملة",
     loadingRates: "بنجيب أسعار الصرف…", ratesError: "أسعار الصرف مش متاحة دلوقتي.", rateUpdated: "آخر تحديث {date} · open.er-api.com",
     emergency: "أرقام الطوارئ — {country}", book: "احجز وتنقل", feels: "بيحس بـ {n}°", wind: "رياح {n} كم/س", rain: "{n}% مطر",
+    wmo: { 0: "صافي", 1: "صافي غالبا", 2: "غائم جزئيا", 3: "غائم", 45: "شبورة", 48: "شبورة", 51: "رذاذ", 61: "مطر", 63: "مطر", 65: "مطر غزير", 80: "زخات مطر", 81: "زخات مطر", 95: "عاصفة رعدية" } as Record<number, string>,
+    emergencyLabels: { all: "كل الطوارئ", police: "الشرطة", ambulance: "الإسعاف", touristHelpline: "خط المساعدة السياحي", fire: "المطافي", touristPolice: "شرطة السياحة", ambulanceFire: "الإسعاف / المطافي", japanHotline: "خط الزوار في اليابان" },
+    links: { maps: "خرائط جوجل", hotels: "فنادق على Booking.com", flights: "رحلات على Skyscanner", things: "أنشطة (Tripadvisor)", wikivoyage: "دليل ويكيفوياج", irctc: "قطارات الهند (IRCTC)", indiaVisa: "تأشيرة الهند الإلكترونية", egyptVisa: "تأشيرة مصر الإلكترونية", egyptTrains: "قطارات مصر", uber: "أوبر" },
   },
   assistant: {
     dictate: "اتكلم", listening: "بسمعك…", stopDictation: "وقف التسجيل", voiceUnsupported: "المتصفح ده مش بيدعم الإملاء. الكتابة شغالة عادي.",
