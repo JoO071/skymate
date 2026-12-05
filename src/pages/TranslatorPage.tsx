@@ -1,139 +1,246 @@
 import { useState } from "react";
-import { Star, Trash2, Volume2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AlertCircle, ArrowLeftRight, BookOpen, Copy, FlaskConical, Loader2, MessageCircle, Mic, Star, Trash2, Volume2 } from "lucide-react";
 import { phraseLanguages } from "../data/phrases";
 import { translate } from "../api/client";
 import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
-import { Flag } from "../components/ui/Flag";
 import { Button } from "../components/ui/Button";
 import { PageHeader } from "../components/ui/PageHeader";
-import { Textarea } from "../components/ui/fields";
-import { Card, PageTitle } from "../components/ui/Section";
+import { Input, Select, Textarea } from "../components/ui/fields";
 import { cn } from "../lib/cn";
 
-const meaningAr: Record<string, string> = {
-  "Hello": "مرحباً",
-  "Thank you": "شكراً",
-  "How much is this?": "بكام ده؟",
-  "Where is the toilet?": "فين الحمّام؟",
-  "No spice, please": "من غير حار، لو سمحت",
-};
+const RTL_LANGS = new Set(["ar", "he", "fa", "ur"]);
+const SUGGESTIONS = [
+  { en: "Hello", ar: "مرحبا" },
+  { en: "Thank you", ar: "شكرا" },
+  { en: "How much is this?", ar: "بكام ده؟" },
+];
+const newId = () => Math.random().toString(36).slice(2, 10);
+
+/** English plus every language the offline phrasebook covers. */
+const LANGUAGES = [{ code: "en", name: "English" }, ...phraseLanguages.map((l) => ({ code: l.code, name: l.name }))];
+
+interface SR {
+  lang: string;
+  start(): void;
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onend: () => void;
+  onerror: () => void;
+}
 
 export function TranslatorPage() {
   const { m, lang } = useI18n();
-  const langName = (code: string, fallback: string) =>
-    lang === "ar" ? new Intl.DisplayNames(["ar"], { type: "language" }).of(code) ?? fallback : fallback;
-  const [code, setCode] = useState(phraseLanguages[0].code);
-  const [text, setText] = useState("");
-  const [result, setResult] = useState("");
   const history = useAppState((s) => s.translatorHistory);
   const favorites = useAppState((s) => s.translatorFavorites);
-  const language = phraseLanguages.find((l) => l.code === code) ?? phraseLanguages[0];
+  const [from, setFrom] = useState("en");
+  const [to, setTo] = useState("ar");
+  const [text, setText] = useState("");
+  const [result, setResult] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [listening, setListening] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [tab, setTab] = useState<"history" | "favorites">("history");
 
-  const speak = (value: string, langCode = language.code) => {
-    if (!("speechSynthesis" in window)) return;
+  const nameOf = (code: string) => {
+    const known = LANGUAGES.find((l) => l.code === code);
+    if (lang === "ar") return new Intl.DisplayNames(["ar"], { type: "language" }).of(code) ?? known?.name ?? code;
+    return known?.name ?? code;
+  };
+
+  async function run() {
+    if (!text.trim()) return;
+    setStatus("loading");
+    setNotice("");
+    const phrase = phraseLanguages.find((l) => l.code === to)?.phrases.find((p) => p.en.toLowerCase() === text.trim().toLowerCase());
+    if (phrase) {
+      setResult(phrase.text);
+      setStatus("idle");
+      actions.recordTranslation({ lang: to, text: text.trim(), result: phrase.text });
+      return;
+    }
+    try {
+      const translated = await translate(text.trim(), to);
+      setResult(translated);
+      setStatus("idle");
+      actions.recordTranslation({ lang: to, text: text.trim(), result: translated });
+    } catch {
+      setResult("");
+      setStatus("error");
+    }
+  }
+
+  function speak(value: string, code: string) {
+    if (!("speechSynthesis" in window)) {
+      setNotice(m.translator.speechUnsupported);
+      return;
+    }
     const utterance = new SpeechSynthesisUtterance(value);
-    utterance.lang = langCode;
+    utterance.lang = code;
+    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
-  };
+  }
 
-  const runTranslate = async () => {
-    const translated = await translate(text, language.code);
-    setResult(translated);
-    actions.recordTranslation({ lang: language.code, text: text.trim(), result: translated });
-  };
+  function listen() {
+    const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
+    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+    if (!Ctor) {
+      setNotice(m.translator.voiceUnavailable);
+      return;
+    }
+    const recognition = new Ctor();
+    recognition.lang = from;
+    setListening(true);
+    recognition.onresult = (event) => setText(event.results[0]?.[0]?.transcript ?? "");
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => {
+      setListening(false);
+      setNotice(m.translator.voiceFailed);
+    };
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      setNotice(m.translator.voiceFailed);
+    }
+  }
 
   const favoritePhrases = phraseLanguages.flatMap((l) =>
-    l.phrases.filter((p) => favorites.includes(`${l.code}:${p.en}`)).map((p) => ({ lang: l, phrase: p })),
+    l.phrases.filter((p) => favorites.includes(`${l.code}:${p.en}`)).map((p) => ({ code: l.code, phrase: p })),
   );
+  const query = historyQuery.trim().toLowerCase();
+  const shownHistory = history.filter((h) => `${h.text} ${h.result} ${nameOf(h.lang)}`.toLowerCase().includes(query));
+  const shownFavorites = favoritePhrases.filter((f) => `${f.phrase.en} ${f.phrase.text} ${nameOf(f.code)}`.toLowerCase().includes(query));
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={m.translator.subtitle} title={m.translator.title} />
+      <PageHeader eyebrow={m.translator.eyebrow} title={m.translator.title} />
 
-      <div role="group" aria-label={m.translator.language} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
-        {phraseLanguages.map((l) => (
-          <Button key={l.code} size="sm" variant={l.code === code ? "default" : "outline"} aria-pressed={l.code === code} onClick={() => { setCode(l.code); setResult(""); }}>
-            <Flag code={l.country} /> {langName(l.code, l.name)}
+      <nav aria-label={m.translator.tools} className="flex flex-wrap gap-2">
+        <Button asChild variant="outline"><Link to="/phrasebook"><BookOpen />{m.translator.phrasebook}</Link></Button>
+        <Button asChild variant="outline"><Link to="/conversation"><MessageCircle />{m.translator.conversation}</Link></Button>
+      </nav>
+
+      <p className="flex items-start gap-2 rounded-2xl bg-accent p-3 text-sm text-accent-foreground">
+        <FlaskConical className="h-4 w-4 shrink-0" />
+        <span><b>{m.translator.demoTitle}</b> {m.translator.demoText}</span>
+      </p>
+
+      <details className="border-y py-3">
+        <summary className="cursor-pointer font-semibold">{m.translator.liveTitle}</summary>
+        <p className="mt-2 text-sm text-muted-foreground">{m.translator.liveText}</p>
+      </details>
+
+      <div className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Select aria-label={m.translator.from} value={from} onChange={(e) => { setFrom(e.target.value); setResult(""); setStatus("idle"); }}>
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{nameOf(l.code)}</option>)}
+          </Select>
+          <Button size="icon" variant="ghost" aria-label={m.translator.swap} onClick={() => { setFrom(to); setTo(from); if (result) { setText(result); setResult(text); } }}>
+            <ArrowLeftRight />
           </Button>
-        ))}
+          <Select aria-label={m.translator.to} value={to} onChange={(e) => { setTo(e.target.value); setResult(""); setStatus("idle"); }}>
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{nameOf(l.code)}</option>)}
+          </Select>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <Textarea
+              dir={RTL_LANGS.has(from) ? "rtl" : "ltr"}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              aria-label={m.translator.sourceLabel}
+              maxLength={500}
+              className="min-h-36 rounded-2xl text-lg"
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void run(); }}
+            />
+            <div className="mt-2 flex items-center gap-1">
+              <Button size="icon" variant={listening ? "default" : "ghost"} aria-label={listening ? m.translator.listening : m.translator.voice} aria-pressed={listening} onClick={listen}><Mic /></Button>
+              <Button size="icon" variant="ghost" aria-label={m.translator.listenSource} onClick={() => speak(text, from)}><Volume2 /></Button>
+              <span className="ms-auto text-xs text-muted-foreground">{text.length}/500</span>
+              <Button onClick={() => void run()} disabled={!text.trim() || status === "loading"}>
+                {status === "loading" && <Loader2 className="animate-spin" />}{m.translator.translate}
+              </Button>
+            </div>
+          </div>
+          <div className="flex min-h-36 flex-col rounded-2xl bg-secondary p-4" aria-live="polite">
+            {status === "error" ? (
+              <p className="flex items-center gap-2 text-destructive"><AlertCircle className="h-4 w-4" />{m.translator.notInPhrasebook}</p>
+            ) : (
+              <p dir={RTL_LANGS.has(to) ? "rtl" : "ltr"} className={cn("flex-1 text-lg text-secondary-foreground", !result && "opacity-60")}>
+                {status === "loading" ? m.translator.translating : result || m.translator.resultPlaceholder}
+              </p>
+            )}
+            {result && status === "idle" && (
+              <div className="mt-2 flex gap-1">
+                <Button size="icon" variant="ghost" aria-label={m.translator.copy} onClick={() => { if (!navigator.clipboard) { setNotice(m.translator.copyDenied); return; } void navigator.clipboard.writeText(result).then(() => setNotice(m.translator.copied)).catch(() => setNotice(m.translator.copyDenied)); }}><Copy /></Button>
+                <Button size="icon" variant="ghost" aria-label={m.translator.listenResult} onClick={() => speak(result, to)}><Volume2 /></Button>
+                <Button size="icon" variant="ghost" aria-label={m.translator.savePhrase} onClick={() => { actions.savePhrase({ id: newId(), original: text.trim(), translated: result, category: "Travel", language: to }); setNotice(m.translator.saved); }}><BookOpen /></Button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {SUGGESTIONS.map((s) => (
+            <button key={s.en} onClick={() => { setFrom("en"); setText(s.en); setResult(""); setStatus("idle"); }} className="h-9 rounded-full bg-muted px-3 text-xs font-medium hover:bg-secondary">
+              {lang === "ar" ? s.ar : s.en}
+            </button>
+          ))}
+        </div>
+        {notice && <p className="mt-3 text-xs text-muted-foreground" role="status">{notice}</p>}
       </div>
 
-      <Card>
-        <h2 className="mb-3 text-xl font-semibold">{m.translator.phrases}</h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {language.phrases.map((phrase) => {
-            const key = `${language.code}:${phrase.en}`;
-            const isFav = favorites.includes(key);
-            return (
-              <li key={phrase.en} className="flex items-center justify-between gap-3 rounded-2xl bg-muted p-3">
-                <div>
-                  <p className="text-xs text-muted-foreground">{lang === "ar" ? meaningAr[phrase.en] ?? phrase.en : phrase.en}</p>
-                  <p className="text-lg font-semibold">{phrase.text}</p>
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button variant="ghost" size="icon" aria-label={m.translator.favorite} aria-pressed={isFav} onClick={() => actions.toggleFavoritePhrase(key)}>
-                    <Star className={cn(isFav && "fill-current text-sun")} />
-                  </Button>
-                  <Button variant="ghost" size="icon" aria-label="Play" onClick={() => speak(phrase.text)}><Volume2 /></Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
-
-      <Card>
-        <h2 className="mb-3 text-xl font-semibold">{m.translator.favorites}</h2>
-        {favoritePhrases.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{m.translator.emptyFavorites}</p>
-        ) : (
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {favoritePhrases.map(({ lang: l, phrase }) => (
-              <li key={`${l.code}:${phrase.en}`} className="flex items-center justify-between gap-3 rounded-2xl bg-muted p-3">
-                <div>
-                  <p className="text-xs text-muted-foreground"><Flag code={l.country} className="me-1" />{lang === "ar" ? meaningAr[phrase.en] ?? phrase.en : phrase.en}</p>
-                  <p className="font-semibold">{phrase.text}</p>
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button variant="ghost" size="icon" aria-label={m.common.delete} onClick={() => actions.toggleFavoritePhrase(`${l.code}:${phrase.en}`)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" aria-label="Play" onClick={() => speak(phrase.text, l.code)}><Volume2 /></Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <Card>
-        <Textarea placeholder={m.translator.yourText} value={text} onChange={(e) => setText(e.target.value)} />
-        <Button className="mt-3" disabled={!text.trim()} onClick={runTranslate}>{m.translator.translate}</Button>
-        <p className={cn("mt-3 text-sm text-muted-foreground", result && "text-foreground")}>{result || m.translator.offline}</p>
-      </Card>
-
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">{m.translator.history}</h2>
+      <section>
+        <div className="mb-3 flex items-center gap-2">
+          {(["history", "favorites"] as const).map((t) => (
+            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={cn("h-10 rounded-full px-4 text-sm font-medium", tab === t ? "bg-primary text-primary-foreground" : "bg-card shadow-soft")}>
+              {t === "history" ? m.translator.history : m.translator.favorites}
+            </button>
+          ))}
           {history.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => actions.clearTranslatorHistory()}>{m.translator.clearHistory}</Button>
+            <Button size="sm" variant="ghost" className="ms-auto" onClick={() => actions.clearTranslatorHistory()}><Trash2 />{m.translator.clearHistory}</Button>
           )}
         </div>
-        {history.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{m.translator.emptyHistory}</p>
+        <Input aria-label={m.translator.searchHistory} value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder={m.translator.searchHistory} className="mb-3" />
+
+        {tab === "history" ? (
+          shownHistory.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-center text-sm text-muted-foreground">{m.translator.emptyHistory}</p>
+          ) : (
+            <ul className="space-y-2">
+              {shownHistory.map((h) => (
+                <li key={h.id} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-soft">
+                  <button className="min-w-0 flex-1 text-start" onClick={() => { setFrom("en"); setTo(h.lang); setText(h.text); setResult(h.result); setStatus("idle"); }}>
+                    <p className="text-xs text-muted-foreground">{nameOf(h.lang)} · {h.date}</p>
+                    <p className="truncate">{h.text}</p>
+                    <p className="truncate font-semibold text-primary">{h.result}</p>
+                  </button>
+                  <Button size="icon" variant="ghost" aria-label={m.translator.favorite} onClick={() => actions.savePhrase({ id: newId(), original: h.text, translated: h.result, category: "Travel", language: h.lang })}><Star /></Button>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : shownFavorites.length === 0 ? (
+          <p className="rounded-2xl bg-card p-6 text-center text-sm text-muted-foreground">{m.translator.emptyFavorites}</p>
         ) : (
           <ul className="space-y-2">
-            {history.map((h) => (
-              <li key={h.id} className="rounded-2xl bg-muted p-3 text-sm">
-                <p className="text-xs text-muted-foreground">{langName(h.lang, h.lang)} · {h.date}</p>
-                <p className="mt-1">{h.text}</p>
-                <p className="font-semibold">{h.result}</p>
+            {shownFavorites.map(({ code, phrase }) => (
+              <li key={`${code}:${phrase.en}`} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-soft">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">{nameOf(code)}</p>
+                  <p className="truncate">{phrase.en}</p>
+                  <p className="truncate font-semibold text-primary">{phrase.text}</p>
+                </div>
+                <Button size="icon" variant="ghost" aria-label={m.common.delete} onClick={() => actions.toggleFavoritePhrase(`${code}:${phrase.en}`)}><Trash2 /></Button>
+                <Button size="icon" variant="ghost" aria-label={m.translator.listenResult} onClick={() => speak(phrase.text, code)}><Volume2 /></Button>
               </li>
             ))}
           </ul>
         )}
-      </Card>
+      </section>
     </div>
   );
 }
