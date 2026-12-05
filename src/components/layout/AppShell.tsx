@@ -163,8 +163,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           )}
 
-          <LanguageSwitch compact />
-
           <Button
             variant="ghost"
             size="icon"

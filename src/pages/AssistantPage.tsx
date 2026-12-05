@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Compass, Send, Sparkles, X } from "lucide-react";
+import { Check, Compass, Mic, Send, Sparkles, Volume2, X } from "lucide-react";
 import { destinations, getDestination, places } from "../data";
 import { useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
@@ -10,6 +10,7 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/fields";
 import { PageTitle } from "../components/ui/Section";
 import { cn } from "../lib/cn";
+import { canDictate, canSpeak, dictate, speak } from "../lib/speech";
 
 interface Message {
   id: string;
@@ -20,7 +21,7 @@ interface Message {
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 export function AssistantPage() {
-  const { m, fill } = useI18n();
+  const { m, fill, lang } = useI18n();
   const home = useAppState((s) => s.country);
   const saved = useAppState((s) => s.saved);
   const visits = useAppState((s) => s.visits);
@@ -33,6 +34,8 @@ export function AssistantPage() {
   const [serverError, setServerError] = useState(false);
   const [pending, setPending] = useState(false);
   const conversationId = useRef<number | null>(null);
+  const [listening, setListening] = useState(false);
+  const stopDictation = useRef<(() => void) | undefined>(undefined);
   const listRef = useRef<HTMLDivElement>(null);
 
   const homeDestination = destinations.find((destination) => destination.country === home) ?? destinations[0];
@@ -144,7 +147,20 @@ export function AssistantPage() {
             )}
             {messages.map((message) => (
               <div key={message.id} className={cn("flex flex-col", message.from === "you" ? "items-end" : "items-start")}>
-                <p className="text-xs font-semibold text-muted-foreground">{message.from === "you" ? m.assistant.you : m.assistant.guide}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-semibold text-muted-foreground">{message.from === "you" ? m.assistant.you : m.assistant.guide}</p>
+                  {message.from === "guide" && canSpeak() && (
+                    <button
+                      type="button"
+                      onClick={() => speak(message.text, lang)}
+                      title={m.assistant.readAloud}
+                      aria-label={m.assistant.readAloud}
+                      className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  )}
+                </div>
                 <p
                   className={cn(
                     "mt-1 inline-block max-w-[95%] whitespace-pre-line break-words rounded-2xl px-4 py-3 text-sm",
@@ -168,6 +184,24 @@ export function AssistantPage() {
           </div>
 
           <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); ask(draft); }}>
+            <Button
+              type="button"
+              variant={listening ? "default" : "outline"}
+              size="icon"
+              aria-pressed={listening}
+              aria-label={listening ? m.assistant.stopDictation : m.assistant.dictate}
+              title={canDictate() ? (listening ? m.assistant.stopDictation : m.assistant.dictate) : m.assistant.voiceUnsupported}
+              disabled={!canDictate()}
+              onClick={() => {
+                if (listening) { stopDictation.current?.(); setListening(false); return; }
+                const stop = dictate(lang, (text) => setDraft(text), () => setListening(false));
+                if (!stop) return;
+                stopDictation.current = stop;
+                setListening(true);
+              }}
+            >
+              <Mic className={cn("h-4 w-4", listening && "animate-pulse")} />
+            </Button>
             <Input aria-label={m.assistant.placeholder} placeholder={m.assistant.placeholder} value={draft} onChange={(event) => setDraft(event.target.value)} />
             <Button type="submit" disabled={!draft.trim() || pending}>
               <Send className="h-4 w-4" /> {m.assistant.send}

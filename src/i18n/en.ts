@@ -93,10 +93,6 @@ export const en = {
   translator: {
     title: "Translator", subtitle: "Phrases for the road. Pick a language and tap a phrase.", language: "Language", phrases: "Phrases",
     yourText: "Type something to translate", translate: "Translate", result: "Translation", offline: "Live translation needs a provider connected to the backend. Showing the phrasebook only.",
-    scan: "Scan", scanSoon: "Scanning is coming soon. It will connect to the backend.",
-    scanCapture: "Capture", scanRetake: "Retake",
-    scanDenied: "Camera access was blocked. Allow it in the browser's site settings and try again.",
-    scanBackend: "Photo captured. Reading and translating the text on it is the AI backend's part; it will plug in here.",
     history: "History", favorites: "Favorites", emptyHistory: "No translations yet.",
     emptyFavorites: "No favorites yet. Star a phrase to keep it here.", clearHistory: "Clear history", favorite: "Favorite",
   },
@@ -211,6 +207,8 @@ export const en = {
     emergency: "Emergency numbers — {country}", book: "Book & navigate", feels: "feels {n}°", wind: "wind {n} km/h", rain: "{n}% rain",
   },
   assistant: {
+    dictate: "Dictate", listening: "Listening…", stopDictation: "Stop dictating", voiceUnsupported: "This browser has no dictation. Typing still works.",
+    readAloud: "Read aloud", stopReading: "Stop reading",
     title: "SkyMate AI", eyebrow: "Ask anything", bubble: "Ask SkyMate AI",
     intro: "Ask about places, food, best months, budgets, phrases, or where to go next.",
     note: "Offline guide mode: answers come from the guide saved on this device. No internet, no AI service, no account.",
