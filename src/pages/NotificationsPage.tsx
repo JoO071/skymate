@@ -3,7 +3,8 @@ import { Bell, Plane, UtensilsCrossed } from "lucide-react";
 import { dishes, getPlace } from "../data";
 import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
-import { EmptyState, PageTitle } from "../components/ui/Section";
+import { EmptyState } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { cn } from "../lib/cn";
 
 interface Reminder { id: string; to: string; title: string; text: string; icon: typeof Bell }
@@ -29,7 +30,7 @@ export function NotificationsPage() {
 
   return (
     <div>
-      <PageTitle title={m.notifications.title} />
+      <PageHeader title={m.notifications.title} />
       <p className="mb-4 text-sm text-muted-foreground">{m.notifications.note}</p>
       {reminders.length === 0 && <EmptyState>{m.notifications.empty}</EmptyState>}
       <ul className="space-y-3">

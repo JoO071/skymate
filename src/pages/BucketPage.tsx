@@ -5,6 +5,7 @@ import { countries, destinations, dishes, getDestination, places } from "../data
 import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Select } from "../components/ui/fields";
 import { DestinationCard, PlaceCard } from "../components/ui/Cards";
 import { EmptyState, PageTitle } from "../components/ui/Section";
@@ -49,7 +50,7 @@ export function BucketPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={m.bucket.title} subtitle={m.bucket.eyebrow} />
+      <PageHeader eyebrow={m.bucket.eyebrow} title={m.bucket.title} />
 
       <nav aria-label={m.bucket.title} className="flex flex-wrap gap-2">
         {([["saved", m.bucket.savedTab], ["food", m.bucket.foodTab], ["trips", m.bucket.tripsTab]] as const).map(([value, label]) => (

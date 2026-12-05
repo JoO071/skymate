@@ -6,7 +6,7 @@ import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
 import { Photo } from "../components/ui/Photo";
-import { PageTitle } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { tripDays } from "../lib/trips";
 import { authMode } from "../api/client";
 import { listTrips, type ApiTrip } from "../lib/api/trips";
@@ -35,7 +35,7 @@ export function TripsPage() {
 
   return (
     <div>
-      <PageTitle title={m.trips.title} />
+      <PageHeader title={m.trips.title} />
       <div className="grid gap-4 sm:grid-cols-2">
         {trips.map((trip) => {
           const destination = getDestination(trip.destinationId);

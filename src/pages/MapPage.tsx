@@ -3,7 +3,8 @@ import { destinations, getDestination, placesOf } from "../data";
 import { useI18n } from "../i18n";
 import { PlacesMap } from "../components/PlacesMap";
 import { Select } from "../components/ui/fields";
-import { Card, PageTitle } from "../components/ui/Section";
+import { Card } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 
 /** Interactive map with pins for every place, plus the destination's place list. */
 export function MapPage() {
@@ -15,7 +16,7 @@ export function MapPage() {
 
   return (
     <div>
-      <PageTitle title={m.map.title} />
+      <PageHeader title={m.map.title} />
       <Select
         aria-label={m.map.choose}
         className="mb-4 w-full sm:w-80"

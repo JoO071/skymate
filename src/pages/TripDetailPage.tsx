@@ -5,6 +5,7 @@ import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Select } from "../components/ui/fields";
 import { Card, EmptyState, PageTitle } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { tripCostPerPerson } from "../lib/trips";
 
 export function TripDetailPage() {
@@ -22,7 +23,7 @@ export function TripDetailPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={trip.title} subtitle={`${destination?.name} · ${trip.startDate} → ${trip.endDate} · ${trip.travellers} ${m.trips.travellers}`} />
+      <PageHeader eyebrow={destination?.name} title={trip.title} />
 
       <Card>
         <p className="text-sm text-muted-foreground">{m.trips.estimate} ({m.common.perPerson})</p>

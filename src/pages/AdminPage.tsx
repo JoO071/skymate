@@ -4,6 +4,7 @@ import { approveCommunitySpot, listCommunitySpots, rejectCommunitySpot, seedSpot
 import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Card, EmptyState, PageTitle } from "../components/ui/Section";
 
 /** Hidden moderation page (not in the nav): review pending community spots. */
@@ -21,7 +22,7 @@ export function AdminPage() {
   if (!user) {
     return (
       <div className="space-y-6">
-        <PageTitle title={m.admin.title} />
+        <PageHeader title={m.admin.title} />
         <Card>
           <p className="text-sm text-muted-foreground">{m.admin.signInFirst}</p>
           <Link to="/auth" className="mt-3 inline-block text-sm font-semibold text-teal">
@@ -42,7 +43,7 @@ export function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={m.admin.title} subtitle={m.admin.subtitle} />
+      <PageHeader eyebrow={m.admin.subtitle} title={m.admin.title} />
       <Card>
         <p className="text-sm text-muted-foreground">{m.admin.demoNote}</p>
       </Card>

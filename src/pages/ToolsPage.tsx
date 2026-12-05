@@ -4,7 +4,8 @@ import { countries, destinations, getCountry, getDestination } from "../data";
 import { useI18n } from "../i18n";
 import { useAppState } from "../store/appStore";
 import { Input, Select } from "../components/ui/fields";
-import { Card, PageTitle } from "../components/ui/Section";
+import { Card } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { fetchRates, fetchWeather, type Weather } from "../lib/api";
 
 const WMO: Record<number, string> = {
@@ -78,7 +79,7 @@ export function ToolsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageTitle title={m.tools.title} subtitle={m.tools.eyebrow} />
+      <PageHeader eyebrow={m.tools.eyebrow} title={m.tools.title} />
 
       <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
         {m.tools.destination}

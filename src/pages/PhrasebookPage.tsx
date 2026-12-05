@@ -3,6 +3,7 @@ import { BookOpen, Copy, Pencil, Plus, Trash2, Volume2, X } from "lucide-react";
 import { actions, useAppState, type PhraseCategory, type SavedPhrase } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Input, Select, Textarea } from "../components/ui/fields";
 import { EmptyState, PageTitle } from "../components/ui/Section";
 import { PHRASE_CATEGORIES, validPhrase } from "../lib/phrasebook";
@@ -59,7 +60,7 @@ export function PhrasebookPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title={m.phrasebook.title} subtitle={m.phrasebook.eyebrow} />
+        <PageHeader eyebrow={m.phrasebook.eyebrow} title={m.phrasebook.title} />
         <Button onClick={() => setDraft({ id: newId(), original: "", translated: "", category: "Travel", language: "ar" })}>
           <Plus className="h-4 w-4" /> {m.phrasebook.add}
         </Button>

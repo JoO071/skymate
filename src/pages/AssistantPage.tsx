@@ -8,7 +8,7 @@ import { authMode } from "../api/client";
 import { createConversation, listConversations, listMessages, sendMessage } from "../lib/api/assistant";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/fields";
-import { PageTitle } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { cn } from "../lib/cn";
 import { canDictate, canSpeak, dictate, speak } from "../lib/speech";
 
@@ -126,7 +126,7 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <PageTitle title={m.assistant.title} subtitle={m.assistant.eyebrow} />
+      <PageHeader eyebrow={m.assistant.eyebrow} title={m.assistant.title} />
       <p className="rounded-2xl bg-accent p-3 text-sm text-accent-foreground">{serverOn ? m.assistant.noteServer : m.assistant.note}</p>
       {serverError && <p role="status" className="text-sm font-medium text-destructive">{m.assistant.serverError}</p>}
 

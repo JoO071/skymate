@@ -4,7 +4,8 @@ import { categories, countries, getDestination, getPlace } from "../data";
 import { useI18n } from "../i18n";
 import { Input, Textarea } from "../components/ui/fields";
 import { Flag } from "../components/ui/Flag";
-import { Card, PageTitle } from "../components/ui/Section";
+import { Card } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { LanguageSwitch } from "../components/layout/LanguageSwitch";
 import { cn } from "../lib/cn";
 
@@ -96,7 +97,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <PageTitle title={m.profile.title} />
+      <PageHeader title={m.profile.title} />
 
       <Card className="overflow-hidden p-0">
         <div

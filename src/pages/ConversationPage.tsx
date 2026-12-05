@@ -5,7 +5,7 @@ import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
 import { Select, Textarea } from "../components/ui/fields";
-import { PageTitle } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 
 const RTL_LANGS = new Set(["ar", "he", "fa", "ur"]);
 const languages = [
@@ -133,7 +133,7 @@ export function ConversationPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title={m.conversation.title} subtitle={m.conversation.eyebrow} />
+        <PageHeader eyebrow={m.conversation.eyebrow} title={m.conversation.title} />
         <Button
           size="icon"
           variant="outline"

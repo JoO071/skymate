@@ -4,6 +4,7 @@ import { listCommunitySpots, seedSpotsAr, submitCommunitySpot, type CommunitySpo
 import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Input, Textarea } from "../components/ui/fields";
 import { Card, EmptyState, PageTitle } from "../components/ui/Section";
 
@@ -28,7 +29,7 @@ export function CommunityPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={m.community.title} subtitle={m.community.subtitle} />
+      <PageHeader eyebrow={m.community.subtitle} title={m.community.title} />
       <Card>
         <h2 className="mb-3 text-xl font-semibold">{m.community.share}</h2>
         {user ? (

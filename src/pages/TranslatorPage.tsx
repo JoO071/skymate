@@ -6,6 +6,7 @@ import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Flag } from "../components/ui/Flag";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Textarea } from "../components/ui/fields";
 import { Card, PageTitle } from "../components/ui/Section";
 import { cn } from "../lib/cn";
@@ -48,7 +49,7 @@ export function TranslatorPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={m.translator.title} subtitle={m.translator.subtitle} />
+      <PageHeader eyebrow={m.translator.subtitle} title={m.translator.title} />
 
       <div role="group" aria-label={m.translator.language} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
         {phraseLanguages.map((l) => (

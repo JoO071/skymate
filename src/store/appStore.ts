@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "travel-explorer:v1";
 
-export type Lang = "en" | "ar" | "fr";
+export type Lang = "en" | "ar";
 
 export interface Trip {
   id: string;

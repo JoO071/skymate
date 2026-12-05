@@ -26,7 +26,7 @@ export const canDictate = () => Boolean(recognitionCtor());
 export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
 /** Language tag the speech engines understand, from the app language. */
-export const speechLang = (lang: string) => (lang === "ar" ? "ar-EG" : lang === "fr" ? "fr-FR" : "en-US");
+export const speechLang = (lang: string) => (lang === "ar" ? "ar-EG" : "en-US");
 
 /** Starts dictation; returns a stop function, or undefined when the browser has no recogniser. */
 export function dictate(lang: string, onText: (text: string, final: boolean) => void, onEnd: () => void) {

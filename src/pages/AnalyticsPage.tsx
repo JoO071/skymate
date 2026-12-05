@@ -3,7 +3,7 @@ import { Award } from "lucide-react";
 import { categories, destinations, getDestination, getPlace } from "../data";
 import { useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
-import { PageTitle } from "../components/ui/Section";
+import { PageHeader } from "../components/ui/PageHeader";
 import { cn } from "../lib/cn";
 
 export function AnalyticsPage() {
@@ -82,7 +82,7 @@ export function AnalyticsPage() {
 
   return (
     <div className="space-y-8">
-      <PageTitle title={m.analytics.title} subtitle={m.analytics.eyebrow} />
+      <PageHeader eyebrow={m.analytics.eyebrow} title={m.analytics.title} />
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (

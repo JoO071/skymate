@@ -4,6 +4,7 @@ import { destinations, getDestination } from "../data";
 import { actions, useAppState, type CustomPlace } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Input, Select, Textarea } from "../components/ui/fields";
 import { EmptyState, PageTitle } from "../components/ui/Section";
 
@@ -22,7 +23,7 @@ export function MyPlacesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title={m.myPlaces.title} subtitle={m.myPlaces.eyebrow} />
+        <PageHeader eyebrow={m.myPlaces.eyebrow} title={m.myPlaces.title} />
         <Button onClick={() => setEditing({ id: newId(), name: "", destinationId: destinations[0]?.id ?? "", date: today(), tip: "" })}>
           <MapPinPlus className="h-4 w-4" /> {m.myPlaces.add}
         </Button>

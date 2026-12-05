@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { useAuth } from "../hooks/useAuth";
 import { LanguageSwitch } from "../components/layout/LanguageSwitch";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Input } from "../components/ui/fields";
 import { Card, PageTitle } from "../components/ui/Section";
 
@@ -135,7 +136,7 @@ export function AuthPage() {
           </>
         ) : (
           <>
-            <PageTitle title={title} subtitle={subtitle} />
+            <PageHeader eyebrow={subtitle} title={title} />
             <Card>
               <form onSubmit={submit} className="space-y-4">
                 {step === "register" && (

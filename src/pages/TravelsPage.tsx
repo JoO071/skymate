@@ -5,6 +5,7 @@ import { destinations, getDestination, getPlace, places } from "../data";
 import { actions, useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Input, Select, Textarea } from "../components/ui/fields";
 import { Photo } from "../components/ui/Photo";
 import { Card, EmptyState, PageTitle } from "../components/ui/Section";
@@ -76,7 +77,7 @@ export function TravelsPage() {
 
   return (
     <div className="space-y-8">
-      <PageTitle title={m.travels.title} subtitle={m.travels.subtitle} />
+      <PageHeader eyebrow={m.travels.subtitle} title={m.travels.title} />
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (

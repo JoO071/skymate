@@ -5,6 +5,7 @@ import { countries, destinations, getCountry } from "../data";
 import { useAppState } from "../store/appStore";
 import { useI18n } from "../i18n";
 import { Button } from "../components/ui/Button";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Select } from "../components/ui/fields";
 import { Photo } from "../components/ui/Photo";
 import { EmptyState, PageTitle } from "../components/ui/Section";
@@ -29,7 +30,7 @@ export function SeasonsPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={m.seasons.title} subtitle={m.seasons.eyebrow} />
+      <PageHeader eyebrow={m.seasons.eyebrow} title={m.seasons.title} />
 
       <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
         {m.seasons.homeCountry}
