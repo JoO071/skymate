@@ -1,22 +1,26 @@
 import type { Messages } from "./en";
 
 export const ar: Messages = {
-  appName: "مستكشف السفر",
+  appName: "سكاي ميت",
   nav: {
     home: "الرئيسية", explore: "استكشف", regions: "المناطق", community: "المجتمع", trips: "الرحلات", map: "الخريطة",
     travels: "رحلاتي", translator: "المترجم", food: "الأكل", notifications: "الإشعارات", profile: "الملف الشخصي",
     account: "الحساب", signIn: "تسجيل الدخول",
-    assistant: "سكاي ميت AI", bucket: "قائمة الأمنيات", seasons: "أفضل وقت", phrasebook: "دفتر العبارات",
+    assistant: "سكاي ميت AI", bucket: "قائمة الأمنيات", seasons: "أفضل وقت للزيارة", phrasebook: "دفتر العبارات",
     conversation: "محادثة", myPlaces: "أماكني", analytics: "التحليلات", tools: "أدوات السفر",
   },
   shell: {
     skip: "تخطي إلى المحتوى", hide: "إخفاء", show: "إظهار", search: "ابحث عن أماكن ومدن…", searchLabel: "ابحث عن أماكن",
+    tagline: "فصلك الجاي", hideNav: "إخفاء القائمة", showNav: "إظهار القائمة", desktopNav: "قائمة سطح المكتب",
+    mainNav: "التنقل", quickAccess: "وصول سريع", allSections: "كل الأقسام", aiMate: "سكاي ميت",
+    readyTitle: "جاهز وقت ما تحب", readyText: "أماكنك ورحلاتك ويومياتك محفوظة على الجهاز ده.",
     offlineTitle: "يعمل بدون إنترنت", offlineText: "أماكنك ورحلاتك ويومياتك محفوظة على هذا الجهاز.",
-    toggleTheme: "تبديل الوضع الداكن", language: "اللغة", homeLabel: "الصفحة الرئيسية لمستكشف السفر",
+    toggleTheme: "تبديل الوضع الداكن", language: "اللغة", homeLabel: "الرئيسية سكاي ميت",
     menu: "القائمة",
   },
   common: {
     save: "حفظ", cancel: "إلغاء", delete: "حذف", add: "إضافة", back: "رجوع", backToExplore: "الرجوع للاستكشاف",
+    unsave: "إزالة من قائمة الأمنيات", saveToBucket: "أضف لقائمة الأمنيات",
     all: "الكل", rating: "التقييم", cost: "التكلفة", hours: "الساعات", perPerson: "للشخص", notFound: "الصفحة غير موجودة",
     notFoundText: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.", goHome: "الذهاب للرئيسية",
     indicative: "التقييمات والأسعار في الدليل تقريبية وليست بيانات مباشرة.", showOnMap: "عرض على الخريطة",

@@ -1,20 +1,24 @@
 export const en = {
-  appName: "Travel Explorer",
+  appName: "SkyMate",
   nav: {
     home: "Home", explore: "Explore", regions: "Regions", community: "Community", trips: "Trips", map: "Map",
     travels: "My Travels", translator: "Translator", food: "Food", notifications: "Notifications", profile: "Profile",
     account: "Account", signIn: "Sign in",
-    assistant: "SkyMate AI", bucket: "Bucket list", seasons: "Best time", phrasebook: "Phrasebook",
+    assistant: "SkyMate AI", bucket: "Bucket list", seasons: "Best time to visit", phrasebook: "Phrasebook",
     conversation: "Conversation", myPlaces: "My places", analytics: "Analytics", tools: "Travel tools",
   },
   shell: {
     skip: "Skip to content", hide: "Hide", show: "Show", search: "Search places, cities…", searchLabel: "Search places",
+    tagline: "Your next chapter", hideNav: "Hide navigation", showNav: "Show navigation", desktopNav: "Desktop navigation",
+    mainNav: "Main", quickAccess: "Quick access", allSections: "All sections", aiMate: "AI Mate",
+    readyTitle: "Ready when you are", readyText: "Your places, trips and journal stay saved on this device.",
     offlineTitle: "Offline ready", offlineText: "Your places, trips and journal are saved on this device.",
-    toggleTheme: "Toggle dark theme", language: "Language", homeLabel: "Travel Explorer home",
+    toggleTheme: "Toggle dark theme", language: "Language", homeLabel: "SkyMate home",
     menu: "Menu",
   },
   common: {
     save: "Save", cancel: "Cancel", delete: "Delete", add: "Add", back: "Back", backToExplore: "Back to Explore",
+    unsave: "Remove from bucket list", saveToBucket: "Add to bucket list",
     all: "All", rating: "Rating", cost: "Cost", hours: "Hours", perPerson: "per person", notFound: "Page not found",
     notFoundText: "The page you're looking for doesn't exist or has been moved.", goHome: "Go home",
     indicative: "Guide ratings and prices are indicative, not live facts.", showOnMap: "Show on map",

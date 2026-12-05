@@ -25,6 +25,6 @@ export const navItems: { to: string; key: keyof Messages["nav"]; icon: typeof Ho
 ];
 
 /** Items shown in the mobile bottom bar. */
-export const bottomNavPaths = ["/", "/explore", "/trips", "/map", "/profile"];
+export const bottomNavPaths = ["/", "/explore", "/trips", "/assistant", "/map"];
 
 export const isActive = (pathname: string, to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));

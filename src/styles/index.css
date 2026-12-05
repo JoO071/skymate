@@ -53,6 +53,8 @@
 }
 
 @utility bg-scrim { background-image: var(--gradient-scrim); }
+@utility bg-hero { background-image: var(--gradient-hero); }
+@utility bg-scrim { background-image: var(--gradient-scrim); }
 @utility text-on-image { color: var(--on-image); }
 @utility shadow-soft { box-shadow: var(--shadow-soft); }
 @utility shadow-lift { box-shadow: var(--shadow-lift); }

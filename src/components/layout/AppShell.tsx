@@ -1,36 +1,40 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Compass, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun } from "lucide-react";
 import { actions, useAppState } from "../../store/appStore";
+import { countries } from "../../data";
 import { useI18n } from "../../i18n";
 import { Button } from "../ui/Button";
-import { useAuth } from "../../hooks/useAuth";
+import { Flag } from "../ui/Flag";
+import { BottomSheet } from "../ui/BottomSheet";
+import { SkyMateLogo } from "../brand/SkyMateLogo";
 import { LanguageSwitch } from "./LanguageSwitch";
-import { ChatBubble } from "./ChatBubble";
-import { bottomNavPaths, isActive, navItems } from "./nav";
+import { useAuth } from "../../hooks/useAuth";
+import { isActive, navItems } from "./nav";
 import { cn } from "../../lib/cn";
+
+const assistantAvatar = `${import.meta.env.BASE_URL}brand/skymate-assistant.png`;
+
+/** Items in the mobile bottom bar, in order. */
+const BOTTOM_NAV = ["/", "/explore", "/trips", "/assistant", "/map"];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { m, fill } = useI18n();
+  const { m, dir } = useI18n();
   const onboarded = useAppState((s) => s.onboarded);
+  const country = useAppState((s) => s.country);
+  const theme = useAppState((s) => s.theme);
   const { user } = useAuth();
   const [params] = useSearchParams();
   const [query, setQuery] = useState("");
-  const theme = useAppState((s) => s.theme);
   const [railOpen, setRailOpen] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const swipeStart = useRef<number | null>(null);
+  const [sectionsOpen, setSectionsOpen] = useState(false);
+  const reduce = useReducedMotion();
 
-  // Close the mobile menu after navigating, or with Escape.
-  useEffect(() => setDrawerOpen(false), [pathname]);
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+  // Any navigation closes the all-sections sheet.
+  useEffect(() => setSectionsOpen(false), [pathname]);
 
   // Auth gate: signed-out visitors only see the login / register screen.
   // After signing in, first-time users pick their country in onboarding.
@@ -50,13 +54,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     navigate(`/explore${value ? `?q=${encodeURIComponent(value)}` : ""}`, { replace: pathname === "/explore" });
   };
 
-  // Apply the theme class on <html>.
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
   if (!user && !publicPage) return null; // redirecting to /auth
   if (pathname === "/onboarding" || publicPage) return <>{children}</>;
+
+  const current = countries.find((c) => c.code === country);
+  const bottomItems = navItems.filter((item) => BOTTOM_NAV.includes(item.to));
 
   return (
     <div className={cn("app-frame min-h-screen", railOpen && "rail-open")}>
@@ -71,169 +77,185 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside
+      <motion.aside
         id="desktop-navigation"
-        aria-label="Desktop navigation"
+        aria-label={m.shell.desktopNav}
         aria-hidden={!railOpen}
         inert={!railOpen}
-        className={cn(
-          "fixed inset-y-0 start-0 z-40 hidden w-64 flex-col overflow-y-auto bg-sidebar px-4 py-6 text-sidebar-foreground transition-transform duration-300 lg:flex",
-          !railOpen && "-translate-x-full rtl:translate-x-full",
-        )}
+        animate={{ x: railOpen ? 0 : dir === "rtl" ? 256 : -256 }}
+        transition={{ duration: reduce ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-y-0 start-0 z-40 hidden w-64 flex-col overflow-y-auto bg-sidebar px-4 py-6 text-sidebar-foreground lg:flex"
       >
-        <Link to="/" className="mb-8 flex items-center gap-3 px-2">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-sun text-sun-foreground">
-            <Compass className="h-5 w-5" />
-          </span>
-          <span className="font-display text-xl font-semibold leading-tight">{m.appName}</span>
+        <Link to="/" className="mb-8 px-2" aria-label={m.shell.homeLabel}>
+          <SkyMateLogo />
         </Link>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+        <nav aria-label={m.shell.mainNav} className="flex flex-1 flex-col gap-1">
           {navItems.map(({ to, key, icon: Icon }) => {
             const active = isActive(pathname, to);
             return (
-              <NavLink
+              <Link
                 key={to}
                 to={to}
                 className={cn(
                   "relative flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors",
-                  active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                  active ? "text-sidebar-accent-foreground" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
                 )}
               >
-                <Icon className={cn("h-5 w-5", active && "text-sidebar-primary")} aria-hidden />
-                <span>{m.nav[key]}</span>
-              </NavLink>
+                {active && (
+                  <motion.span
+                    layoutId="side-active"
+                    className="absolute inset-0 rounded-2xl bg-sidebar-accent"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  />
+                )}
+                <Icon className={cn("relative h-5 w-5", active && "text-sidebar-primary")} aria-hidden />
+                <span className="relative">{m.nav[key]}</span>
+              </Link>
             );
           })}
         </nav>
         <div className="rounded-2xl bg-sidebar-accent p-4 text-sm">
-          <p className="font-display text-lg">{m.shell.offlineTitle}</p>
-          <p className="mt-1 text-sidebar-foreground/75">{m.shell.offlineText}</p>
+          <p className="font-display text-lg">{m.shell.readyTitle}</p>
+          <p className="mt-1 text-sidebar-foreground/75">{m.shell.readyText}</p>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Top bar */}
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:h-16 lg:flex-nowrap lg:py-0">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Button
             variant="outline"
             className="hidden shrink-0 lg:inline-flex"
-            aria-label={railOpen ? m.shell.hide : m.shell.menu}
+            aria-label={railOpen ? m.shell.hideNav : m.shell.showNav}
             aria-expanded={railOpen}
             aria-controls="desktop-navigation"
             onClick={() => setRailOpen((open) => !open)}
           >
             {railOpen ? <PanelLeftClose className="rtl-flip" /> : <PanelLeftOpen className="rtl-flip" />}
-            {railOpen ? m.shell.hide : m.shell.menu}
+            {railOpen ? m.shell.hide : m.shell.show}
           </Button>
-          <Button
-            variant="outline"
-            className="shrink-0 gap-2 px-3 lg:hidden"
-            aria-label={m.shell.menu}
-            aria-expanded={drawerOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setDrawerOpen(true)}
-          >
-            <Menu className="h-5 w-5" />
-            <span className="text-sm">{m.shell.menu}</span>
-          </Button>
-          {user && (
-            <p className="order-2 min-w-0 basis-full truncate font-display text-lg font-semibold lg:order-none lg:flex-none lg:basis-auto lg:text-xl">
-              {fill(m.auth.welcome, { name: user.name })}
-            </p>
-          )}
-          <label className="relative order-3 block w-full lg:order-none lg:w-80">
-            <Search className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+          <Link to="/" className="flex items-center gap-2 lg:hidden" aria-label={m.shell.homeLabel}>
+            <SkyMateLogo compact />
+            <span className="font-display text-xl font-semibold">{m.appName}</span>
+          </Link>
+
+          <Link to="/explore" className="ms-auto grid h-11 w-11 place-items-center rounded-full border bg-card sm:hidden" aria-label={m.shell.searchLabel}>
+            <Search className="h-5 w-5" />
+          </Link>
+
+          <label className="relative hidden h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground focus-within:text-foreground sm:flex lg:w-80">
+            <Search className="h-4 w-4 shrink-0" />
             <input
               type="search"
               aria-label={m.shell.searchLabel}
               placeholder={m.shell.search}
               value={query}
               onChange={(e) => onSearch(e.target.value)}
-              className="h-11 w-full rounded-full border bg-card ps-10 pe-4 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="h-full w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground"
             />
           </label>
-          <div className="order-1 ms-auto flex items-center gap-1 sm:gap-2 lg:order-none">
-            <LanguageSwitch />
-            <Button
-              variant="ghost"
-              size="icon"
-              type="button"
-              aria-label={m.shell.toggleTheme}
-              className="shrink-0"
-              onClick={() => actions.update({ theme: theme === "dark" ? "light" : "dark" })}
-            >
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
-          </div>
+
+          {current && (
+            <span className="ms-auto hidden items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground sm:flex">
+              <Flag code={current.code} className="h-4 w-6 rounded-sm" />
+              {current.name}
+            </span>
+          )}
+
+          <Button
+            variant="ghost"
+            size="icon"
+            type="button"
+            aria-label={m.shell.toggleTheme}
+            className={cn("shrink-0", !current && "ms-auto")}
+            onClick={() => actions.update({ theme: theme === "dark" ? "light" : "dark" })}
+          >
+            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </Button>
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:pb-12">
-        {children}
+      <main id="main" className="mx-auto max-w-6xl px-4 pb-48 pt-6 sm:px-6 lg:pb-28">
+        <motion.div
+          key={pathname}
+          initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {children}
+        </motion.div>
       </main>
 
-      {/* Mobile menu drawer */}
-      <div className={cn("fixed inset-0 z-50 lg:hidden", !drawerOpen && "pointer-events-none")} aria-hidden={!drawerOpen}>
-        <div className={cn("absolute inset-0 bg-black/30 transition-opacity duration-300", drawerOpen ? "opacity-100" : "opacity-0")} onClick={() => setDrawerOpen(false)} />
-        <nav
-          id="mobile-menu"
-          aria-label={m.shell.menu}
-          inert={!drawerOpen}
-          // Swipe the panel toward its edge to close it (works in LTR and RTL).
-          onTouchStart={(e) => { swipeStart.current = e.touches[0].clientX; }}
-          onTouchEnd={(e) => {
-            if (swipeStart.current === null) return;
-            const dx = e.changedTouches[0].clientX - swipeStart.current;
-            swipeStart.current = null;
-            if (Math.abs(dx) > 60 && (dx < 0) === (document.documentElement.dir !== "rtl")) setDrawerOpen(false);
-          }}
-          className={cn(
-            "absolute inset-y-0 start-0 flex w-64 max-w-[75%] flex-col gap-1 overflow-y-auto bg-sidebar px-4 py-5 text-sidebar-foreground shadow-lift transition-transform duration-300",
-            !drawerOpen && "-translate-x-full rtl:translate-x-full",
-          )}
+      {/* Quick access: all sections, and the guide */}
+      <div className="fixed end-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 lg:bottom-6 lg:end-6" aria-label={m.shell.quickAccess}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-12 w-12 bg-card shadow-lift"
+          aria-label={m.shell.allSections}
+          title={m.shell.allSections}
+          onClick={() => setSectionsOpen(true)}
         >
-          <div className="mb-4 flex items-center justify-between px-1">
-            <span className="font-display text-xl font-semibold">{m.shell.menu}</span>
-            <Button variant="ghost" size="icon" className="text-sidebar-foreground hover:bg-sidebar-accent" aria-label={m.shell.hide} onClick={() => setDrawerOpen(false)}><X className="h-5 w-5" /></Button>
-          </div>
+          <LayoutGrid className="h-5 w-5" />
+        </Button>
+        {!pathname.startsWith("/assistant") && (
+          <Button
+            size="icon"
+            className="h-14 w-14 overflow-hidden rounded-full bg-card p-0 shadow-lift ring-4 ring-background hover:bg-card"
+            title={m.assistant.bubble}
+          >
+            <Link to="/assistant" aria-label={m.assistant.bubble} className="block h-full w-full">
+              <img src={assistantAvatar} alt="" width={56} height={56} className="h-full w-full object-cover" />
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      <BottomSheet open={sectionsOpen} onClose={() => setSectionsOpen(false)} title={m.shell.allSections}>
+        <nav aria-label={m.shell.allSections} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {navItems.map(({ to, key, icon: Icon }) => {
             const active = isActive(pathname, to);
             return (
-              <NavLink
+              <Link
                 key={to}
                 to={to}
-                className={cn("flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium", active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/80")}
+                onClick={() => setSectionsOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-16 items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold",
+                  active ? "bg-secondary text-secondary-foreground" : "hover:bg-accent hover:text-accent-foreground",
+                )}
               >
-                <Icon className={cn("h-5 w-5", active && "text-sidebar-primary")} aria-hidden />
-                {m.nav[key]}
-              </NavLink>
+                <Icon className="h-5 w-5 shrink-0 text-teal" aria-hidden />
+                <span>{m.nav[key]}</span>
+              </Link>
             );
           })}
         </nav>
-      </div>
-
-      <ChatBubble />
+        <div className="mt-5 border-t pt-4">
+          <LanguageSwitch />
+        </div>
+      </BottomSheet>
 
       {/* Mobile bottom bar */}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label={m.shell.mainNav} className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <ul className="mx-auto grid max-w-md grid-cols-5">
-          {navItems
-            .filter((item) => bottomNavPaths.includes(item.to))
-            .map(({ to, key, icon: Icon }) => {
-              const active = isActive(pathname, to);
-              return (
-                <li key={to}>
-                  <NavLink
-                    to={to}
-                    className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}
-                  >
-                    {active && <span className="absolute top-0 h-1 w-8 rounded-full bg-sun" />}
-                    <Icon className="h-5 w-5" aria-hidden />
-                    {m.nav[key]}
-                  </NavLink>
-                </li>
-              );
-            })}
+          {bottomItems.map(({ to, key, icon: Icon }) => {
+            const active = isActive(pathname, to);
+            return (
+              <li key={to}>
+                <Link
+                  to={to}
+                  className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}
+                >
+                  {active && <motion.span layoutId="bottom-active" className="absolute top-0 h-1 w-8 rounded-full bg-sun" />}
+                  <Icon className="h-5 w-5" aria-hidden />
+                  {to === "/assistant" ? m.shell.aiMate : m.nav[key]}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </div>
