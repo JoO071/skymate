@@ -201,7 +201,7 @@ export const en = {
     emergency: "Emergency numbers — {country}", book: "Book & navigate", feels: "feels {n}°", wind: "wind {n} km/h", rain: "{n}% rain",
   },
   assistant: {
-    title: "SkyMate AI", eyebrow: "Ask anything",
+    title: "SkyMate AI", eyebrow: "Ask anything", bubble: "Ask SkyMate AI",
     intro: "Ask about places, food, best months, budgets, phrases, or where to go next.",
     note: "Offline guide mode: answers come from the guide saved on this device. No internet, no AI service, no account.",
     noteServer: "Connected: answers come from the SkyMate AI server and the chat is saved to your account.",
