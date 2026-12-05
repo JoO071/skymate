@@ -176,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-48 pt-6 sm:px-6 lg:pb-28">
+      <main id="main" className="mx-auto max-w-6xl px-4 pb-64 pt-6 sm:px-6 lg:pb-28">
         <motion.div
           key={pathname}
           initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }}
@@ -187,8 +187,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </motion.div>
       </main>
 
-      {/* Quick access: all sections, and the guide */}
-      <div className="fixed end-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 lg:bottom-6 lg:end-6" aria-label={m.shell.quickAccess}>
+      {/* Quick access: all sections, and the guide. On phones it sits on its own band above
+          the bottom bar so it never covers a card; on desktop it floats in the corner. */}
+      <div
+        className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-end gap-3 bg-background px-4 pb-3 pt-2 lg:inset-x-auto lg:bottom-6 lg:end-6 lg:bg-transparent lg:p-0"
+        aria-label={m.shell.quickAccess}
+      >
+        <div className="pointer-events-none absolute inset-x-0 -top-12 bottom-0 -z-10 bg-gradient-to-t from-background via-background to-transparent lg:hidden" aria-hidden />
         <Button
           variant="outline"
           size="icon"
