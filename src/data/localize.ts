@@ -10,6 +10,7 @@ import arWiki from "./ar/wiki.json";
 import arPlaces1 from "./ar/places1.json";
 import arPlaces2 from "./ar/places2.json";
 import arPlaces3 from "./ar/places3.json";
+import arPlaces4 from "./ar/places4.json";
 
 let current: Lang = "en";
 export const getDataLang = () => current;
@@ -20,7 +21,7 @@ export const setDataLang = (lang: Lang) => {
 type Row = Record<string, unknown>;
 type Table = Record<string, Row>;
 
-const arPlaces: Table = { ...arPlaces1, ...arPlaces2, ...arPlaces3 };
+const arPlaces: Table = { ...arPlaces1, ...arPlaces2, ...arPlaces3, ...arPlaces4 };
 const tables = {
   countries: arMisc.countries as Table,
   categories: arMisc.categories as unknown as Table,
