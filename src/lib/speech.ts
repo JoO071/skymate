@@ -26,10 +26,10 @@ export const canDictate = () => Boolean(recognitionCtor());
 export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
 /** Language tag the speech engines understand, from the app language. */
-export const speechLang = (lang: "en" | "ar") => (lang === "ar" ? "ar-EG" : "en-US");
+export const speechLang = (lang: string) => (lang === "ar" ? "ar-EG" : lang === "fr" ? "fr-FR" : "en-US");
 
 /** Starts dictation; returns a stop function, or undefined when the browser has no recogniser. */
-export function dictate(lang: "en" | "ar", onText: (text: string, final: boolean) => void, onEnd: () => void) {
+export function dictate(lang: string, onText: (text: string, final: boolean) => void, onEnd: () => void) {
   const Ctor = recognitionCtor();
   if (!Ctor) return undefined;
   const recognition = new Ctor();
@@ -53,7 +53,7 @@ export function dictate(lang: "en" | "ar", onText: (text: string, final: boolean
 }
 
 /** Reads a reply out loud, replacing anything already being read. */
-export function speak(text: string, lang: "en" | "ar") {
+export function speak(text: string, lang: string) {
   if (!canSpeak()) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);

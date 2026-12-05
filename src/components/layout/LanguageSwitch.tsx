@@ -6,10 +6,18 @@ import { cn } from "../../lib/cn";
  * Arabic (Saudi flag) / English (US flag) switch.
  * A pill slides under the active flag; it flips direction automatically in RTL.
  */
+/** Languages we can finish properly come later; these are shown, not offered, so nothing half-translates. */
+const comingSoon = [
+  { label: "Español", flag: "ES" },
+  { label: "Deutsch", flag: "DE" },
+  { label: "Italiano", flag: "IT" },
+];
+
 export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
   const { lang, setLang, m } = useI18n();
   const index = languages.findIndex((l) => l.code === lang);
   return (
+    <div>
     <div
       role="group"
       aria-label={m.shell.language}
@@ -43,6 +51,21 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
           {!compact && <span className="hidden sm:inline">{l.label}</span>}
         </button>
       ))}
+    </div>
+      <div className="mt-3 flex flex-wrap gap-2" aria-label={m.shell.comingSoon}>
+        {comingSoon.map((language) => (
+          <span
+            key={language.label}
+            aria-disabled="true"
+            title={m.shell.comingSoon}
+            className="flex h-9 items-center gap-2 rounded-full border border-dashed px-3 text-sm text-muted-foreground opacity-70"
+          >
+            <Flag code={language.flag} />
+            {language.label}
+            <span className="text-[10px] uppercase tracking-wide">{m.shell.comingSoon}</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

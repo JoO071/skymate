@@ -2,14 +2,16 @@ import { createContext, useContext, useEffect, useMemo, type ReactNode } from "r
 import { actions, useAppState, type Lang } from "../store/appStore";
 import { en, type Messages } from "./en";
 import { ar } from "./ar";
+import { fr } from "./fr";
 import { setDataLang } from "../data/localize";
 
-const dictionaries: Record<Lang, Messages> = { en, ar };
+const dictionaries: Record<Lang, Messages> = { en, ar, fr };
 
 /** `flag` is an ISO country code (SA for Arabic, US for English). */
 export const languages: { code: Lang; label: string; flag: string; dir: "ltr" | "rtl" }[] = [
   { code: "en", label: "English", flag: "US", dir: "ltr" },
   { code: "ar", label: "العربية", flag: "SA", dir: "rtl" },
+  { code: "fr", label: "Français", flag: "FR", dir: "ltr" },
 ];
 
 interface I18nValue {
