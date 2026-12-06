@@ -11,21 +11,21 @@ import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({ meta: [
-    { title: "Travel tools — SkyMate" }, { name: "description", content: "Live weather, exchange rates, emergency numbers and booking links for your destination." },
-    { property: "og:title", content: "Travel tools — SkyMate" }, { property: "og:description", content: "Practical live tools for the road ahead." },
+    { title: t("Travel tools — SkyMate") }, { name: "description", content: t("Live weather, exchange rates, emergency numbers and booking links for your destination.") },
+    { property: "og:title", content: t("Travel tools — SkyMate") }, { property: "og:description", content: t("Practical live tools for the road ahead.") },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Tools,
 });
 
-const WMO: Record<number, string> = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 95: "Thunderstorm" };
+const WMO: Record<number, string> = { 0: t("Clear"), 1: t("Mostly clear"), 2: t("Partly cloudy"), 3: t("Cloudy"), 45: t("Fog"), 48: t("Fog"), 51: t("Drizzle"), 61: t("Rain"), 63: t("Rain"), 65: t("Heavy rain"), 80: t("Showers"), 81: t("Showers"), 95: t("Thunderstorm") };
 const EMERGENCY: Record<string, { label: string; num: string }[]> = {
-  IN: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "100" }, { label: "Ambulance", num: "108" }, { label: "Tourist helpline", num: "1363" }],
-  EG: [{ label: "Police", num: "122" }, { label: "Ambulance", num: "123" }, { label: "Fire", num: "180" }, { label: "Tourist police", num: "126" }],
-  JP: [{ label: "Police", num: "110" }, { label: "Ambulance / fire", num: "119" }, { label: "Japan visitor hotline", num: "+81 50 3816 2787" }],
-  ID: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "110" }, { label: "Ambulance", num: "118" }],
+  IN: [{ label: t("All emergencies"), num: "112" }, { label: t("Police"), num: "100" }, { label: t("Ambulance"), num: "108" }, { label: t("Tourist helpline"), num: "1363" }],
+  EG: [{ label: t("Police"), num: "122" }, { label: t("Ambulance"), num: "123" }, { label: t("Fire"), num: "180" }, { label: t("Tourist police"), num: "126" }],
+  JP: [{ label: t("Police"), num: "110" }, { label: t("Ambulance / fire"), num: "119" }, { label: t("Japan visitor hotline"), num: "+81 50 3816 2787" }],
+  ID: [{ label: t("All emergencies"), num: "112" }, { label: t("Police"), num: "110" }, { label: t("Ambulance"), num: "118" }],
 };
-const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
+const CURRENCIES = [t("USD"), t("EUR"), t("GBP"), t("EGP"), t("INR"), t("JPY"), t("IDR"), t("SAR"), t("AED")];
 
 function Tools() {
   const [destId, setDestId] = useState("udaipur");
@@ -41,14 +41,14 @@ function Tools() {
   const rate = rates.data?.rates[to];
   const q = encodeURIComponent(`${d.name}, ${country.name}`);
   const links = [
-    { label: "Google Maps", url: `https://www.google.com/maps/search/${q}` },
-    { label: "Hotels on Booking.com", url: `https://www.booking.com/searchresults.html?ss=${q}` },
-    { label: "Flights on Skyscanner", url: `https://www.skyscanner.net/` },
-    { label: "Things to do (Tripadvisor)", url: `https://www.tripadvisor.com/Search?q=${q}` },
-    { label: "Wikivoyage guide", url: `https://en.wikivoyage.org/wiki/${encodeURIComponent(d.name)}` },
-    ...(country.code === "IN" ? [{ label: "Indian trains (IRCTC)", url: "https://www.irctc.co.in/" }, { label: "India e-Visa", url: "https://indianvisaonline.gov.in/" }] : []),
-    ...(country.code === "EG" ? [{ label: "Egypt e-Visa", url: "https://visa2egypt.gov.eg/" }, { label: "Egyptian trains", url: "https://enr.gov.eg/" }] : []),
-    { label: "Uber", url: "https://m.uber.com/" },
+    { label: t("Google Maps"), url: `https://www.google.com/maps/search/${q}` },
+    { label: t("Hotels on Booking.com"), url: `https://www.booking.com/searchresults.html?ss=${q}` },
+    { label: t("Flights on Skyscanner"), url: `https://www.skyscanner.net/` },
+    { label: t("Things to do (Tripadvisor)"), url: `https://www.tripadvisor.com/Search?q=${q}` },
+    { label: t("Wikivoyage guide"), url: `https://en.wikivoyage.org/wiki/${encodeURIComponent(d.name)}` },
+    ...(country.code === "IN" ? [{ label: t("Indian trains (IRCTC)"), url: "https://www.irctc.co.in/" }, { label: t("India e-Visa"), url: "https://indianvisaonline.gov.in/" }] : []),
+    ...(country.code === "EG" ? [{ label: t("Egypt e-Visa"), url: "https://visa2egypt.gov.eg/" }, { label: t("Egyptian trains"), url: "https://enr.gov.eg/" }] : []),
+    { label: t("Uber"), url: "https://m.uber.com/" },
   ];
   return (
     <div className="mx-auto max-w-5xl space-y-6">

@@ -7,8 +7,8 @@ import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/states")({
   head: () => ({ meta: [
-    { title: "Browse by state & region — SkyMate" }, { name: "description", content: "Country, state and city hierarchy of every guide." },
-    { property: "og:title", content: "Browse by state — SkyMate" }, { property: "og:description", content: "Explore destinations grouped by country and state." },
+    { title: t("Browse by state & region — SkyMate") }, { name: "description", content: t("Country, state and city hierarchy of every guide.") },
+    { property: "og:title", content: t("Browse by state — SkyMate") }, { property: "og:description", content: t("Explore destinations grouped by country and state.") },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: StatesPage,

@@ -5,10 +5,10 @@ import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({ meta: [
-    { title: "Privacy — SkyMate" },
-    { name: "description", content: "How SkyMate stores account details, travel plans and journal photos." },
-    { property: "og:title", content: "Privacy — SkyMate" },
-    { property: "og:description", content: "A plain-language guide to your SkyMate data." },
+    { title: t("Privacy — SkyMate") },
+    { name: "description", content: t("How SkyMate stores account details, travel plans and journal photos.") },
+    { property: "og:title", content: t("Privacy — SkyMate") },
+    { property: "og:description", content: t("A plain-language guide to your SkyMate data.") },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Privacy,

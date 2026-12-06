@@ -36,14 +36,14 @@ export function AccountDetails() {
   }, [call, user]);
 
   const name = sky ? [sky.user.firstName, sky.user.lastName].filter(Boolean).join(" ") : "";
-  const displayName = name || [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "SkyMate traveller";
+  const displayName = name || [user?.firstName, user?.lastName].filter(Boolean).join(" ") || t("SkyMate traveller");
   const email = sky?.user.email ?? user?.email ?? "—";
   const confirmed = sky ? sky.user.emailConfirmed !== false : user?.emailConfirmed !== false;
 
   return <section aria-labelledby="account-heading" className="space-y-4">
     <h2 id="account-heading" className="text-xl font-semibold">{t("Account")}</h2>
     <div className="rounded-lg border bg-card p-5 shadow-soft">
-      <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-sans font-semibold">{t("Your SkyMate account")}</h3>{user && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{isAdmin ? "Admin" : "Member"}</span>}</div>
+      <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-sans font-semibold">{t("Your SkyMate account")}</h3>{user && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{isAdmin ? t("Admin") : t("Member")}</span>}</div>
       {!ready || (user && !checked) ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t("Checking your account…")}</p>
       : user ? <>
         <Row icon={UserRound} label={t("Name")} value={displayName} />

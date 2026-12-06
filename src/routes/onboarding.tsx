@@ -15,10 +15,10 @@ export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Welcome — SkyMate" },
-    { name: "description", content: "Choose your travel country to start your next chapter with SkyMate." },
-    { property: "og:title", content: "Welcome to SkyMate" },
-    { property: "og:description", content: "Pick a country and start discovering." },
+    { title: t("Welcome — SkyMate") },
+    { name: "description", content: t("Choose your travel country to start your next chapter with SkyMate.") },
+    { property: "og:title", content: t("Welcome to SkyMate") },
+    { property: "og:description", content: t("Pick a country and start discovering.") },
   ] }),
   component: Onboarding,
 });
@@ -59,7 +59,7 @@ function Onboarding() {
         <label className="mt-6 block max-w-sm text-sm font-medium">{t("What should we call you?")}
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Ahmed")} className="mt-2 h-11 rounded-full bg-card px-4" />
         </label>
-        <Button size="lg" className="mt-8 w-full sm:w-fit" onClick={() => { actions.update({ onboarded: true, country, name: name.trim() || "Traveller" }); void navigate({ to: "/" }); }}>{t("Start exploring")}
+        <Button size="lg" className="mt-8 w-full sm:w-fit" onClick={() => { actions.update({ onboarded: true, country, name: name.trim() || t("Traveller") }); void navigate({ to: "/" }); }}>{t("Start exploring")}
         </Button>
       </motion.div>
     </div>

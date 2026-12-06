@@ -13,7 +13,7 @@ export const Route = createFileRoute("/confirm-email")({
     token: typeof search["token"] === "string" ? search["token"] : "",
   }),
   head: () => ({ meta: [
-    { title: "Confirm your email — SkyMate" }, { name: "description", content: "Confirm the email address on your SkyMate account." },
+    { title: t("Confirm your email — SkyMate") }, { name: "description", content: t("Confirm the email address on your SkyMate account.") },
     { name: "robots", content: "noindex" },
   ] }),
   component: ConfirmEmail,
@@ -42,8 +42,8 @@ function ConfirmEmail() {
       {state === "ok" && <CheckCircle2 className="mx-auto h-10 w-10 text-teal" />}
       {state === "error" && <XCircle className="mx-auto h-10 w-10 text-destructive" />}
     </div>
-    <h1 className="mt-4 text-2xl">{state === "ok" ? "Email confirmed" : state === "error" ? "Confirmation failed" : "Confirming your email"}</h1>
+    <h1 className="mt-4 text-2xl">{state === "ok" ? t("Email confirmed") : state === "error" ? t("Confirmation failed") : t("Confirming your email")}</h1>
     {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
-    <Button asChild className="mt-6 w-full"><Link to="/auth">{state === "ok" ? "Log in" : "Back to account"}</Link></Button>
+    <Button asChild className="mt-6 w-full"><Link to="/auth">{state === "ok" ? t("Log in") : t("Back to account")}</Link></Button>
   </section></main>;
 }

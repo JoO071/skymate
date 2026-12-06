@@ -16,10 +16,10 @@ export const Route = createFileRoute("/explore")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Explore places — SkyMate" },
-    { name: "description", content: "Search destinations, heritage sites, nature, markets and food across 19 countries with SkyMate." },
-    { property: "og:title", content: "Explore — SkyMate" },
-    { property: "og:description", content: "Search and filter places to visit." },
+    { title: t("Explore places — SkyMate") },
+    { name: "description", content: t("Search destinations, heritage sites, nature, markets and food across 19 countries with SkyMate.") },
+    { property: "og:title", content: t("Explore — SkyMate") },
+    { property: "og:description", content: t("Search and filter places to visit.") },
   ] }),
   component: Explore,
 });
@@ -74,9 +74,9 @@ function Explore() {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <div className="flex rounded-full bg-muted p-1" role="tablist">
-          {(["all", "saved"] as const).map((t) => (
-            <Button variant="ghost" key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("flex h-9 items-center gap-1 rounded-full px-4 text-sm font-medium", tab === t ? "bg-card shadow-soft" : "text-muted-foreground")}>
-              {t === "saved" && <Heart className="h-4 w-4" />}{t === "all" ? "All places" : `Saved (${saved.length})`}
+          {(["all", "saved"] as const).map((tabName) => (
+            <Button variant="ghost" key={tabName} role="tab" aria-selected={tab === tabName} onClick={() => setTab(tabName)} className={cn("flex h-9 items-center gap-1 rounded-full px-4 text-sm font-medium", tab === tabName ? "bg-card shadow-soft" : "text-muted-foreground")}>
+              {tabName === "saved" && <Heart className="h-4 w-4" />}{tabName === "all" ? t("All places") : `Saved (${saved.length})`}
             </Button>
           ))}
         </div>

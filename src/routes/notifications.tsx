@@ -10,8 +10,8 @@ import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/notifications")({
   head: () => ({ meta: [
-    { title: "Notifications — SkyMate" }, { name: "description", content: "Trip countdowns, memory reminders and food to try." },
-    { property: "og:title", content: "Notifications — SkyMate" }, { property: "og:description", content: "Your in-app travel reminders." },
+    { title: t("Notifications — SkyMate") }, { name: "description", content: t("Trip countdowns, memory reminders and food to try.") },
+    { property: "og:title", content: t("Notifications — SkyMate") }, { property: "og:description", content: t("Your in-app travel reminders.") },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: NotificationsPage,

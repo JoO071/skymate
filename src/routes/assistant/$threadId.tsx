@@ -10,10 +10,10 @@ import { t } from "@/lib/i18n";
 export const Route = createFileRoute("/assistant/$threadId")({
   head: () => ({
     meta: [
-      { title: "Travel conversation — SkyMate AI" },
-      { name: "description", content: "Continue your SkyMate AI travel conversation." },
-      { property: "og:title", content: "Travel conversation — SkyMate AI" },
-      { property: "og:description", content: "Your saved travel conversation with SkyMate AI." },
+      { title: t("Travel conversation — SkyMate AI") },
+      { name: "description", content: t("Continue your SkyMate AI travel conversation.") },
+      { property: "og:title", content: t("Travel conversation — SkyMate AI") },
+      { property: "og:description", content: t("Your saved travel conversation with SkyMate AI.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -24,10 +24,10 @@ export const Route = createFileRoute("/assistant/$threadId")({
 
 const MAX_LENGTH = 1000;
 const STARTERS = [
-  "Do I need a visa for India as an Egyptian?",
-  "Cheapest way from Cairo to Luxor this week?",
-  "What does a tuk-tuk cost in Jaipur right now?",
-  "Emergency numbers and the nearest hospital in Munnar",
+  t("Do I need a visa for India as an Egyptian?"),
+  t("Cheapest way from Cairo to Luxor this week?"),
+  t("What does a tuk-tuk cost in Jaipur right now?"),
+  t("Emergency numbers and the nearest hospital in Munnar"),
 ];
 
 function Thread() {
@@ -57,7 +57,7 @@ function ThreadView({ id }: { id: number }) {
     try {
       await sendChatMessage(id, content.slice(0, MAX_LENGTH));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e.message : t("Something went wrong"));
       setText(content);
     } finally {
       await qc.invalidateQueries({ queryKey: ["messages", id] });
@@ -110,7 +110,7 @@ function ThreadView({ id }: { id: number }) {
           maxLength={MAX_LENGTH}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(text); } }}
+          onKeyDown={(e) => { if (e.key === t("Enter") && !e.shiftKey) { e.preventDefault(); void submit(text); } }}
           placeholder={t("Ask about prices, routes, visas…")}
           className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border bg-background px-4 py-2.5 text-sm"
         />

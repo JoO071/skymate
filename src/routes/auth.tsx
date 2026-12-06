@@ -17,16 +17,17 @@ import { DESTINATIONS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { AuthLanguagePicker } from "@/components/AuthLanguagePicker";
 import { authErrorText, useAuthLanguage } from "@/lib/auth-language";
+import { t } from "@/lib/i18n";
 
 const authHero = DESTINATIONS.find((d) => d.id === "udaipur") ?? DESTINATIONS[0];
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { next?: string } => ({ next: oauthReturnPath(search["next"]) }),
   head: () => ({ meta: [
-    { title: "Your next chapter — SkyMate" },
-    { name: "description", content: "Sign in or create your SkyMate account for trip planning, saved trips and travel tools." },
-    { property: "og:title", content: "Your next chapter — SkyMate" },
-    { property: "og:description", content: "Your plans, places and possibilities are right here." },
+    { title: t("Your next chapter — SkyMate") },
+    { name: "description", content: t("Sign in or create your SkyMate account for trip planning, saved trips and travel tools.") },
+    { property: "og:title", content: t("Your next chapter — SkyMate") },
+    { property: "og:description", content: t("Your plans, places and possibilities are right here.") },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
     ...(authHero?.image.startsWith("https://") ? [{ property: "og:image", content: authHero.image }, { name: "twitter:image", content: authHero.image }] : []),
   ] }),
@@ -96,7 +97,7 @@ function AuthPage() {
         setSession({ user: JSON.parse(result.data) as SessionUser });
         if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
       }
-    } catch (err) { toast.error(authErrorText(err instanceof Error ? err.message : "Something went wrong. Please try again.", language)); }
+    } catch (err) { toast.error(authErrorText(err instanceof Error ? err.message : t("Something went wrong. Please try again."), language)); }
     finally { setBusy(false); }
   };
 

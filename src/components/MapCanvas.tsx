@@ -42,7 +42,7 @@ export default function MapCanvas({ places, kindOf, selected, onSelect, onTilesF
       L.current = Lf;
       const m = Lf.map(el.current, { zoomControl: true, attributionControl: true }).setView([22, 55], 4);
       let errors = 0;
-      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" })
+      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: t("© OpenStreetMap contributors") })
         .on("tileerror", () => { errors++; if (errors === 4) cb.current.onTilesFailed(); }).addTo(m);
       map.current = m;
       observer = new ResizeObserver(() => m.invalidateSize({ pan: false }));

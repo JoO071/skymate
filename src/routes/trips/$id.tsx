@@ -13,10 +13,10 @@ export const Route = createFileRoute("/trips/$id")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Trip itinerary — SkyMate" },
-    { name: "description", content: "Edit your day-by-day itinerary and see estimated costs per person." },
-    { property: "og:title", content: "Trip itinerary — SkyMate" },
-    { property: "og:description", content: "Day-by-day plan with costs." },
+    { title: t("Trip itinerary — SkyMate") },
+    { name: "description", content: t("Edit your day-by-day itinerary and see estimated costs per person.") },
+    { property: "og:title", content: t("Trip itinerary — SkyMate") },
+    { property: "og:description", content: t("Day-by-day plan with costs.") },
   ] }),
   component: TripPage,
 });
@@ -52,7 +52,7 @@ function TripPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-3xl bg-card p-5 shadow-soft"><p className="text-sm text-muted-foreground">{t("Activities / person")}</p><p className="font-display text-2xl">{formatMoney(activityCostPerPerson(trip), d.id)}</p></div>
-        <div className="rounded-3xl bg-card p-5 shadow-soft"><p className="text-sm text-muted-foreground">{partialEstimate ? "Known costs / person" : `Estimated / person (incl. ${formatMoney(d.dailyBudget, d.id)}/day)`}</p><p className={`font-display text-2xl ${over ? "text-destructive" : "text-primary"}`}>{formatMoney(perPerson, d.id)}</p><p className="text-xs text-muted-foreground">{t("Budget")} {formatMoney(trip.budgetPerPerson, d.id)}{over ? " — over" : partialEstimate ? " — incomplete estimate" : " — on track"}</p></div>
+        <div className="rounded-3xl bg-card p-5 shadow-soft"><p className="text-sm text-muted-foreground">{partialEstimate ? t("Known costs / person") : `Estimated / person (incl. ${formatMoney(d.dailyBudget, d.id)}/day)`}</p><p className={`font-display text-2xl ${over ? "text-destructive" : "text-primary"}`}>{formatMoney(perPerson, d.id)}</p><p className="text-xs text-muted-foreground">{t("Budget")} {formatMoney(trip.budgetPerPerson, d.id)}{over ? t(" — over") : partialEstimate ? t(" — incomplete estimate") : t(" — on track")}</p></div>
         <div className="rounded-3xl bg-primary p-5 text-primary-foreground shadow-soft"><p className="text-sm opacity-85">{t("Group total")}</p><p className="font-display text-2xl">{formatMoney(estimateGroupTotal(trip, d.dailyBudget), d.id)}</p></div>
       </div>
       {partialEstimate && <p className="text-sm text-muted-foreground">{t("Some activity prices or daily living costs are not listed. Totals include known costs only.")}</p>}
@@ -99,7 +99,7 @@ function TripPage() {
               </ul>
               {day.items.length === 0 && <p className="text-sm text-muted-foreground">{t("A free day — add a stop or keep it for wandering.")}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => setDays(trip.days.map((x) => (x.id === day.id ? { ...x, items: [...x.items, { id: nid(), title: "New activity", time: "18:00", cost: 0 }] } : x)))}><Plus />{t("Add stop")}</Button>
+                <Button size="sm" variant="outline" onClick={() => setDays(trip.days.map((x) => (x.id === day.id ? { ...x, items: [...x.items, { id: nid(), title: t("New activity"), time: "18:00", cost: 0 }] } : x)))}><Plus />{t("Add stop")}</Button>
                 <select aria-label={t("Add a suggested place")} value="" onChange={(e) => {
                   const p = suggestions.find((s) => s.id === e.target.value);
                   if (p) setDays(trip.days.map((x) => (x.id === day.id ? { ...x, items: [...x.items, { id: nid(), title: p.name, time: "10:00", cost: p.cost, placeId: p.id }] } : x)));

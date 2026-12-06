@@ -12,10 +12,10 @@ export const Route = createFileRoute("/trips/")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Trips — SkyMate" },
-    { name: "description", content: "Your planned trips with day-by-day itineraries and per-person budgets." },
-    { property: "og:title", content: "My trips — SkyMate" },
-    { property: "og:description", content: "Plan trips with per-person budgets." },
+    { title: t("Trips — SkyMate") },
+    { name: "description", content: t("Your planned trips with day-by-day itineraries and per-person budgets.") },
+    { property: "og:title", content: t("My trips — SkyMate") },
+    { property: "og:description", content: t("Plan trips with per-person budgets.") },
   ] }),
   component: Trips,
 });

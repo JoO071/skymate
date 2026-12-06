@@ -14,10 +14,10 @@ export const Route = createFileRoute("/trips/new")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Plan a trip — SkyMate" },
-    { name: "description", content: "Create a trip with dates, travellers and a per-person budget." },
-    { property: "og:title", content: "Plan a trip — SkyMate" },
-    { property: "og:description", content: "Build a day-by-day itinerary with estimated costs." },
+    { title: t("Plan a trip — SkyMate") },
+    { name: "description", content: t("Create a trip with dates, travellers and a per-person budget.") },
+    { property: "og:title", content: t("Plan a trip — SkyMate") },
+    { property: "og:description", content: t("Build a day-by-day itinerary with estimated costs.") },
   ] }),
   component: NewTrip,
 });
@@ -79,7 +79,7 @@ function NewTrip() {
         <label className="block text-sm">{t("Special requests")}<Input aria-label={t("Special requests")} value={requests} onChange={(e) => setRequests(e.target.value)} /></label>
         <div className="rounded-2xl bg-muted p-4 text-sm">
           <p className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-sun" />{t("We'll suggest")} {preview.reduce((s, x) => s + x.items.length, 0)}{t("stops across")} {days}{t("days")}</p>
-          <p className="mt-1 text-muted-foreground">{partialEstimate ? "Known costs only:" : "Estimated"} {formatMoney(estimate, dest)}{t("per person ·")} {formatMoney(estimate * travelers, dest)}{t("for the group")} {estimate > budget && <span className="font-semibold text-destructive">{t("— over budget")}</span>}</p>
+          <p className="mt-1 text-muted-foreground">{partialEstimate ? t("Known costs only:") : t("Estimated")} {formatMoney(estimate, dest)}{t("per person ·")} {formatMoney(estimate * travelers, dest)}{t("for the group")} {estimate > budget && <span className="font-semibold text-destructive">{t("— over budget")}</span>}</p>
           {partialEstimate && <p className="mt-2 text-sm text-muted-foreground">{t("Some prices and daily living costs are not listed. This is not a complete trip budget.")}</p>}
         </div>
         <section><h2 className="mb-3 text-xl font-semibold">{t("Day-by-day itinerary preview")}</h2>
@@ -87,7 +87,7 @@ function NewTrip() {
           {preview.map((day, i) => (
             <div key={day.id} className="border-t py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-semibold">{t("Day")} {i + 1}</h3></div>
-              <ul className="mt-1 space-y-1 text-sm text-muted-foreground">{day.items.map((it) => <li key={it.id}><span className="text-foreground">{it.time} · {it.title} · {it.placeId && placeById(it.placeId)?.guideOnly ? "Price not listed" : it.cost ? `~${formatMoney(it.cost, d.id)}` : "Free"}</span>{it.note && <span className="block text-xs">{it.note}</span>}</li>)}</ul>
+              <ul className="mt-1 space-y-1 text-sm text-muted-foreground">{day.items.map((it) => <li key={it.id}><span className="text-foreground">{it.time} · {it.title} · {it.placeId && placeById(it.placeId)?.guideOnly ? t("Price not listed") : it.cost ? `~${formatMoney(it.cost, d.id)}` : t("Free")}</span>{it.note && <span className="block text-xs">{it.note}</span>}</li>)}</ul>
             </div>))}
           <div className="mt-3 flex flex-wrap gap-3">{Object.entries(budgetSplit({ days: preview }, d.dailyBudget)).map(([k, v]) => <span key={k} className="text-sm capitalize">{k}: ~{formatMoney(v, d.id)}</span>)}</div>
         </section>

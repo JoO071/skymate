@@ -15,10 +15,10 @@ export const Route = createFileRoute("/food")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Food Explorer — SkyMate" },
-    { name: "description", content: "Local dishes to try in Udaipur, Jaipur, Munnar, Cairo, Giza and Luxor." },
-    { property: "og:title", content: "Food Explorer — SkyMate" },
-    { property: "og:description", content: "Regional dishes, where to eat them and what they cost." },
+    { title: t("Food Explorer — SkyMate") },
+    { name: "description", content: t("Local dishes to try in Udaipur, Jaipur, Munnar, Cairo, Giza and Luxor.") },
+    { property: "og:title", content: t("Food Explorer — SkyMate") },
+    { property: "og:description", content: t("Regional dishes, where to eat them and what they cost.") },
   ] }),
   component: Food,
 });
@@ -43,7 +43,7 @@ function Food() {
         <Button variant="ghost" className={btn(scope === "all")} aria-pressed={scope === "all"} onClick={() => setScope("all")}>{t("Everywhere")}</Button>
         <Button variant="ghost" className={btn(vegOnly)} aria-pressed={vegOnly} onClick={() => setVeg(!vegOnly)}><Leaf className="h-4 w-4" />{t("Vegetarian")}</Button>
       </div>
-      <div className="mb-5 flex flex-wrap gap-2">{["all","wanted","tried"].map((t) => <Button key={t} variant={listTab===t ? "default" : "outline"} aria-pressed={listTab===t} onClick={() => setListTab(t)}>{t === "all" ? "All dishes" : t === "wanted" ? `Want to try (${wanted.length})` : `Tried (${tried.length})`}</Button>)}<select aria-label={t("Food region")} className="h-11 max-w-full rounded-full border bg-card px-3" value={region} onChange={(e) => setRegion(e.target.value)}><option value="">{t("All regions")}</option>{[...new Set(DISHES.map((x) => destinationById(x.destinationId)?.region))].filter(Boolean).map((r) => <option key={r}>{r}</option>)}</select></div>
+      <div className="mb-5 flex flex-wrap gap-2">{["all","wanted","tried"].map((listName) => <Button key={listName} variant={listTab===listName ? "default" : "outline"} aria-pressed={listTab===listName} onClick={() => setListTab(listName)}>{listName === "all" ? t("All dishes") : listName === "wanted" ? `Want to try (${wanted.length})` : `Tried (${tried.length})`}</Button>)}<select aria-label={t("Food region")} className="h-11 max-w-full rounded-full border bg-card px-3" value={region} onChange={(e) => setRegion(e.target.value)}><option value="">{t("All regions")}</option>{[...new Set(DISHES.map((x) => destinationById(x.destinationId)?.region))].filter(Boolean).map((r) => <option key={r}>{r}</option>)}</select></div>
       <p className="mb-4 text-xs text-muted-foreground">{t("Illustrative dish prices and suggested spots, not live menus or verified availability.")}</p>
       {list.length === 0 ? <EmptyState icon={<UtensilsCrossed />} title={t("Nothing on the menu")} body={t("Try turning off a filter.")} /> : (
         <motion.div key={`${vegOnly}${scope}`} variants={stagger} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,7 +58,7 @@ function Food() {
                     {x.spice > 0 && <span className="flex" aria-label={`Spice level ${x.spice} of 3`}>{Array.from({ length: x.spice }, (_, i) => <Flame key={i} className="h-3.5 w-3.5 text-sun" />)}</span>}</div>
                   <h2 className="mt-1 text-xl font-semibold">{x.name}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{x.description}</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span>{t("Try at")} <b>{x.where}</b></span><span className="rounded-full bg-accent px-2.5 py-1 font-semibold text-accent-foreground">{x.guideOnly ? "Price not listed" : `~${formatMoney(x.price, d.id)}`}</span></div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span>{t("Try at")} <b>{x.where}</b></span><span className="rounded-full bg-accent px-2.5 py-1 font-semibold text-accent-foreground">{x.guideOnly ? t("Price not listed") : `~${formatMoney(x.price, d.id)}`}</span></div>
                   <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant={wanted.includes(x.id) ? "default" : "outline"} aria-label={`Want to try ${x.name}`} aria-pressed={wanted.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodWanted")}><Heart />{t("Want to try")}</Button><Button size="sm" variant={tried.includes(x.id) ? "secondary" : "ghost"} aria-label={`Tried ${x.name}`} aria-pressed={tried.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodTried")}><Check />{t("Tried")}</Button></div>
                   {x.veg && <p className="mt-2 flex items-center gap-1 text-xs text-teal"><Leaf className="h-3 w-3" />{t("Vegetarian")}</p>}
                   <div className="mt-3"><CatalogCredit item={x} /></div>

@@ -5,10 +5,10 @@ import { t } from "@/lib/i18n";
 export const Route = createFileRoute("/assistant/")({
   head: () => ({
     meta: [
-      { title: "Ask SkyMate AI" },
-      { name: "description", content: "Start a private travel conversation about routes, visas, prices, safety and local advice." },
-      { property: "og:title", content: "Ask SkyMate AI" },
-      { property: "og:description", content: "Start a new travel conversation with SkyMate AI." },
+      { title: t("Ask SkyMate AI") },
+      { name: "description", content: t("Start a private travel conversation about routes, visas, prices, safety and local advice.") },
+      { property: "og:title", content: t("Ask SkyMate AI") },
+      { property: "og:description", content: t("Start a new travel conversation with SkyMate AI.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

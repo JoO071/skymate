@@ -10,10 +10,10 @@ import { t } from "@/lib/i18n";
 export const Route = createFileRoute("/assistant")({
   head: () => ({
     meta: [
-      { title: "SkyMate AI — Travel assistant" },
-      { name: "description", content: "Ask SkyMate AI about routes, visas, prices, safety and local advice." },
-      { property: "og:title", content: "SkyMate AI — Travel assistant" },
-      { property: "og:description", content: "Your travel companion inside SkyMate." },
+      { title: t("SkyMate AI — Travel assistant") },
+      { name: "description", content: t("Ask SkyMate AI about routes, visas, prices, safety and local advice.") },
+      { property: "og:title", content: t("SkyMate AI — Travel assistant") },
+      { property: "og:description", content: t("Your travel companion inside SkyMate.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -48,7 +48,7 @@ function AssistantLayout() {
       await qc.invalidateQueries({ queryKey: ["conversations"] });
       void navigate({ to: "/assistant/$threadId", params: { threadId: String(conversation.id) } });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not start a new chat");
+      toast.error(error instanceof Error ? error.message : t("Could not start a new chat"));
     }
   };
   const remove = async (id: number) => {
@@ -57,7 +57,7 @@ function AssistantLayout() {
       await qc.invalidateQueries({ queryKey: ["conversations"] });
       if (activeId === String(id)) void navigate({ to: "/assistant" });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not delete the chat");
+      toast.error(error instanceof Error ? error.message : t("Could not delete the chat"));
     }
   };
 

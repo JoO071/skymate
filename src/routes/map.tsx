@@ -20,10 +20,10 @@ export const Route = createFileRoute("/map")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Map — SkyMate" },
-    { name: "description", content: "An interactive map of your visited places and bucket list." },
-    { property: "og:title", content: "Travel map — SkyMate" },
-    { property: "og:description", content: "See visited and bucket-list places on a map." },
+    { title: t("Map — SkyMate") },
+    { name: "description", content: t("An interactive map of your visited places and bucket list.") },
+    { property: "og:title", content: t("Travel map — SkyMate") },
+    { property: "og:description", content: t("See visited and bucket-list places on a map.") },
   ] }),
   component: MapPage,
 });
@@ -53,7 +53,7 @@ function MapPage() {
       <PageHeader eyebrow={t("Wander")} title={t("Map")}>
         <div className="flex rounded-full bg-muted p-1" role="group" aria-label={t("Marker filter")}>
           {(["all", "visited", "saved", "memories"] as const).map((f) => (
-            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium capitalize", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{f === "saved" ? "Bucket list" : f}</button>
+            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium capitalize", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{f === "saved" ? t("Bucket list") : f}</button>
           ))}
         </div>
       </PageHeader>
@@ -81,12 +81,12 @@ function MapPage() {
           <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-sun" />{t("Bucket list")}</span>
           <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-ocean" />{t("Other")}</span>
         </div>
-        <BottomSheet open={Boolean(sel)} onClose={() => setSelected(null)} title={sel?.name ?? "Place"}>
+        <BottomSheet open={Boolean(sel)} onClose={() => setSelected(null)} title={sel?.name ?? t("Place")}>
           {sel && (
             <motion.div key={sel.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4">
               {memoryKeys[sel.id] ? <StoredPhoto photoKey={memoryKeys[sel.id]} alt={sel.name} className="h-24 w-24 shrink-0 rounded-lg" /> : <Img src={sel.image} alt={sel.name} gradient={destinationById(sel.destinationId)?.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />}
               <div className="min-w-0 flex-1 pr-8">
-                <p className="text-xs text-muted-foreground">{destinationById(sel.destinationId)?.name} · <Star className="inline h-3 w-3 fill-sun text-sun" /> {sel.rating}{visits[sel.id] && " · Visited"}</p>
+                <p className="text-xs text-muted-foreground">{destinationById(sel.destinationId)?.name} · <Star className="inline h-3 w-3 fill-sun text-sun" /> {sel.rating}{visits[sel.id] && t(" · Visited")}</p>
                 <h2 className="font-sans text-lg font-semibold">{sel.name}</h2>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{sel.description}</p>
                 <div className="mt-2 flex items-center gap-2"><Button asChild size="sm"><Link to="/place/$id" params={{ id: sel.id }}>{t("View place")}</Link></Button><SaveButton placeId={sel.id} /><Button asChild size="icon" variant="outline"><a aria-label={t("Directions to place")} href={`https://www.openstreetmap.org/directions?to=${sel.lat}%2C${sel.lng}`} target="_blank" rel="noreferrer"><Navigation /></a></Button></div>

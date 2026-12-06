@@ -62,7 +62,7 @@ export function SaveButton({ placeId, className }: { placeId: string; className?
   const saved = useApp((s) => s.saved.includes(placeId));
   return (
     <Button variant="ghost" size="icon" type="button" aria-pressed={saved}
-      aria-label={saved ? "Remove from bucket list" : "Add to bucket list"}
+      aria-label={saved ? t("Remove from bucket list") : t("Add to bucket list")}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); actions.toggleSaved(placeId); }}
       className={cn("grid h-10 w-10 place-items-center rounded-full bg-card/90 text-foreground shadow-soft backdrop-blur transition-colors hover:text-sun", className)}>
       <Heart className={cn("h-5 w-5", saved && "fill-sun text-sun")} />
@@ -94,7 +94,7 @@ export function PlaceCard({ p }: { p: Place }) {
       <Link to="/place/$id" params={{ id: p.id }} className="group block overflow-hidden rounded-3xl bg-card shadow-soft hover:shadow-lift">
         <Img src={p.image} alt={p.name} gradient={d?.gradient} className="aspect-[4/3] w-full" />
         <div className="p-4">
-          <p className="mb-2 text-xs font-semibold text-primary">{CATEGORIES.find((category) => category.id === p.category)?.label ?? "Place"}</p>
+          <p className="mb-2 text-xs font-semibold text-primary">{CATEGORIES.find((category) => category.id === p.category)?.label ?? t("Place")}</p>
           <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5" aria-hidden />{d?.name}
             {p.rating > 0 && <span className="ml-auto flex items-center gap-1 font-semibold text-foreground"><Star className="h-3.5 w-3.5 fill-sun text-sun" aria-hidden />{p.rating}</span>}
@@ -123,7 +123,7 @@ export function EmptyState({ icon, title, body, action }: { icon: ReactNode; tit
 export function BottomSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const k = (e: KeyboardEvent) => e.key === t("Escape") && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open, onClose]);

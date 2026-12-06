@@ -27,13 +27,13 @@ export function JournalEditor({ entry, initialPlace, onClose }: { entry?: Journa
     const added: string[] = [];
     try {
       for (const file of files) { const key = uid(); await savePhoto(key, file); added.push(key); }
-      actions.saveJournal({ id: entry?.id ?? uid(), title: title.trim() || "Travel memory", caption: notes.trim(), date, rating, photoKeys: [...kept, ...added], ...(place ? { placeId: place } : {}) });
+      actions.saveJournal({ id: entry?.id ?? uid(), title: title.trim() || t("Travel memory"), caption: notes.trim(), date, rating, photoKeys: [...kept, ...added], ...(place ? { placeId: place } : {}) });
       if (entry) await Promise.all(photoKeys(entry).filter((key) => !kept.includes(key)).map(deletePhoto));
       toast.success(t("Memory saved")); onClose();
     } catch { await Promise.all(added.map(deletePhoto)); toast.error(t("Couldn't save photos. Try smaller images or check browser storage.")); }
     finally { setBusy(false); }
   }
-  return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}><DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto"><DialogTitle>{entry ? "Edit memory" : "New memory"}</DialogTitle><DialogDescription>{t("Private on this device.")}</DialogDescription>
+  return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}><DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto"><DialogTitle>{entry ? t("Edit memory") : t("New memory")}</DialogTitle><DialogDescription>{t("Private on this device.")}</DialogDescription>
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <label className="block text-sm">{t("Title")}<Input aria-label={t("Memory title")} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <div className="grid grid-cols-2 gap-3"><label className="text-sm">{t("Date")}<Input aria-label={t("Memory date")} type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label className="text-sm">{t("Rating")}<select aria-label={t("Memory rating")} className="h-10 w-full rounded-md border bg-card px-3" value={rating} onChange={(e) => setRating(Number(e.target.value))}>{[1,2,3,4,5].map((r) => <option key={r} value={r}>{r}{t("stars")}</option>)}</select></label></div>
@@ -42,6 +42,6 @@ export function JournalEditor({ entry, initialPlace, onClose }: { entry?: Journa
       {kept.length > 0 && <div className="grid grid-cols-3 gap-2">{kept.map((key) => <div className="relative aspect-square" key={key}><StoredPhoto photoKey={key} alt={title} /><Button type="button" variant="glass" size="icon" className="absolute right-1 top-1" aria-label={t("Remove photo")} onClick={() => setKept(kept.filter((k) => k !== key))}><Trash2 /></Button></div>)}</div>}
       <label className="block text-sm">{t("Photos")}<Input aria-label={t("Memory photos")} type="file" accept="image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /></label>
       {files.length > 0 && <p className="text-sm text-muted-foreground">{files.length}{t("new photos selected")}</p>}
-      <Button disabled={busy} type="submit">{busy ? "Saving…" : "Save memory"}</Button>
+      <Button disabled={busy} type="submit">{busy ? t("Saving…") : t("Save memory")}</Button>
     </form></DialogContent></Dialog>;
 }

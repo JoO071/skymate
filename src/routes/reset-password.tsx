@@ -10,6 +10,7 @@ import { SkyMateLogo } from "@/components/SkyMateLogo";
 import { validatePasswordReset, type AuthErrors } from "@/lib/auth-rules";
 import { AuthLanguagePicker } from "@/components/AuthLanguagePicker";
 import { authErrorText, useAuthLanguage } from "@/lib/auth-language";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
   validateSearch: (search: Record<string, unknown>): { email: string; token: string } => ({
@@ -17,8 +18,8 @@ export const Route = createFileRoute("/reset-password")({
     token: typeof search["token"] === "string" ? search["token"] : "",
   }),
   head: () => ({ meta: [
-    { title: "Set a new password — SkyMate" }, { name: "description", content: "Choose a secure new password for your SkyMate account." },
-    { property: "og:title", content: "Reset password — SkyMate" }, { property: "og:description", content: "Choose a secure new password." },
+    { title: t("Set a new password — SkyMate") }, { name: "description", content: t("Choose a secure new password for your SkyMate account.") },
+    { property: "og:title", content: t("Reset password — SkyMate") }, { property: "og:description", content: t("Choose a secure new password.") },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Reset,
@@ -47,7 +48,7 @@ function Reset() {
       if (!result.ok) throw new Error(result.error);
       toast.success(t("Password updated. Welcome back to SkyMate."));
       void navigate({ to: "/auth" });
-    } catch (error) { toast.error(authErrorText(error instanceof Error ? error.message : "Something went wrong.", language)); }
+    } catch (error) { toast.error(authErrorText(error instanceof Error ? error.message : t("Something went wrong."), language)); }
     finally { setBusy(false); }
   }}>
     <div className="mb-6 flex justify-end"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateLogo /><p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t("Account recovery")}</p><h1 className="mt-2 text-3xl">{t("Choose a new password")}</h1>

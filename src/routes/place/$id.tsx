@@ -27,7 +27,7 @@ export const Route = createFileRoute("/place/$id")({
     { property: "og:title", content: loaderData.p.name },
     { property: "og:description", content: loaderData.p.description },
     ...(loaderData.p.image.startsWith("https://") ? [{ property: "og:image", content: loaderData.p.image }, { name: "twitter:image", content: loaderData.p.image }] : []),
-  ] : [{ title: "Place not found — SkyMate" }, { name: "robots", content: "noindex" }] }),
+  ] : [{ title: t("Place not found — SkyMate") }, { name: "robots", content: "noindex" }] }),
   notFoundComponent: () => <div className="py-20 text-center"><h1 className="text-3xl">{t("Place not found")}</h1><Link to="/explore" className="mt-4 inline-block text-teal underline">{t("Back to Explore")}</Link></div>,
   component: PlacePage,
 });
@@ -80,8 +80,8 @@ function PlaceDetails({p}: {p:Place}) {
           </div>
           <div className="grid grid-cols-3 gap-2 text-center text-sm">
             <div className="rounded-2xl bg-card p-3 shadow-soft"><Star className="mx-auto mb-1 h-4 w-4 fill-sun text-sun" />{p.rating || "—"}</div>
-            <div className="rounded-2xl bg-card p-3 shadow-soft"><Clock className="mx-auto mb-1 h-4 w-4 text-teal" />{p.hours > 0 ? `${p.hours} h` : "Not listed"}</div>
-            <div className="rounded-2xl bg-card p-3 shadow-soft"><Wallet className="mx-auto mb-1 h-4 w-4 text-teal" />{p.guideOnly ? "Not listed" : p.cost ? formatMoney(p.cost, d.id) : "Free"}</div>
+            <div className="rounded-2xl bg-card p-3 shadow-soft"><Clock className="mx-auto mb-1 h-4 w-4 text-teal" />{p.hours > 0 ? `${p.hours} h` : t("Not listed")}</div>
+            <div className="rounded-2xl bg-card p-3 shadow-soft"><Wallet className="mx-auto mb-1 h-4 w-4 text-teal" />{p.guideOnly ? t("Not listed") : p.cost ? formatMoney(p.cost, d.id) : t("Free")}</div>
           </div>
           <p className="text-xs text-muted-foreground">{t("Guide ratings and prices are indicative, not live facts.")}</p>
           <CatalogCredit item={p} />
@@ -94,8 +94,8 @@ function PlaceDetails({p}: {p:Place}) {
           <section className="rounded-3xl bg-card p-5 shadow-soft">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">{t("Visited")}</h2>
-              <Button size="sm" variant={visit ? "default" : "outline"} aria-pressed={Boolean(visit)} onClick={() => { actions.setVisit(p.id, visit ? null : { date: today, rating: 5 }); toast(visit ? "Marked as not visited" : "Marked as visited"); }}>
-                <Check />{visit ? "Visited" : "Mark visited"}
+              <Button size="sm" variant={visit ? "default" : "outline"} aria-pressed={Boolean(visit)} onClick={() => { actions.setVisit(p.id, visit ? null : { date: today, rating: 5 }); toast(visit ? t("Marked as not visited") : t("Marked as visited")); }}>
+                <Check />{visit ? t("Visited") : t("Mark visited")}
               </Button>
             </div>
             {visit && (

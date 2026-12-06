@@ -8,7 +8,7 @@ import { CATEGORIES, DESTINATIONS, PLACES, destinationById, placeById, formatMon
 import { photoKeys, travelAnalytics } from "@/lib/analytics";
 import { StoredPhoto } from "@/components/StoredPhoto";
 import { actions, useApp } from "@/lib/store";
-import { useText } from "@/lib/i18n";
+import { t, useText } from "@/lib/i18n";
 import { estimatePerPerson } from "@/lib/trip";
 import { SkyMateLogo } from "@/components/SkyMateLogo";
 
@@ -16,10 +16,10 @@ export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: "Home — SkyMate" },
-    { name: "description", content: "Your SkyMate dashboard: next trip, progress, memories and featured destinations." },
-    { property: "og:title", content: "SkyMate — Home" },
-    { property: "og:description", content: "Your next trip, travel progress and featured destinations at a glance." },
+    { title: t("Home — SkyMate") },
+    { name: "description", content: t("Your SkyMate dashboard: next trip, progress, memories and featured destinations.") },
+    { property: "og:title", content: t("SkyMate — Home") },
+    { property: "og:description", content: t("Your next trip, travel progress and featured destinations at a glance.") },
   ] }),
   component: Home,
 });
@@ -45,7 +45,7 @@ const QUICK = [
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return h < 12 ? t("Good morning") : h < 18 ? t("Good afternoon") : t("Good evening");
 }
 
 function Home() {
@@ -95,10 +95,10 @@ function Home() {
 
       <motion.section variants={rise} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: t("Places visited"), value: Object.keys(visits).length },
-          { label: t("Bucket list"), value: saved.length },
-          { label: t("Trips planned"), value: trips.length },
-          { label: t("Memories"), value: journal.length },
+          { label: "Places visited", value: Object.keys(visits).length },
+          { label: "Bucket list", value: saved.length },
+          { label: "Trips planned", value: trips.length },
+          { label: "Memories", value: journal.length },
         ].map((s) => (
           <div key={s.label} className="rounded-3xl bg-card p-5 shadow-soft">
             <AnimatedNumber value={s.value} className="font-display text-4xl font-semibold text-primary" />
