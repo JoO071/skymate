@@ -34,6 +34,7 @@ const NAV = [
   { to: "/phrasebook", label: "Phrasebook", icon: BookOpen },
   { to: "/conversation", label: "Conversation", icon: Languages },
   { to: "/food", label: "Food", icon: UtensilsCrossed },
+  { to: "/community", label: "Community spots", icon: Users },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/profile", label: "Profile", icon: User },
   { to: "/auth", label: "Account", icon: UserCircle },

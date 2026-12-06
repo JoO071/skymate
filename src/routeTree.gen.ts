@@ -15,6 +15,7 @@ import { Route as AssistantRouteRouteImport } from './routes/assistant/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackendRouteImport } from './routes/backend'
 import { Route as BucketRouteImport } from './routes/bucket'
+import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ConfirmEmailRouteImport } from './routes/confirm-email'
 import { Route as ConversationRouteImport } from './routes/conversation'
 import { Route as ExploreRouteImport } from './routes/explore'
@@ -69,6 +70,11 @@ const BackendRoute = BackendRouteImport.update({
 const BucketRoute = BucketRouteImport.update({
   id: '/bucket',
   path: '/bucket',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfirmEmailRoute = ConfirmEmailRouteImport.update({
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
   '/bucket': typeof BucketRoute
+  '/community': typeof CommunityRoute
   '/confirm-email': typeof ConfirmEmailRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
   '/bucket': typeof BucketRoute
+  '/community': typeof CommunityRoute
   '/confirm-email': typeof ConfirmEmailRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
   '/bucket': typeof BucketRoute
+  '/community': typeof CommunityRoute
   '/confirm-email': typeof ConfirmEmailRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/backend'
     | '/bucket'
+    | '/community'
     | '/confirm-email'
     | '/conversation'
     | '/explore'
@@ -337,6 +347,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/backend'
     | '/bucket'
+    | '/community'
     | '/confirm-email'
     | '/conversation'
     | '/explore'
@@ -370,6 +381,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/backend'
     | '/bucket'
+    | '/community'
     | '/confirm-email'
     | '/conversation'
     | '/explore'
@@ -404,6 +416,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BackendRoute: typeof BackendRoute
   BucketRoute: typeof BucketRoute
+  CommunityRoute: typeof CommunityRoute
   ConfirmEmailRoute: typeof ConfirmEmailRoute
   ConversationRoute: typeof ConversationRoute
   ExploreRoute: typeof ExploreRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/bucket'
       fullPath: '/bucket'
       preLoaderRoute: typeof BucketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confirm-email': {
@@ -672,6 +692,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BackendRoute: BackendRoute,
   BucketRoute: BucketRoute,
+  CommunityRoute: CommunityRoute,
   ConfirmEmailRoute: ConfirmEmailRoute,
   ConversationRoute: ConversationRoute,
   ExploreRoute: ExploreRoute,

@@ -831,6 +831,22 @@ export const arabic: Record<string, string> = {
   "paid": "مدفوع",
   "visited": "تمت زيارته",
   "unvisited": "لم يُزر بعد",
+  "Community spots": "أماكن المجتمع",
+  "Community spots — SkyMate": "أماكن المجتمع — SkyMate",
+  "Places shared by travellers and approved by moderators.": "أماكن يشاركها المسافرون ويوافق عليها المشرفون.",
+  "Traveller-shared, moderator-approved places.": "أماكن من المسافرين بموافقة المشرفين.",
+  "Travellers' picks": "اختيارات المسافرين",
+  "Somewhere new": "مكان جديد",
+  "Mid-range": "متوسط",
+  "Splurge": "فاخر",
+  "Family friendly": "مناسب للعائلة",
+  "Verified by moderators": "معتمد من المشرفين",
+  "by": "بواسطة",
+  "Loading community spots…": "جارٍ تحميل أماكن المجتمع…",
+  "The community feed could not load": "تعذّر تحميل أماكن المجتمع",
+  "Check your connection and try again.": "تحقّق من اتصالك وحاول مرة أخرى.",
+  "No community spots yet": "لا توجد أماكن مجتمع بعد",
+  "When travellers share a place and a moderator approves it, it shows up here.": "عندما يشارك مسافر مكانًا ويعتمده مشرف، يظهر هنا.",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */
