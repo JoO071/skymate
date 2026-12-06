@@ -8,6 +8,7 @@ import { CATEGORIES, DESTINATIONS, PLACES, destinationById, placeById, formatMon
 import { photoKeys, travelAnalytics } from "@/lib/analytics";
 import { StoredPhoto } from "@/components/StoredPhoto";
 import { actions, useApp } from "@/lib/store";
+import { useText } from "@/lib/i18n";
 import { estimatePerPerson } from "@/lib/trip";
 import { SkyMateLogo } from "@/components/SkyMateLogo";
 
@@ -48,6 +49,7 @@ function greeting() {
 }
 
 function Home() {
+  const t = useText();
   const state = useApp((s) => s);
   const { name, country, visits, saved, trips, journal, interests } = state;
   const analytics = travelAnalytics(state);
@@ -68,24 +70,24 @@ function Home() {
       <motion.section variants={rise} className="relative overflow-hidden rounded-[2rem] shadow-lift">
         <Img src={hero.image} alt={`${hero.name}, ${hero.region}`} gradient={hero.gradient} className="h-[30rem] w-full sm:h-[28rem]" eager />
         <div className="absolute inset-0 bg-scrim" />
-        <div className="absolute inset-x-0 top-0 hidden items-center justify-between p-6 text-on-image sm:flex sm:p-8"><SkyMateLogo /><span className="hidden rounded-full bg-on-image/15 px-4 py-2 text-xs font-semibold backdrop-blur sm:block">Made for the journey</span></div>
+        <div className="absolute inset-x-0 top-0 hidden items-center justify-between p-6 text-on-image sm:flex sm:p-8"><SkyMateLogo /><span className="hidden rounded-full bg-on-image/15 px-4 py-2 text-xs font-semibold backdrop-blur sm:block">{t("Made for the journey")}</span></div>
         <div className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-8">
-          <p className="text-sm opacity-90" suppressHydrationWarning>{greeting()}, {name}</p>
-          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-[1.06] sm:text-6xl">Your next chapter<br /><em className="text-sun">starts somewhere new.</em></h1>
-          <p className="mt-4 max-w-lg text-sm leading-6 opacity-85 sm:text-base">Thoughtful guides, flexible plans and a private place for every memory.</p>
-          <div className="mt-5 flex flex-wrap gap-2"><Button asChild variant="sun"><Link to="/trips/new">Plan my next trip <ArrowRight /></Link></Button><Button asChild variant="glass"><Link to="/explore">Explore places</Link></Button></div>
+          <p className="text-sm opacity-90" suppressHydrationWarning>{t(greeting())}, {name}</p>
+          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-[1.06] sm:text-6xl">{t("Your next chapter")}<br /><em className="text-sun">{t("starts somewhere new.")}</em></h1>
+          <p className="mt-4 max-w-lg text-sm leading-6 opacity-85 sm:text-base">{t("Thoughtful guides, flexible plans and a private place for every memory.")}</p>
+          <div className="mt-5 flex flex-wrap gap-2"><Button asChild variant="sun"><Link to="/trips/new">{t("Plan my next trip")} <ArrowRight /></Link></Button><Button asChild variant="glass"><Link to="/explore">{t("Explore places")}</Link></Button></div>
         </div>
       </motion.section>
 
-      <motion.section variants={rise} aria-label="Quick actions">
+      <motion.section variants={rise} aria-label={t("Quick actions")}>
         <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="text-2xl font-semibold">Quick actions</h2>
-          <span className="shrink-0 text-xs text-muted-foreground">One row · swipe for all {QUICK.length}</span>
+          <h2 className="text-2xl font-semibold">{t("Quick actions")}</h2>
+          <span className="shrink-0 text-xs text-muted-foreground">{t("One row · swipe for all")} {QUICK.length}</span>
         </div>
         <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1">
           {QUICK.map(({ to, label, icon: Icon }) => (
             <Button key={to} asChild variant={to === "/travels" ? "outline" : "ghost"} className="h-auto min-h-24 w-[5.5rem] shrink-0 snap-start flex-col gap-2 whitespace-normal rounded-lg bg-card px-2 py-3 text-center text-xs shadow-soft sm:w-24 sm:text-sm">
-              <Link to={to}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground"><Icon className="size-5" /></span><span>{label}</span></Link>
+              <Link to={to}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground"><Icon className="size-5" /></span><span>{t(label)}</span></Link>
             </Button>
           ))}
         </div>
@@ -93,10 +95,10 @@ function Home() {
 
       <motion.section variants={rise} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Places visited", value: Object.keys(visits).length },
-          { label: "Bucket list", value: saved.length },
-          { label: "Trips planned", value: trips.length },
-          { label: "Memories", value: journal.length },
+          { label: t("Places visited"), value: Object.keys(visits).length },
+          { label: t("Bucket list"), value: saved.length },
+          { label: t("Trips planned"), value: trips.length },
+          { label: t("Memories"), value: journal.length },
         ].map((s) => (
           <div key={s.label} className="rounded-3xl bg-card p-5 shadow-soft">
             <AnimatedNumber value={s.value} className="font-display text-4xl font-semibold text-primary" />
@@ -107,14 +109,14 @@ function Home() {
 
       <div className="grid gap-4 lg:grid-cols-5">
         <motion.section variants={rise} className="rounded-3xl bg-card p-6 shadow-soft lg:col-span-3">
-          <div className="flex items-center justify-between"><h2 className="text-2xl font-semibold">Next trip</h2><Link to="/trips" className="text-sm font-semibold text-teal hover:underline">All trips</Link></div>
+          <div className="flex items-center justify-between"><h2 className="text-2xl font-semibold">{t("Next trip")}</h2><Link to="/trips" className="text-sm font-semibold text-teal hover:underline">{t("All trips")}</Link></div>
           {next && nextDest ? (
             <Link to="/trips/$id" params={{ id: next.id }} className="mt-4 flex gap-4 rounded-2xl p-2 hover:bg-muted">
               <Img src={nextDest.image} alt={nextDest.name} gradient={nextDest.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />
               <div>
                 <p className="font-semibold">{next.title}</p>
                 <p className="flex items-center gap-1 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4" />{next.startDate} · {next.days.length} days · {next.travelers} travellers</p>
-                <p className="text-sm font-semibold text-teal">{today ? `${Math.max(0,Math.ceil((new Date(`${next.startDate}T00:00:00Z`).getTime()-new Date(`${today}T00:00:00Z`).getTime())/86400000))} days to go` : "Upcoming journey"}</p>
+                <p className="text-sm font-semibold text-teal">{today ? `${Math.max(0,Math.ceil((new Date(`${next.startDate}T00:00:00Z`).getTime()-new Date(`${today}T00:00:00Z`).getTime())/86400000))} days to go` : t("Upcoming journey")}</p>
                 <p className="mt-2 text-sm">~{formatMoney(estimatePerPerson(next, nextDest.dailyBudget), nextDest.id)} per person</p>
               </div>
             </Link>
