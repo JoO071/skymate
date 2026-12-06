@@ -57,7 +57,11 @@ function JourneyPath({ d, places }: { d: Destination; places: Place[] }) {
       <div ref={ref} className="relative overflow-x-clip" style={{ height: h }}>
         <svg viewBox={`0 0 100 ${h}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
           <path d={path} fill="none" stroke="var(--border)" strokeWidth="0.8" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 3 }} />
-          <motion.path d={path} fill="none" stroke="var(--teal)" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 4, pathLength: reduce ? 1 : progress }} strokeLinecap="round" />
+          {reduce ? (
+            <path d={path} fill="none" stroke="var(--teal)" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 4 }} strokeLinecap="round" />
+          ) : (
+            <motion.path d={path} fill="none" stroke="var(--teal)" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 4, pathLength: progress }} strokeLinecap="round" />
+          )}
         </svg>
         {!reduce && <Walker top={top} />}
         {stops.map((p, i) => <Stop key={p.id} p={p} i={i} d={d} />)}

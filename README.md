@@ -1,27 +1,40 @@
 # SkyMate
 
-SkyMate is a responsive, offline-first travel companion rebuilt for the web from the SkyMate Flutter concept. It combines curated destination guides, editable trip itineraries, AI planning and chat, an interactive map, a private photo journal, food lists, translation tools, weather, currency conversion and a moderated traveler community.
+A responsive travel companion for the web: destination guides, trip itineraries with per-person budgets, a private photo journal, an interactive map, food lists, translation tools and the SkyMate AI travel assistant.
 
-## Product principles
+## Stack
 
-- Personal trips, favorites, visits, notes, settings and journal content stay in the browser.
-- Account identity, community contributions and AI conversations use the connected Lovable Cloud backend.
-- Local itinerary suggestions remain available when AI is unavailable or the traveler is signed out.
-- The interface supports desktop navigation, mobile bottom navigation, reduced motion and screens down to 360px.
+- React 19 + TanStack Start (SSR) + TanStack Router and Query
+- Tailwind CSS 4, Radix UI primitives, framer-motion, Leaflet
+- Built for Vercel through Nitro (`vercel.json`)
 
-## Development strategically
-
-```sh
-bun install
-bun run dev
-```
-
-Run the rule and routing tests with:
+## Run it
 
 ```sh
-bunx vitest run
+npm install --legacy-peer-deps
+npm run dev      # http://localhost:8080
+npm run build    # production build
+npm test         # unit tests
 ```
 
-## Built with
+## How it is put together
 
-TanStack Start, React, TypeScript, Tailwind CSS, Framer Motion, Leaflet and Lovable Cloud.
+| Path | What lives there |
+| --- | --- |
+| `src/routes/` | Pages, one file per route. `assistant/` holds the SkyMate AI chat. |
+| `src/components/` | Shared UI, including `AppShell` (navigation) and `SkyMateLogo`. |
+| `src/lib/` | Data, store (on-device state), API calls and helpers. |
+| `src/lib/translations.ts` | Every Arabic string, keyed by its English original. |
+| `src/lib/skymate-actions.ts` | The one list of SkyMate API operations the browser may request. |
+| `public/catalog/` | Destination and place photos. |
+| `public/brand/` | Brand images. |
+| `Backend/` | The team's .NET API project. Read-only from this app's side. |
+
+## Where data lives
+
+- Trips, saved places, visits, notes, journal photos and settings stay in the browser (`src/lib/store.ts`).
+- Accounts, trips synced to the account, preferences and the AI assistant conversations go through the team API at `https://skymate-api.runasp.net/api/v1`. The session token is kept in an HttpOnly cookie and never reaches page JavaScript.
+
+## The assistant
+
+`/assistant` lists the signed-in user's conversations and `/assistant/:id` is one chat. Both call the team API (`/conversations`, `/conversations/{id}/messages`) through `src/lib/chat.ts`; no third-party AI or database service is involved.

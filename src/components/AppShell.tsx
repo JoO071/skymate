@@ -26,6 +26,7 @@ const NAV = [
   { to: "/travels", label: "My Travels", icon: BookImage },
   { to: "/my-places", label: "My places", icon: MapPinPlus },
   { to: "/analytics", label: "Analytics", icon: ChartNoAxesColumn },
+  { to: "/assistant", label: "SkyMate AI", icon: MessageCircle },
   { to: "/tools", label: "Travel tools", icon: Wrench },
   { to: "/translator", label: "Translator", icon: Languages },
   { to: "/phrasebook", label: "Phrasebook", icon: BookOpen },
@@ -36,7 +37,7 @@ const NAV = [
   { to: "/auth", label: "Account", icon: UserCircle },
   { to: "/backend", label: "Connected SkyMate", icon: Users },
 ] as const;
-const MOBILE = ["/", "/explore", "/trips", "/travels", "/map"];
+const MOBILE = ["/", "/explore", "/trips", "/assistant", "/map"];
 const MOBILE_NAV = NAV.filter((item) => MOBILE.includes(item.to)).sort((a, b) => MOBILE.indexOf(a.to) - MOBILE.indexOf(b.to));
 const BARE_ROUTES = ["/onboarding", "/auth", "/reset-password", "/confirm-email", "/terms", "/privacy"];
 
@@ -162,6 +163,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
           </SheetContent>
         </Sheet>
+        {!pathname.startsWith("/assistant") && (
+          <Button asChild size="icon" className="h-14 w-14 overflow-hidden rounded-full bg-card p-0 shadow-lift ring-4 ring-background hover:bg-card" title="Ask SkyMate AI">
+            <Link to="/assistant" aria-label="Ask SkyMate AI"><img src="/brand/skymate-assistant.png" alt="" width={56} height={56} className="h-full w-full object-cover" /></Link>
+          </Button>
+        )}
       </div>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
@@ -172,7 +178,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <li key={to}>
                 <Link to={to} className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}>
                   {active && <motion.span layoutId="bottom-active" className="absolute top-0 h-1 w-8 rounded-full bg-sun" />}
-                  <Icon className="h-5 w-5" aria-hidden />{label}
+                  <Icon className="h-5 w-5" aria-hidden />{to === "/assistant" ? "AI Mate" : label}
                 </Link>
               </li>
             );

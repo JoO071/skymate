@@ -1,7 +1,7 @@
 """Convert inspected Flutter catalog sources; never execute Dart code.
 
 Usage: python3 scripts/import-skymate-catalog.py FILTERED_ROWS DART_DATA MEDIA_MAPPING
-MEDIA_MAPPING maps uploaded JPEG paths to existing Lovable asset pointers.
+MEDIA_MAPPING maps uploaded JPEG paths to the catalog photo file names.
 """
 import json
 import pathlib

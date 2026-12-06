@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as AssistantRouteRouteImport } from './routes/assistant/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackendRouteImport } from './routes/backend'
 import { Route as BucketRouteImport } from './routes/bucket'
@@ -32,6 +33,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TranslatorRouteImport } from './routes/translator'
 import { Route as TravelsRouteImport } from './routes/travels'
+import { Route as AssistantIndexRouteImport } from './routes/assistant/index'
+import { Route as AssistantThreadIdRouteImport } from './routes/assistant/$threadId'
 import { Route as DestinationIdRouteImport } from './routes/destination/$id'
 import { Route as PlaceIdRouteImport } from './routes/place/$id'
 import { Route as TripsIndexRouteImport } from './routes/trips/index'
@@ -46,6 +49,11 @@ const IndexRoute = IndexRouteImport.update({
 const AnalyticsRoute = AnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRouteRoute = AssistantRouteRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -153,6 +161,16 @@ const TravelsRoute = TravelsRouteImport.update({
   path: '/travels',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantIndexRoute = AssistantIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AssistantRouteRoute,
+} as any)
+const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
+  id: '/$threadId',
+  path: '/$threadId',
+  getParentRoute: () => AssistantRouteRoute,
+} as any)
 const DestinationIdRoute = DestinationIdRouteImport.update({
   id: '/destination/$id',
   path: '/destination/$id',
@@ -181,6 +199,7 @@ const TripsNewRoute = TripsNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRouteRouteWithChildren
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
@@ -203,10 +222,12 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
+  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
+  '/assistant/': typeof AssistantIndexRoute
   '/trips/': typeof TripsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -233,15 +254,18 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
+  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
+  '/assistant': typeof AssistantIndexRoute
   '/trips': typeof TripsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRouteRouteWithChildren
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
@@ -264,16 +288,19 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
+  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
+  '/assistant/': typeof AssistantIndexRoute
   '/trips/': typeof TripsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assistant'
     | '/analytics'
     | '/auth'
     | '/backend'
@@ -296,10 +323,12 @@ export interface FileRouteTypes {
     | '/tools'
     | '/translator'
     | '/travels'
+    | '/assistant/$threadId'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
+    | '/assistant/'
     | '/trips/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -326,14 +355,17 @@ export interface FileRouteTypes {
     | '/tools'
     | '/translator'
     | '/travels'
+    | '/assistant/$threadId'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
+    | '/assistant'
     | '/trips'
   id:
     | '__root__'
     | '/'
+    | '/assistant'
     | '/analytics'
     | '/auth'
     | '/backend'
@@ -356,15 +388,18 @@ export interface FileRouteTypes {
     | '/tools'
     | '/translator'
     | '/travels'
+    | '/assistant/$threadId'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
+    | '/assistant/'
     | '/trips/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssistantRouteRoute: typeof AssistantRouteRouteWithChildren
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
   BackendRoute: typeof BackendRoute
@@ -408,6 +443,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/analytics'
       preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -557,6 +599,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TravelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant/': {
+      id: '/assistant/'
+      path: '/'
+      fullPath: '/assistant/'
+      preLoaderRoute: typeof AssistantIndexRouteImport
+      parentRoute: typeof AssistantRouteRoute
+    }
+    '/assistant/$threadId': {
+      id: '/assistant/$threadId'
+      path: '/$threadId'
+      fullPath: '/assistant/$threadId'
+      preLoaderRoute: typeof AssistantThreadIdRouteImport
+      parentRoute: typeof AssistantRouteRoute
+    }
     '/destination/$id': {
       id: '/destination/$id'
       path: '/destination/$id'
@@ -595,8 +651,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AssistantRouteRouteChildren {
+  AssistantThreadIdRoute: typeof AssistantThreadIdRoute
+  AssistantIndexRoute: typeof AssistantIndexRoute
+}
+
+const AssistantRouteRouteChildren: AssistantRouteRouteChildren = {
+  AssistantThreadIdRoute: AssistantThreadIdRoute,
+  AssistantIndexRoute: AssistantIndexRoute,
+}
+
+const AssistantRouteRouteWithChildren = AssistantRouteRoute._addFileChildren(
+  AssistantRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssistantRouteRoute: AssistantRouteRouteWithChildren,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
   BackendRoute: BackendRoute,

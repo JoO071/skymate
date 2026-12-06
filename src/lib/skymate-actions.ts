@@ -26,6 +26,12 @@ export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("savePreference"), id: id.optional(), type: text(100), interest: text(200), pace: text(50) }),
   z.object({ op: z.literal("deletePreference"), id }),
   z.object({ op: z.literal("trip"), id }),
+  z.object({ op: z.literal("conversations") }),
+  z.object({ op: z.literal("conversation"), id }),
+  z.object({ op: z.literal("newConversation"), title: z.string().trim().max(200).optional() }),
+  z.object({ op: z.literal("deleteConversation"), id }),
+  z.object({ op: z.literal("conversationMessages"), id }),
+  z.object({ op: z.literal("sendChatMessage"), id, content: z.string().trim().min(1).max(1000) }),
 ]);
 export type SkyMateAction = z.infer<typeof skyMateAction>;
 type Route = { path: string; method: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; auth: boolean };
@@ -54,5 +60,11 @@ export function routeFor(a: SkyMateAction): Route {
     case "savePreference": return a.id ? { path: `/users/me/preferences/${a.id}`, method: "PUT", body: { type: a.type, interest: a.interest, pace: a.pace }, auth: true } : { path: "/users/me/preferences", method: "POST", body: { type: a.type, interest: a.interest, pace: a.pace }, auth: true };
     case "deletePreference": return { path: `/users/me/preferences/${a.id}`, method: "DELETE", auth: true };
     case "trip": return { path: `/trips/${a.id}`, method: "GET", auth: true };
+    case "conversations": return { path: "/conversations", method: "GET", auth: true };
+    case "conversation": return { path: `/conversations/${a.id}`, method: "GET", auth: true };
+    case "newConversation": return { path: "/conversations", method: "POST", body: a.title ? { title: a.title } : {}, auth: true };
+    case "deleteConversation": return { path: `/conversations/${a.id}`, method: "DELETE", auth: true };
+    case "conversationMessages": return { path: `/conversations/${a.id}/messages`, method: "GET", auth: true };
+    case "sendChatMessage": return { path: `/conversations/${a.id}/messages`, method: "POST", body: { content: a.content }, auth: true };
   }
 }

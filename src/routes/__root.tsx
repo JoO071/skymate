@@ -15,6 +15,12 @@ import { MotionConfig } from "framer-motion";
 import { AppShell, ThemeSync } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 
+/** A deploy replaces every hashed chunk; an old page still open in a tab then fails to load the next one. */
+function isChunkLoadError(error: unknown) {
+  const message = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
+  return /ChunkLoadError|dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(message);
+}
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -43,6 +49,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
     // Surfaced in the browser console and the server log; no third-party error service is used.
     console.error("SkyMate render error", error);
+  }, [error]);
+  useEffect(() => {
+    // After a deploy the page may still hold a reference to a chunk that no longer exists. Reload once.
+    if (!isChunkLoadError(error)) return;
+    const key = "skymate:chunk-reload";
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, String(Date.now()));
+    window.location.reload();
   }, [error]);
 
   return (
