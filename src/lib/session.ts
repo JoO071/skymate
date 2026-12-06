@@ -44,3 +44,10 @@ export async function endSession() {
   try { await skyMateCall({ data: { op: "logout" } }); } catch { /* the cookie is cleared server-side on the next call */ }
   setSession({ user: null });
 }
+
+/** The name the account itself holds, as the API returns it. Null when the account has none. */
+export function accountDisplayName(user: SessionUser | null | undefined): string | null {
+  if (!user) return null;
+  const full = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  return full || null;
+}

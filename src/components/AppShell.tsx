@@ -15,6 +15,7 @@ import { useLanguage, useText } from "@/lib/i18n";
 import { enforceSessionPreference } from "@/lib/auth-rules";
 import { endSession } from "@/lib/session";
 import { useAuth } from "@/hooks/useAuth";
+import { accountDisplayName } from "@/lib/session";
 import { toast } from "sonner";
 
 const NAV = [
@@ -65,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const country = useApp((s) => s.country);
   const theme = useApp((s) => s.theme);
   const avatarKey = useApp((s) => s.avatarKey);
-  const userName = useApp((s) => s.name);
+  const localName = useApp((s) => s.name);
   const [railOpen, setRailOpen] = useState(true);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { user, ready } = useAuth();
@@ -148,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
           <Link to="/profile" aria-label={t("Open your profile")} className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary sm:h-10 sm:w-10 font-display text-lg text-primary-foreground ring-2 ring-background shadow-soft">
-            {avatarKey ? <StoredPhoto photoKey={avatarKey} alt="" /> : (userName.slice(0, 1) || "S").toUpperCase()}
+            {avatarKey ? <StoredPhoto photoKey={avatarKey} alt="" /> : (accountDisplayName(user) ?? localName).slice(0, 1).toUpperCase() || "S"}
           </Link>
         </div>
       </header>
@@ -159,7 +160,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </motion.div>
       </main>
 
-      <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 lg:bottom-6 lg:right-6 lg:gap-3" aria-label={t("Quick access")}>
+      <div dir="ltr" className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 lg:bottom-6 lg:right-6 lg:gap-3" aria-label={t("Quick access")}>
         <Sheet open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
           <Button variant="outline" size="icon" onClick={() => setShortcutsOpen(true)} className="h-12 w-12 bg-card shadow-lift" aria-label={t("All sections")} title={t("All sections")}><LayoutGrid className="size-5" /></Button>
           <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-2xl overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

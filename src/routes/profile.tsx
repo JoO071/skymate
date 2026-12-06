@@ -15,6 +15,8 @@ import { clearPhotos, savePhoto, deletePhoto } from "@/lib/photos";
 import { achievements, travelAnalytics } from "@/lib/analytics";
 import { AccountDetails } from "@/components/AccountDetails";
 import { t } from "@/lib/i18n";
+import { useAuth } from "@/hooks/useAuth";
+import { accountDisplayName } from "@/lib/session";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [
@@ -30,6 +32,8 @@ export const Route = createFileRoute("/profile")({
 
 const THEMES: {id:Theme; label:string; icon:typeof Sun}[] = [{id:"system",label:t("System"),icon:Monitor},{id:"light",label:t("Light"),icon:Sun},{id:"dark",label:t("Dark"),icon:Moon}];
 function Profile() {
+  const { user } = useAuth();
+  const accountName = accountDisplayName(user);
   const s = useApp((x) => x); const a = travelAnalytics(s); const badges = achievements(s);
   const [clear, setClear] = useState(false); const [busy, setBusy] = useState(false);
   async function photo(file: File, field: "avatarKey" | "coverKey") {
@@ -41,7 +45,7 @@ function Profile() {
       <div className="h-36 bg-linear-to-br from-primary/80 via-teal/60 to-secondary sm:h-44">{s.coverKey && <StoredPhoto photoKey={s.coverKey} alt="Profile cover" />}</div>
       <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end">
         <div className="-mt-12 grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-card bg-primary font-display text-4xl text-primary-foreground">{s.avatarKey ? <StoredPhoto photoKey={s.avatarKey} alt="Avatar" /> : (s.name.slice(0,1) || "S").toUpperCase()}</div>
-        <div className="min-w-0 flex-1"><p className="truncate font-display text-2xl">{s.name || t("Traveller")}</p>{s.bio && <p className="line-clamp-2 text-sm text-muted-foreground">{s.bio}</p>}</div>
+        <div className="min-w-0 flex-1"><p className="truncate font-display text-2xl">{accountName ?? (s.name || t("Traveller"))}</p>{s.bio && <p className="line-clamp-2 text-sm text-muted-foreground">{s.bio}</p>}</div>
         <div className="flex gap-4 text-center">{[[t("Level"),a.level],["XP",a.xp],[t("Badges"),badges.filter((b) => b.unlocked).length]].map(([k,v]) => <div key={k}><p className="font-display text-xl text-primary">{v}</p><p className="text-xs text-muted-foreground">{k}</p></div>)}</div>
       </div>
     </section>
