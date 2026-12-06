@@ -4,6 +4,10 @@
  * The publishable key below is the public one that ships with the app (it is
  * safe in client code); it only grants what the database's row policies allow,
  * which for now is reading approved spots. Nothing here writes.
+ *
+ * Note for later: that host is Lovable's brokered cloud, so this page depends
+ * on Lovable's account staying alive. Moving to an independent Supabase project
+ * is a two-line change here (URL and key) once the project exists.
  */
 const SUPABASE_URL =
   (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) ?? "https://c--9771365c-a825-4719-a8cf-d86ff456cdb7-prod.lovable.cloud";
