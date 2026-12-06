@@ -820,6 +820,17 @@ export const arabic: Record<string, string> = {
   "Others": "أخرى",
   "history": "السجل",
   "favorites": "المفضلة",
+  "popular": "الأكثر شيوعًا",
+  "hidden gems": "جواهر مخفية",
+  "nature": "الطبيعة",
+  "adventure": "مغامرة",
+  "historical": "تاريخي",
+  "religious": "ديني",
+  "family": "عائلي",
+  "free": "مجاني",
+  "paid": "مدفوع",
+  "visited": "تمت زيارته",
+  "unvisited": "لم يُزر بعد",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */
