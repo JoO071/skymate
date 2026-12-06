@@ -1,3 +1,4 @@
+import { COUNTRY_NAMES_AR } from "./country-names-ar";
 import { GEN_DESTINATIONS, GEN_DISHES, GEN_PLACES } from "./catalog.generated";
 import { COUNTRY_CODES, importOpenCatalog, isCountryCode } from "./catalog-import";
 import openEntries from "./catalog-source/entries.json";
@@ -95,6 +96,7 @@ export const DESTINATIONS = imported.destinations;
 export const PLACES = imported.places;
 export const DISHES: Dish[] = merge(merge(BASE_DISHES, GEN_DISHES), egyptDishes.map((dish): Dish => ({ ...dish, spice: 0 }))).map((dish) => ({ ...dish, image: CATALOG_IMAGES[dish.id]?.image ?? "" }));
 export const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.name ?? code;
+export const countryNameAr = (code: string) => COUNTRY_NAMES_AR[code] ?? countryName(code);
 export const destinationById = (id: string) => DESTINATIONS.find((d) => d.id === id);
 export const placeById = (id: string) => PLACES.find((p) => p.id === id);
 export const placesFor = (destId: string) => PLACES.filter((p) => p.destinationId === destId);

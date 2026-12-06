@@ -1,4 +1,4 @@
-import { countryName, destinationById, type Place } from "./data";
+import { countryName, countryNameAr, destinationById, type Place } from "./data";
 export const DISCOVERY_FILTERS = ["popular", "hidden gems", "nature", "adventure", "historical", "religious", "family", "free", "paid", "visited", "unvisited"] as const;
 export type DiscoveryFilter = typeof DISCOVERY_FILTERS[number];
 export function matchesFilter(p: Place, filter: DiscoveryFilter, visited: boolean) {
@@ -18,5 +18,5 @@ export function matchesFilter(p: Place, filter: DiscoveryFilter, visited: boolea
 }
 export function searchPlace(p: Place, q: string) {
   const d = destinationById(p.destinationId);
-  return `${p.name} ${p.nameAr ?? ""} ${p.description} ${p.tip} ${d?.name} ${d?.nameAr ?? ""} ${d?.region} ${countryName(d?.country ?? "")}`.toLowerCase().includes(q.trim().toLowerCase());
+  return `${p.name} ${p.nameAr ?? ""} ${p.description} ${p.tip} ${d?.name} ${d?.nameAr ?? ""} ${d?.region} ${countryName(d?.country ?? "")} ${countryNameAr(d?.country ?? "")}`.toLowerCase().includes(q.trim().toLowerCase());
 }
