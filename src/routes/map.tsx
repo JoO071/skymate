@@ -11,6 +11,7 @@ import { StoredPhoto } from "@/components/StoredPhoto";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { MarkerKind } from "@/components/MapCanvas";
+import { t } from "@/lib/i18n";
 
 const MapCanvas = lazy(() => import("@/components/MapCanvas"));
 
@@ -49,8 +50,8 @@ function MapPage() {
   useEffect(() => { const offline=() => setTilesFailed(true); window.addEventListener("offline",offline); return () => window.removeEventListener("offline",offline); }, []);
   return (
     <div>
-      <PageHeader eyebrow="Wander" title="Map">
-        <div className="flex rounded-full bg-muted p-1" role="group" aria-label="Marker filter">
+      <PageHeader eyebrow={t("Wander")} title={t("Map")}>
+        <div className="flex rounded-full bg-muted p-1" role="group" aria-label={t("Marker filter")}>
           {(["all", "visited", "saved", "memories"] as const).map((f) => (
             <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium capitalize", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{f === "saved" ? "Bucket list" : f}</button>
           ))}
@@ -59,26 +60,26 @@ function MapPage() {
       <div className="mb-3 flex flex-wrap gap-2">
         {DESTINATIONS.map((d) => <Button key={d.id} size="sm" variant="outline" onClick={() => setFocus({ lat: d.lat, lng: d.lng, zoom: 12 })}>{d.name}</Button>)}
       </div>
-      {precise && <Button variant="outline" className="mb-3" onClick={() => { if (!navigator.geolocation) { setLocationError("Location is unavailable in this browser."); return; } navigator.geolocation.getCurrentPosition((p) => setFocus({lat:p.coords.latitude,lng:p.coords.longitude,zoom:13}), () => setLocationError("Location permission was denied or your position is unavailable.")); }}><LocateFixed />My location</Button>}
+      {precise && <Button variant="outline" className="mb-3" onClick={() => { if (!navigator.geolocation) { setLocationError("Location is unavailable in this browser."); return; } navigator.geolocation.getCurrentPosition((p) => setFocus({lat:p.coords.latitude,lng:p.coords.longitude,zoom:13}), () => setLocationError("Location permission was denied or your position is unavailable.")); }}><LocateFixed />{t("My location")}</Button>}
       {locationError && <p role="status" className="mb-3 text-sm text-destructive">{locationError}</p>}
       <div className="relative h-[60vh] min-h-[420px] overflow-hidden rounded-[2rem] bg-muted shadow-soft">
         <ClientOnly fallback={<div className="h-full animate-pulse bg-muted" />}>
-          <Suspense fallback={<div className="grid h-full place-items-center text-muted-foreground">Loading map…</div>}>
+          <Suspense fallback={<div className="grid h-full place-items-center text-muted-foreground">{t("Loading map…")}</div>}>
             <MapCanvas places={places} memoryKeys={memoryKeys} kindOf={kindOf} selected={selected} onSelect={setSelected} onTilesFailed={() => setTilesFailed(true)} {...(focus ? { focus } : {})} />
           </Suspense>
         </ClientOnly>
         {tilesFailed && (
           <div role="status" className="absolute left-14 right-3 top-3 z-[450] flex items-start gap-2 rounded-lg bg-card p-3 text-sm shadow-soft">
-            <WifiOff className="h-4 w-4 text-sun" />Map tiles are unavailable. An internet connection is needed for the street map and directions. Your saved and visited pins and local memory photos remain available.
+            <WifiOff className="h-4 w-4 text-sun" />{t("Map tiles are unavailable. An internet connection is needed for the street map and directions. Your saved and visited pins and local memory photos remain available.")}
           </div>
         )}
         {places.length === 0 && (
-          <div className="absolute inset-x-0 top-1/3 z-[450] mx-auto w-fit rounded-2xl bg-card p-4 text-center shadow-soft"><MapPinOff className="mx-auto mb-1 text-muted-foreground" />No places in this filter yet.</div>
+          <div className="absolute inset-x-0 top-1/3 z-[450] mx-auto w-fit rounded-2xl bg-card p-4 text-center shadow-soft"><MapPinOff className="mx-auto mb-1 text-muted-foreground" />{t("No places in this filter yet.")}</div>
         )}
         <div className="absolute bottom-3 left-3 z-[400] flex gap-3 rounded-full bg-card/90 px-3 py-1.5 text-xs shadow-soft backdrop-blur">
-          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-primary" />Visited</span>
-          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-sun" />Bucket list</span>
-          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-ocean" />Other</span>
+          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-primary" />{t("Visited")}</span>
+          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-sun" />{t("Bucket list")}</span>
+          <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-ocean" />{t("Other")}</span>
         </div>
         <BottomSheet open={Boolean(sel)} onClose={() => setSelected(null)} title={sel?.name ?? "Place"}>
           {sel && (
@@ -88,13 +89,13 @@ function MapPage() {
                 <p className="text-xs text-muted-foreground">{destinationById(sel.destinationId)?.name} · <Star className="inline h-3 w-3 fill-sun text-sun" /> {sel.rating}{visits[sel.id] && " · Visited"}</p>
                 <h2 className="font-sans text-lg font-semibold">{sel.name}</h2>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{sel.description}</p>
-                <div className="mt-2 flex items-center gap-2"><Button asChild size="sm"><Link to="/place/$id" params={{ id: sel.id }}>View place</Link></Button><SaveButton placeId={sel.id} /><Button asChild size="icon" variant="outline"><a aria-label="Directions to place" href={`https://www.openstreetmap.org/directions?to=${sel.lat}%2C${sel.lng}`} target="_blank" rel="noreferrer"><Navigation /></a></Button></div>
+                <div className="mt-2 flex items-center gap-2"><Button asChild size="sm"><Link to="/place/$id" params={{ id: sel.id }}>{t("View place")}</Link></Button><SaveButton placeId={sel.id} /><Button asChild size="icon" variant="outline"><a aria-label={t("Directions to place")} href={`https://www.openstreetmap.org/directions?to=${sel.lat}%2C${sel.lng}`} target="_blank" rel="noreferrer"><Navigation /></a></Button></div>
               </div>
             </motion.div>
           )}
         </BottomSheet>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Map data © OpenStreetMap contributors.</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t("Map data © OpenStreetMap contributors.")}</p>
     </div>
   );
 }

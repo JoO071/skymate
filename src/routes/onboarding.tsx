@@ -9,6 +9,7 @@ import { Img } from "@/components/ui-bits";
 import { COUNTRIES, DESTINATIONS, type CountryCode } from "@/lib/data";
 import { actions } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [
@@ -40,26 +41,25 @@ function Onboarding() {
       </div>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <SkyMateLogo className="mb-8" />
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-teal">Your next chapter</p>
-        <h1 className="text-4xl font-semibold sm:text-5xl">Where are you<br /><em className="text-teal">exploring</em> next?</h1>
-        <p className="mt-3 max-w-md text-muted-foreground">SkyMate keeps your plans and memories ready offline. Pick a country to tailor destinations, food and phrases — you can change it any time.</p>
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-teal">{t("Your next chapter")}</p>
+        <h1 className="text-4xl font-semibold sm:text-5xl">{t("Where are you")}<br /><em className="text-teal">{t("exploring")}</em>{t("next?")}</h1>
+        <p className="mt-3 max-w-md text-muted-foreground">{t("SkyMate keeps your plans and memories ready offline. Pick a country to tailor destinations, food and phrases — you can change it any time.")}</p>
         <fieldset className="mt-8 grid gap-3 sm:grid-cols-2">
-          <legend className="sr-only">Country</legend>
+          <legend className="sr-only">{t("Country")}</legend>
           {COUNTRIES.map((c) => (
             <button key={c.code} type="button" aria-pressed={country === c.code} onClick={() => setCountry(c.code)}
               className={cn("relative rounded-3xl border-2 bg-card p-5 text-left transition-all", country === c.code ? "border-primary shadow-lift" : "border-transparent shadow-soft hover:border-border")}>
               <span className="text-3xl" aria-hidden>{c.flag}</span>
-              <p className="mt-2 font-display text-xl font-semibold">{c.name}{c.code === "EG" && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle font-sans text-xs text-accent-foreground">Starter</span>}</p>
+              <p className="mt-2 font-display text-xl font-semibold">{c.name}{c.code === "EG" && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle font-sans text-xs text-accent-foreground">{t("Starter")}</span>}</p>
               <p className="mt-1 text-sm text-muted-foreground">{c.blurb}</p>
               {country === c.code && <Check className="absolute right-4 top-4 h-5 w-5 text-primary" />}
             </button>
           ))}
         </fieldset>
-        <label className="mt-6 block max-w-sm text-sm font-medium">What should we call you?
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ahmed" className="mt-2 h-11 rounded-full bg-card px-4" />
+        <label className="mt-6 block max-w-sm text-sm font-medium">{t("What should we call you?")}
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Ahmed")} className="mt-2 h-11 rounded-full bg-card px-4" />
         </label>
-        <Button size="lg" className="mt-8 w-full sm:w-fit" onClick={() => { actions.update({ onboarded: true, country, name: name.trim() || "Traveller" }); void navigate({ to: "/" }); }}>
-          Start exploring
+        <Button size="lg" className="mt-8 w-full sm:w-fit" onClick={() => { actions.update({ onboarded: true, country, name: name.trim() || "Traveller" }); void navigate({ to: "/" }); }}>{t("Start exploring")}
         </Button>
       </motion.div>
     </div>

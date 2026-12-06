@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui-bits";
 import { COUNTRIES, DESTINATIONS, countryOf } from "@/lib/data";
 import { getRates, getWeather } from "@/lib/tools.functions";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({ meta: [
@@ -51,41 +52,41 @@ function Tools() {
   ];
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader eyebrow="On the road" title="Travel tools" />
-      <label className="block text-sm font-medium">Destination
+      <PageHeader eyebrow={t("On the road")} title={t("Travel tools")} />
+      <label className="block text-sm font-medium">{t("Destination")}
         <select value={destId} onChange={(e) => { setDestId(e.target.value); setTo(countryOf(e.target.value).currency); }} className="ml-3 h-11 rounded-full border bg-card px-3">
           {DESTINATIONS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
       </label>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl bg-card p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><CloudSun className="h-5 w-5 text-sun" />Live weather in {d.name}</h2>
-          {weather.isLoading && <p className="mt-3 text-sm text-muted-foreground">Loading weather…</p>}
-          {weather.data?.error && <p className="mt-3 text-sm text-destructive">Weather is unavailable right now (are you offline?).</p>}
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><CloudSun className="h-5 w-5 text-sun" />{t("Live weather in")} {d.name}</h2>
+          {weather.isLoading && <p className="mt-3 text-sm text-muted-foreground">{t("Loading weather…")}</p>}
+          {weather.data?.error && <p className="mt-3 text-sm text-destructive">{t("Weather is unavailable right now (are you offline?).")}</p>}
           {weather.data?.weather && (<>
-            <p className="mt-3 font-display text-4xl">{Math.round(weather.data.weather.temp)}°C <span className="text-base text-muted-foreground">{WMO[weather.data.weather.code] ?? ""} · feels {Math.round(weather.data.weather.feels)}° · wind {Math.round(weather.data.weather.wind)} km/h</span></p>
-            <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">{weather.data.weather.daily.map((x) => <li key={x.date} className="rounded-xl bg-muted p-2"><p className="font-semibold">{new Date(x.date).toLocaleDateString(undefined, { weekday: "short" })}</p><p>{Math.round(x.max)}° / {Math.round(x.min)}°</p><p className="text-muted-foreground">{x.rain}% rain</p></li>)}</ul>
-            <p className="mt-2 text-xs text-muted-foreground">Source: Open-Meteo</p>
+            <p className="mt-3 font-display text-4xl">{Math.round(weather.data.weather.temp)}°C <span className="text-base text-muted-foreground">{WMO[weather.data.weather.code] ?? ""}{t("· feels")} {Math.round(weather.data.weather.feels)}{t("° · wind")} {Math.round(weather.data.weather.wind)}{t("km/h")}</span></p>
+            <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">{weather.data.weather.daily.map((x) => <li key={x.date} className="rounded-xl bg-muted p-2"><p className="font-semibold">{new Date(x.date).toLocaleDateString(undefined, { weekday: "short" })}</p><p>{Math.round(x.max)}° / {Math.round(x.min)}°</p><p className="text-muted-foreground">{x.rain}{t("% rain")}</p></li>)}</ul>
+            <p className="mt-2 text-xs text-muted-foreground">{t("Source: Open-Meteo")}</p>
           </>)}
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><ArrowLeftRight className="h-5 w-5 text-teal" />Currency converter</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><ArrowLeftRight className="h-5 w-5 text-teal" />{t("Currency converter")}</h2>
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
-            <Input type="number" aria-label="Amount" min={0} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="h-11 rounded-full" />
-            <select aria-label="From currency" value={from} onChange={(e) => setFrom(e.target.value)} className="h-11 rounded-full border bg-card px-2">{[...new Set([...CURRENCIES, ...COUNTRIES.map((c) => c.currency)])].map((c) => <option key={c}>{c}</option>)}</select>
-            <select aria-label="To currency" value={to} onChange={(e) => setTo(e.target.value)} className="h-11 rounded-full border bg-card px-2">{[...new Set([...CURRENCIES, ...COUNTRIES.map((c) => c.currency)])].map((c) => <option key={c}>{c}</option>)}</select>
+            <Input type="number" aria-label={t("Amount")} min={0} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="h-11 rounded-full" />
+            <select aria-label={t("From currency")} value={from} onChange={(e) => setFrom(e.target.value)} className="h-11 rounded-full border bg-card px-2">{[...new Set([...CURRENCIES, ...COUNTRIES.map((c) => c.currency)])].map((c) => <option key={c}>{c}</option>)}</select>
+            <select aria-label={t("To currency")} value={to} onChange={(e) => setTo(e.target.value)} className="h-11 rounded-full border bg-card px-2">{[...new Set([...CURRENCIES, ...COUNTRIES.map((c) => c.currency)])].map((c) => <option key={c}>{c}</option>)}</select>
           </div>
-          {rates.isLoading && <p className="mt-3 text-sm text-muted-foreground">Loading live rates…</p>}
-          {rates.data?.error && <p className="mt-3 text-sm text-destructive">Exchange rates are unavailable right now.</p>}
+          {rates.isLoading && <p className="mt-3 text-sm text-muted-foreground">{t("Loading live rates…")}</p>}
+          {rates.data?.error && <p className="mt-3 text-sm text-destructive">{t("Exchange rates are unavailable right now.")}</p>}
           {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} {to}</p>}
-          {rates.data?.updated && <p className="mt-1 text-xs text-muted-foreground">Rate updated {rates.data.updated} · open.er-api.com</p>}
+          {rates.data?.updated && <p className="mt-1 text-xs text-muted-foreground">{t("Rate updated")} {rates.data.updated}{t("· open.er-api.com")}</p>}
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />Emergency numbers — {country.name}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />{t("Emergency numbers —")} {country.name}</h2>
           <ul className="mt-3 space-y-2">{(EMERGENCY[country.code] ?? []).map((e) => <li key={e.label}><a href={`tel:${e.num.replace(/\s/g, "")}`} className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm"><span>{e.label}</span><span className="flex items-center gap-2 font-semibold"><Phone className="h-4 w-4" />{e.num}</span></a></li>)}</ul>
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><ExternalLink className="h-5 w-5 text-ocean" />Book & navigate</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><ExternalLink className="h-5 w-5 text-ocean" />{t("Book & navigate")}</h2>
           <ul className="mt-3 grid grid-cols-2 gap-2">{links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noreferrer" className="block rounded-2xl border px-3 py-2.5 text-sm hover:bg-muted">{l.label} ↗</a></li>)}</ul>
         </section>
       </div>

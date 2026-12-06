@@ -10,6 +10,7 @@ import { actions, uid, useApp, type JournalEntry } from "@/lib/store";
 import { photoKeys } from "@/lib/analytics";
 import { savePhoto, deletePhoto } from "@/lib/photos";
 import { StoredPhoto } from "./StoredPhoto";
+import { t } from "@/lib/i18n";
 
 export function JournalEditor({ entry, initialPlace, onClose }: { entry?: JournalEntry; initialPlace?: string; onClose: () => void }) {
   const custom = useApp((s) => s.customPlaces);
@@ -28,19 +29,19 @@ export function JournalEditor({ entry, initialPlace, onClose }: { entry?: Journa
       for (const file of files) { const key = uid(); await savePhoto(key, file); added.push(key); }
       actions.saveJournal({ id: entry?.id ?? uid(), title: title.trim() || "Travel memory", caption: notes.trim(), date, rating, photoKeys: [...kept, ...added], ...(place ? { placeId: place } : {}) });
       if (entry) await Promise.all(photoKeys(entry).filter((key) => !kept.includes(key)).map(deletePhoto));
-      toast.success("Memory saved"); onClose();
-    } catch { await Promise.all(added.map(deletePhoto)); toast.error("Couldn't save photos. Try smaller images or check browser storage."); }
+      toast.success(t("Memory saved")); onClose();
+    } catch { await Promise.all(added.map(deletePhoto)); toast.error(t("Couldn't save photos. Try smaller images or check browser storage.")); }
     finally { setBusy(false); }
   }
-  return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}><DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto"><DialogTitle>{entry ? "Edit memory" : "New memory"}</DialogTitle><DialogDescription>Private on this device.</DialogDescription>
+  return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}><DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto"><DialogTitle>{entry ? "Edit memory" : "New memory"}</DialogTitle><DialogDescription>{t("Private on this device.")}</DialogDescription>
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <label className="block text-sm">Title<Input aria-label="Memory title" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-      <div className="grid grid-cols-2 gap-3"><label className="text-sm">Date<Input aria-label="Memory date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label className="text-sm">Rating<select aria-label="Memory rating" className="h-10 w-full rounded-md border bg-card px-3" value={rating} onChange={(e) => setRating(Number(e.target.value))}>{[1,2,3,4,5].map((r) => <option key={r} value={r}>{r} stars</option>)}</select></label></div>
-      <select aria-label="Memory place" value={place} onChange={(e) => setPlace(e.target.value)} className="h-11 w-full rounded-md border bg-card px-3"><option value="">No place</option>{[...PLACES, ...custom].map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-      <label className="block text-sm">Notes<Textarea aria-label="Memory notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
-      {kept.length > 0 && <div className="grid grid-cols-3 gap-2">{kept.map((key) => <div className="relative aspect-square" key={key}><StoredPhoto photoKey={key} alt={title} /><Button type="button" variant="glass" size="icon" className="absolute right-1 top-1" aria-label="Remove photo" onClick={() => setKept(kept.filter((k) => k !== key))}><Trash2 /></Button></div>)}</div>}
-      <label className="block text-sm">Photos<Input aria-label="Memory photos" type="file" accept="image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /></label>
-      {files.length > 0 && <p className="text-sm text-muted-foreground">{files.length} new photos selected</p>}
+      <label className="block text-sm">{t("Title")}<Input aria-label={t("Memory title")} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      <div className="grid grid-cols-2 gap-3"><label className="text-sm">{t("Date")}<Input aria-label={t("Memory date")} type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label className="text-sm">{t("Rating")}<select aria-label={t("Memory rating")} className="h-10 w-full rounded-md border bg-card px-3" value={rating} onChange={(e) => setRating(Number(e.target.value))}>{[1,2,3,4,5].map((r) => <option key={r} value={r}>{r}{t("stars")}</option>)}</select></label></div>
+      <select aria-label={t("Memory place")} value={place} onChange={(e) => setPlace(e.target.value)} className="h-11 w-full rounded-md border bg-card px-3"><option value="">{t("No place")}</option>{[...PLACES, ...custom].map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+      <label className="block text-sm">{t("Notes")}<Textarea aria-label={t("Memory notes")} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
+      {kept.length > 0 && <div className="grid grid-cols-3 gap-2">{kept.map((key) => <div className="relative aspect-square" key={key}><StoredPhoto photoKey={key} alt={title} /><Button type="button" variant="glass" size="icon" className="absolute right-1 top-1" aria-label={t("Remove photo")} onClick={() => setKept(kept.filter((k) => k !== key))}><Trash2 /></Button></div>)}</div>}
+      <label className="block text-sm">{t("Photos")}<Input aria-label={t("Memory photos")} type="file" accept="image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /></label>
+      {files.length > 0 && <p className="text-sm text-muted-foreground">{files.length}{t("new photos selected")}</p>}
       <Button disabled={busy} type="submit">{busy ? "Saving…" : "Save memory"}</Button>
     </form></DialogContent></Dialog>;
 }

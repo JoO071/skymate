@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { COUNTRIES, DESTINATIONS, PLACES } from "@/lib/data";
 import { DestinationCard, PageHeader, rise, stagger } from "@/components/ui-bits";
 import { useApp } from "@/lib/store";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/states")({
   head: () => ({ meta: [
@@ -17,7 +18,7 @@ function StatesPage() {
   const visits = useApp((s) => s.visits);
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Country → State → City" title="Browse by region" />
+      <PageHeader eyebrow={t("Country → State → City")} title={t("Browse by region")} />
       {COUNTRIES.map((c) => {
         const dests = DESTINATIONS.filter((d) => d.country === c.code);
         if (!dests.length) return null;
@@ -32,7 +33,7 @@ function StatesPage() {
                 const done = ids.filter((id) => visits[id]).length;
                 return (
                   <div key={r}>
-                    <div className="mb-2 flex items-baseline justify-between"><h3 className="text-xl font-semibold">{r}</h3><p className="text-xs text-muted-foreground">{done}/{ids.length} places visited</p></div>
+                    <div className="mb-2 flex items-baseline justify-between"><h3 className="text-xl font-semibold">{r}</h3><p className="text-xs text-muted-foreground">{done}/{ids.length}{t("places visited")}</p></div>
                     <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {list.map((d) => <DestinationCard key={d.id} d={d} />)}
                     </motion.div>
@@ -43,7 +44,7 @@ function StatesPage() {
           </section>
         );
       })}
-      <motion.p variants={rise} className="text-xs text-muted-foreground">Guide photos come from Wikimedia Commons; descriptions are adapted from Wikipedia. <Link to="/explore" className="underline">Search everything</Link></motion.p>
+      <motion.p variants={rise} className="text-xs text-muted-foreground">{t("Guide photos come from Wikimedia Commons; descriptions are adapted from Wikipedia.")} <Link to="/explore" className="underline">{t("Search everything")}</Link></motion.p>
     </div>
   );
 }

@@ -12,7 +12,7 @@ export function SkyMateMark({ className }: { className?: string }) {
 
 export function SkyMateLogo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn("flex items-center gap-3", className)}>
+    <span dir="ltr" className={cn("flex items-center gap-3", className)}>
       <SkyMateMark />
       {!compact && (
         <span className="leading-none">

@@ -67,6 +67,8 @@ function subscribe(l: () => void) { listeners.add(l); return () => listeners.del
 const getSnapshot = () => { load(); return state; };
 const getServer = () => DEFAULT_STATE;
 
+export function getLanguageSnapshot() { return getSnapshot().authLanguage; }
+
 export function useApp<T>(select: (s: AppState) => T): T {
   return useSyncExternalStore(subscribe, () => select(getSnapshot()), () => select(getServer()));
 }

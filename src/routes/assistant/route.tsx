@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { conversationTitle, createConversation, deleteConversation, listConversations } from "@/lib/chat";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/assistant")({
   head: () => ({
@@ -28,15 +29,15 @@ function AssistantLayout() {
   const activeId = params.threadId;
   const conversations = useQuery({ queryKey: ["conversations"], queryFn: listConversations, enabled: Boolean(user) });
 
-  if (!ready) return <p className="p-6 text-muted-foreground">Loading…</p>;
+  if (!ready) return <p className="p-6 text-muted-foreground">{t("Loading…")}</p>;
   if (!user)
     return (
       <div className="mx-auto max-w-lg rounded-3xl bg-card p-8 text-center shadow-soft">
         <Compass className="mx-auto h-10 w-10 text-teal" />
-        <h1 className="mt-3 font-display text-3xl">Meet SkyMate AI</h1>
-        <p className="mt-2 text-muted-foreground">Sign in to chat. Your conversations are saved to your account.</p>
+        <h1 className="mt-3 font-display text-3xl">{t("Meet SkyMate AI")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("Sign in to chat. Your conversations are saved to your account.")}</p>
         <Button asChild className="mt-5">
-          <Link to="/auth">Sign in</Link>
+          <Link to="/auth">{t("Sign in")}</Link>
         </Button>
       </div>
     );
@@ -64,12 +65,12 @@ function AssistantLayout() {
     <div className="grid gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="rounded-3xl bg-card p-3 shadow-soft">
         <Button className="w-full" onClick={() => void startNew()}>
-          <MessageSquarePlus />New chat
+          <MessageSquarePlus />{t("New chat")}
         </Button>
-        <nav aria-label="Conversations" className="mt-3 max-h-[30vh] space-y-1 overflow-y-auto md:max-h-[70vh]">
-          {conversations.isLoading && <p className="p-2 text-sm text-muted-foreground">Loading…</p>}
-          {conversations.isError && <p className="p-2 text-sm text-destructive">Couldn't load your chats.</p>}
-          {conversations.data?.length === 0 && <p className="p-2 text-sm text-muted-foreground">No chats yet.</p>}
+        <nav aria-label={t("Conversations")} className="mt-3 max-h-[30vh] space-y-1 overflow-y-auto md:max-h-[70vh]">
+          {conversations.isLoading && <p className="p-2 text-sm text-muted-foreground">{t("Loading…")}</p>}
+          {conversations.isError && <p className="p-2 text-sm text-destructive">{t("Couldn't load your chats.")}</p>}
+          {conversations.data?.length === 0 && <p className="p-2 text-sm text-muted-foreground">{t("No chats yet.")}</p>}
           {conversations.data?.map((conversation) => {
             const title = conversationTitle(conversation);
             const current = activeId === String(conversation.id);

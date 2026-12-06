@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Map as LMap, Marker } from "leaflet";
 import type { Place } from "@/lib/data";
 import { loadPhotoUrl } from "@/lib/photos";
+import { t } from "@/lib/i18n";
 
 export type MarkerKind = "visited" | "saved" | "other";
 interface Props { places: Place[]; kindOf: (id: string) => MarkerKind; selected: string | null; onSelect: (id: string) => void; onTilesFailed: () => void; focus?: { lat: number; lng: number; zoom: number }; onPin?: (point: { lat: number; lng: number }) => void; memoryKeys?: Record<string, string | undefined> }
@@ -86,5 +87,5 @@ export default function MapCanvas({ places, kindOf, selected, onSelect, onTilesF
   }, [selected, places]);
   useEffect(() => { if (focus && map.current) map.current.flyTo([focus.lat, focus.lng], focus.zoom, { duration: 0.8, animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches }); }, [focus]);
 
-  return <div ref={el} className="h-full w-full" role="application" aria-label="Map of places" />;
+  return <div ref={el} className="h-full w-full" role="application" aria-label={t("Map of places")} />;
 }

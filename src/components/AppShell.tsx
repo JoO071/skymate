@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { Compass, Home, Languages, Map, Plane, User, UtensilsCrossed, BookImage, Moon, Bell, Layers, Users, UserCircle, Sun, PanelLeftClose, PanelLeftOpen, MessageCircle, Wrench, LayoutGrid, Heart, CalendarDays, BookOpen, MapPinPlus, ChartNoAxesColumn, ChevronDown, LogIn, LogOut } from "lucide-react";
@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main id="main" className="w-full min-w-0 px-4 pb-48 pt-6 sm:px-6 lg:pb-28">
         <motion.div key={pathname} initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}>
-          {children}
+          <Fragment key={language}>{children}</Fragment>
         </motion.div>
       </main>
 

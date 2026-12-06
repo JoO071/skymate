@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { destinationById, formatMoney, placeById } from "@/lib/data";
 import { actions, useApp } from "@/lib/store";
 import { estimateGroupTotal, estimatePerPerson } from "@/lib/trip";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/trips/")({
   head: () => ({ meta: [
@@ -23,27 +24,27 @@ function Trips() {
   const trips = useApp((s) => s.trips);
   return (
     <div>
-      <PageHeader eyebrow="Planner" title="Your trips"><Button asChild variant="sun"><Link to="/trips/new"><Plus />New trip</Link></Button></PageHeader>
+      <PageHeader eyebrow={t("Planner")} title={t("Your trips")}><Button asChild variant="sun"><Link to="/trips/new"><Plus />{t("New trip")}</Link></Button></PageHeader>
       {trips.length === 0 ? (
-        <EmptyState icon={<Plane />} title="No trips planned yet" body="Pick a destination, dates and travellers — we'll suggest a day-by-day plan you can edit." action={<Button asChild><Link to="/trips/new">Plan your first trip</Link></Button>} />
+        <EmptyState icon={<Plane />} title={t("No trips planned yet")} body={t("Pick a destination, dates and travellers — we'll suggest a day-by-day plan you can edit.")} action={<Button asChild><Link to="/trips/new">{t("Plan your first trip")}</Link></Button>} />
       ) : (
         <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2">
-          {trips.map((t) => {
-            const d = destinationById(t.destinationId);
+          {trips.map((trip) => {
+            const d = destinationById(trip.destinationId);
             if (!d) return null;
-            const partial = d.dailyBudget === 0 || t.days.some((day) => day.items.some((item) => item.placeId && placeById(item.placeId)?.guideOnly && item.cost === 0));
+            const partial = d.dailyBudget === 0 || trip.days.some((day) => day.items.some((item) => item.placeId && placeById(item.placeId)?.guideOnly && item.cost === 0));
             return (
-              <motion.div key={t.id} variants={rise} whileHover={{ y: -3 }} className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
-                <Link to="/trips/$id" params={{ id: t.id }} className="block">
+              <motion.div key={trip.id} variants={rise} whileHover={{ y: -3 }} className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
+                <Link to="/trips/$id" params={{ id: trip.id }} className="block">
                   <Img src={d.image} alt={d.name} gradient={d.gradient} className="h-40" />
                   <div className="p-5">
-                    <h2 className="text-xl font-semibold">{t.title}</h2>
-                    <p className="text-sm text-muted-foreground">{t.startDate} · {t.days.length} days · {t.travelers} travellers</p>
-                    <div className="mt-3 flex justify-between text-sm"><span>~{formatMoney(estimatePerPerson(t, d.dailyBudget), d.id)} / person</span><b>{formatMoney(estimateGroupTotal(t, d.dailyBudget), d.id)} total</b></div>
-                    {partial && <p className="mt-1 text-xs text-muted-foreground">Known costs only · incomplete estimate</p>}
+                    <h2 className="text-xl font-semibold">{trip.title}</h2>
+                    <p className="text-sm text-muted-foreground">{trip.startDate} · {trip.days.length}{t("days ·")} {trip.travelers}{t("travellers")}</p>
+                    <div className="mt-3 flex justify-between text-sm"><span>~{formatMoney(estimatePerPerson(trip, d.dailyBudget), d.id)}{t("/ person")}</span><b>{formatMoney(estimateGroupTotal(trip, d.dailyBudget), d.id)}{t("total")}</b></div>
+                    {partial && <p className="mt-1 text-xs text-muted-foreground">{t("Known costs only · incomplete estimate")}</p>}
                   </div>
                 </Link>
-                <Button size="icon" variant="glass" aria-label={`Delete ${t.title}`} className="absolute right-3 top-3" onClick={() => actions.deleteTrip(t.id)}><Trash2 /></Button>
+                <Button size="icon" variant="glass" aria-label={`Delete ${trip.title}`} className="absolute right-3 top-3" onClick={() => actions.deleteTrip(trip.id)}><Trash2 /></Button>
               </motion.div>
             );
           })}

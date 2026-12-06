@@ -7,6 +7,7 @@ import { CATEGORIES, countryName, destinationById, type Destination, type Place 
 import { actions, useApp } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { imageSrcSet } from "@/lib/image-sizes";
+import { t } from "@/lib/i18n";
 
 export const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 export const rise = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } } };
@@ -75,7 +76,7 @@ export function DestinationCard({ d, tall }: { d: Destination; tall?: boolean })
       <Link to="/destination/$id" params={{ id: d.id }} className="group relative block overflow-hidden rounded-lg bg-card shadow-soft hover:shadow-lift">
         <Img src={d.image} alt={`${d.name}, ${d.region}`} gradient={d.gradient} className={cn("w-full transition-transform duration-700 group-hover:scale-[1.03]", tall ? "aspect-[3/4]" : "aspect-[4/3]")} />
         <div className="p-4 text-card-foreground">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">Destination · {countryName(d.country)} · {d.region}</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{t("Destination ·")} {countryName(d.country)} · {d.region}</p>
           <h3 className="break-words text-xl font-semibold sm:text-2xl">{d.name}</h3>
           <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.tagline}</p>
         </div>
@@ -103,7 +104,7 @@ export function PlaceCard({ p }: { p: Place }) {
         </div>
       </Link>
       <SaveButton placeId={p.id} className="absolute right-3 top-3" />
-      {visited && <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground"><Check className="h-3 w-3" />Visited</span>}
+      {visited && <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground"><Check className="h-3 w-3" />{t("Visited")}</span>}
     </motion.div>
   );
 }
@@ -134,7 +135,7 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
           onDragEnd={(_, i) => i.offset.y > 100 && onClose()}
           className="absolute inset-x-2 bottom-2 z-[500] mx-auto max-w-lg rounded-3xl bg-card p-4 shadow-lift sm:inset-x-4 sm:bottom-4">
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden />
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 h-10 w-10"><X className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Close")} className="absolute right-3 top-3 h-10 w-10"><X className="h-5 w-5" /></Button>
           {children}
         </motion.div>
       )}

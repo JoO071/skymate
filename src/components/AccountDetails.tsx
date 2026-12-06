@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { skyMateCall } from "@/lib/skymate-backend.functions";
 import { endSession } from "@/lib/session";
+import { t } from "@/lib/i18n";
 
 type SkyUser = { firstName?: string | null; lastName?: string | null; email?: string | null; phoneNumber?: string | null; emailConfirmed?: boolean; createdAt?: string };
 type SkyAccount = { user: SkyUser; roles: string[]; trips: unknown[]; preferences: unknown[] };
@@ -40,23 +41,23 @@ export function AccountDetails() {
   const confirmed = sky ? sky.user.emailConfirmed !== false : user?.emailConfirmed !== false;
 
   return <section aria-labelledby="account-heading" className="space-y-4">
-    <h2 id="account-heading" className="text-xl font-semibold">Account</h2>
+    <h2 id="account-heading" className="text-xl font-semibold">{t("Account")}</h2>
     <div className="rounded-lg border bg-card p-5 shadow-soft">
-      <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-sans font-semibold">Your SkyMate account</h3>{user && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{isAdmin ? "Admin" : "Member"}</span>}</div>
-      {!ready || (user && !checked) ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Checking your account…</p>
+      <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-sans font-semibold">{t("Your SkyMate account")}</h3>{user && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{isAdmin ? "Admin" : "Member"}</span>}</div>
+      {!ready || (user && !checked) ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t("Checking your account…")}</p>
       : user ? <>
-        <Row icon={UserRound} label="Name" value={displayName} />
-        <Row icon={Mail} label="Email" value={`${email}${confirmed ? "" : " · not verified"}`} />
-        <Row icon={Phone} label="Phone" value={sky?.user.phoneNumber || "Not added"} />
-        <Row icon={ShieldCheck} label="Activity" value={`${sky?.trips.length ?? 0} trips · ${sky?.preferences.length ?? 0} preferences${sky && sky.roles.length ? ` · ${sky.roles.join(", ")}` : ""}`} />
-        <Row icon={BadgeCheck} label="Member since" value={fmt(sky?.user.createdAt ?? user.createdAt)} />
+        <Row icon={UserRound} label={t("Name")} value={displayName} />
+        <Row icon={Mail} label={t("Email")} value={`${email}${confirmed ? "" : " · not verified"}`} />
+        <Row icon={Phone} label={t("Phone")} value={sky?.user.phoneNumber || "Not added"} />
+        <Row icon={ShieldCheck} label={t("Activity")} value={`${sky?.trips.length ?? 0} trips · ${sky?.preferences.length ?? 0} preferences${sky && sky.roles.length ? ` · ${sky.roles.join(", ")}` : ""}`} />
+        <Row icon={BadgeCheck} label={t("Member since")} value={fmt(sky?.user.createdAt ?? user.createdAt)} />
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button asChild size="sm" variant="outline"><Link to="/backend">Manage account<ChevronRight /></Link></Button>
-          <Button size="sm" variant="ghost" onClick={async () => { await endSession(); toast.success("Signed out"); }}><LogOut />Sign out</Button>
+          <Button asChild size="sm" variant="outline"><Link to="/backend">{t("Manage account")}<ChevronRight /></Link></Button>
+          <Button size="sm" variant="ghost" onClick={async () => { await endSession(); toast.success(t("Signed out")); }}><LogOut />{t("Sign out")}</Button>
         </div>
       </> : <>
-        <p className="text-sm text-muted-foreground">Sign in to use the trip planner, account trips and profile. Your trips and journal stay on this device either way.</p>
-        <Button asChild size="sm" className="mt-4"><Link to="/auth" search={{ next: "/profile" }}>Sign in or create account</Link></Button>
+        <p className="text-sm text-muted-foreground">{t("Sign in to use the trip planner, account trips and profile. Your trips and journal stay on this device either way.")}</p>
+        <Button asChild size="sm" className="mt-4"><Link to="/auth" search={{ next: "/profile" }}>{t("Sign in or create account")}</Link></Button>
       </>}
     </div>
   </section>;

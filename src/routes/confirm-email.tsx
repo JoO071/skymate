@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { skyMateCall } from "@/lib/skymate-backend.functions";
 import { Button } from "@/components/ui/button";
 import { SkyMateLogo } from "@/components/SkyMateLogo";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/confirm-email")({
   validateSearch: (search: Record<string, unknown>): { email: string; token: string } => ({
@@ -37,7 +38,7 @@ function ConfirmEmail() {
   return <main className="grid min-h-screen place-items-center bg-background px-5 py-10"><section className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-lift">
     <SkyMateLogo />
     <div className="mt-8">
-      {state === "waiting" && <Loader2 className="mx-auto h-10 w-10 animate-spin text-teal" aria-label="Checking your link" />}
+      {state === "waiting" && <Loader2 className="mx-auto h-10 w-10 animate-spin text-teal" aria-label={t("Checking your link")} />}
       {state === "ok" && <CheckCircle2 className="mx-auto h-10 w-10 text-teal" />}
       {state === "error" && <XCircle className="mx-auto h-10 w-10 text-destructive" />}
     </div>

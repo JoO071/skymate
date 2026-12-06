@@ -6,6 +6,7 @@ import { EmptyState, PageHeader, rise, stagger } from "@/components/ui-bits";
 import { actions, useApp } from "@/lib/store";
 import { buildNotifications } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/notifications")({
   head: () => ({ meta: [
@@ -23,9 +24,9 @@ function NotificationsPage() {
   useEffect(() => { const t = setTimeout(() => actions.markNotificationsRead(items.map((i) => i.id)), 1500); return () => clearTimeout(t); }, [items]);
   return (
     <div>
-      <PageHeader eyebrow="In-app" title="Notifications" />
-      <p className="mb-4 text-sm text-muted-foreground">Reminders are shown inside the app only; no push notifications are sent.</p>
-      {items.length === 0 ? <EmptyState icon={<Bell />} title="All caught up" body="Plan a trip or mark places visited and reminders will appear here." /> : (
+      <PageHeader eyebrow={t("In-app")} title={t("Notifications")} />
+      <p className="mb-4 text-sm text-muted-foreground">{t("Reminders are shown inside the app only; no push notifications are sent.")}</p>
+      {items.length === 0 ? <EmptyState icon={<Bell />} title={t("All caught up")} body={t("Plan a trip or mark places visited and reminders will appear here.")} /> : (
         <motion.ul variants={stagger} initial="hidden" animate="show" className="space-y-3">
           {items.map((n) => (
             <motion.li key={n.id} variants={rise}>

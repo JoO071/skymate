@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform, type Moti
 import { Footprints, MapPin, Star } from "lucide-react";
 import { Img } from "@/components/ui-bits";
 import type { Destination, Place } from "@/lib/data";
+import { t } from "@/lib/i18n";
 
 /** Cinematic hero: the photo slowly zooms and the title drifts as you scroll in. */
 export function JourneyHero({ d, children }: { d: Destination; children?: React.ReactNode }) {
@@ -24,7 +25,7 @@ export function JourneyHero({ d, children }: { d: Destination; children?: React.
         <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 0.85, y: 0 }} transition={{ delay: 0.2 }} className="text-sm uppercase tracking-[0.2em]">{d.region}</motion.p>
         <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.7 }} className="text-5xl font-semibold sm:text-6xl">{d.name}</motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 0.6 }} className="mt-1 text-lg">{d.tagline}</motion.p>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ delay: 1 }} className="mt-4 flex items-center gap-2 text-sm"><Footprints className="h-4 w-4" />Scroll down to walk through {d.name}</motion.p>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ delay: 1 }} className="mt-4 flex items-center gap-2 text-sm"><Footprints className="h-4 w-4" />{t("Scroll down to walk through")} {d.name}</motion.p>
       </motion.div>
     </section>
   );
@@ -52,8 +53,8 @@ function JourneyPath({ d, places }: { d: Destination; places: Place[] }) {
   const top = useTransform(progress, [0, 1], ["0%", "100%"]);
   return (
     <section aria-labelledby="journey-title">
-      <h2 id="journey-title" className="mb-1 text-2xl font-semibold">Walk through {d.name}</h2>
-      <p className="mb-6 text-sm text-muted-foreground">A suggested route — scroll and follow the traveller from stop to stop.</p>
+      <h2 id="journey-title" className="mb-1 text-2xl font-semibold">{t("Walk through")} {d.name}</h2>
+      <p className="mb-6 text-sm text-muted-foreground">{t("A suggested route — scroll and follow the traveller from stop to stop.")}</p>
       <div ref={ref} className="relative overflow-x-clip" style={{ height: h }}>
         <svg viewBox={`0 0 100 ${h}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
           <path d={path} fill="none" stroke="var(--border)" strokeWidth="0.8" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 3 }} />
@@ -88,7 +89,7 @@ function Stop({ p, i, d }: { p: Place; i: number; d: Destination }) {
       <Link to="/place/$id" params={{ id: p.id }} className="group block overflow-hidden rounded-3xl bg-card shadow-soft transition-shadow hover:shadow-lift">
         <Img src={p.image} alt={p.name} gradient={d.gradient} className="h-24 w-full transition-transform duration-700 group-hover:scale-105 sm:h-32" />
         <div className="p-3">
-          <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" />Stop {i + 1}{p.rating > 0 && <span className="ml-auto flex items-center gap-0.5 font-semibold text-foreground"><Star className="h-3 w-3 fill-sun text-sun" />{p.rating}</span>}</p>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" />{t("Stop")} {i + 1}{p.rating > 0 && <span className="ml-auto flex items-center gap-0.5 font-semibold text-foreground"><Star className="h-3 w-3 fill-sun text-sun" />{p.rating}</span>}</p>
           <p className="line-clamp-1 font-semibold">{p.name}</p>
           <p className="hidden line-clamp-1 text-xs text-muted-foreground sm:block">{p.tip}</p>
         </div>

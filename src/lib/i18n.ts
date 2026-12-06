@@ -1,4 +1,4 @@
-import { useApp, actions } from "./store";
+import { useApp, actions, getLanguageSnapshot } from "./store";
 import { translate, type Language } from "./translations";
 
 /** The two languages the interface speaks, in the order the switch shows them. */
@@ -24,4 +24,9 @@ export function useLanguage() {
 export function useText() {
   const { language } = useLanguage();
   return (english: string) => translate(english, language);
+}
+
+/** Plain translator for components: the shell remounts the page when the language changes, so this always matches what is on screen. */
+export function t(english: string): string {
+  return translate(english, normalizeLanguage(getLanguageSnapshot()));
 }

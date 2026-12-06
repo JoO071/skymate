@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { CATEGORIES, COUNTRIES, DESTINATIONS, destinationById, formatMoney, placeById } from "@/lib/data";
 import { actions, uid } from "@/lib/store";
 import { budgetSplit, estimatePerPerson, suggestItinerary } from "@/lib/trip";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/trips/new")({
   validateSearch: (s: Record<string, unknown>): { destination?: string } => (typeof s["destination"] === "string" ? { destination: s["destination"] } : {}),
@@ -53,7 +54,7 @@ function NewTrip() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="Planner" title="Plan a new trip" />
+      <PageHeader eyebrow={t("Planner")} title={t("Plan a new trip")} />
       <form className="space-y-6 rounded-3xl bg-card p-6 shadow-soft" onSubmit={(e) => {
         e.preventDefault();
         const id = uid();
@@ -61,36 +62,36 @@ function NewTrip() {
         void navigate({ to: "/trips/$id", params: { id } });
       }}>
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">Destination</legend>
-          <select aria-label="Trip destination" value={dest} onChange={(e) => setDest(e.target.value)} className="h-12 w-full min-w-0 rounded-lg border bg-card px-3 text-sm">{COUNTRIES.map((country) => <optgroup key={country.code} label={`${country.flag} ${country.name}`}>{DESTINATIONS.filter((destination) => destination.country === country.code).map((destination) => <option key={destination.id} value={destination.id}>{destination.name}</option>)}</optgroup>)}</select>
+          <legend className="mb-2 text-sm font-medium">{t("Destination")}</legend>
+          <select aria-label={t("Trip destination")} value={dest} onChange={(e) => setDest(e.target.value)} className="h-12 w-full min-w-0 rounded-lg border bg-card px-3 text-sm">{COUNTRIES.map((country) => <optgroup key={country.code} label={`${country.flag} ${country.name}`}>{DESTINATIONS.filter((destination) => destination.country === country.code).map((destination) => <option key={destination.id} value={destination.id}>{destination.name}</option>)}</optgroup>)}</select>
         </fieldset>
-        <label className="block text-sm font-medium">Trip name<Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`${d.name} getaway`} className="mt-2 h-11 rounded-full" /></label>
+        <label className="block text-sm font-medium">{t("Trip name")}<Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`${d.name} getaway`} className="mt-2 h-11 rounded-full" /></label>
         <div className="grid gap-6 sm:grid-cols-3">
-          <label className="block text-sm font-medium">Start date<Input type="date" required value={start} onChange={(e) => setStart(e.target.value)} className="mt-2 h-11 rounded-full" /></label>
-          <Stepper label="Days" value={days} set={setDays} min={1} max={10} />
-          <Stepper label="Travellers" value={travelers} set={setTravelers} min={1} max={12} />
+          <label className="block text-sm font-medium">{t("Start date")}<Input type="date" required value={start} onChange={(e) => setStart(e.target.value)} className="mt-2 h-11 rounded-full" /></label>
+          <Stepper label={t("Days")} value={days} set={setDays} min={1} max={10} />
+          <Stepper label={t("Travellers")} value={travelers} set={setTravelers} min={1} max={12} />
         </div>
-        <label className="block text-sm font-medium">Budget per person ({d.id && formatMoney(0, d.id).replace("0", "")})
+        <label className="block text-sm font-medium">{t("Budget per person (")}{d.id && formatMoney(0, d.id).replace("0", "")})
           <Input type="number" min={0} step={500} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="mt-2 h-11 rounded-full" />
         </label>
         <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Button type="button" key={c.id} aria-pressed={interests.includes(c.id)} variant={interests.includes(c.id) ? "default" : "outline"} onClick={() => setInterests(interests.includes(c.id) ? interests.filter((x) => x !== c.id) : [...interests,c.id])}>{c.label}</Button>)}</div>
-        <label className="block text-sm">Pace<select aria-label="Pace" value={pace} onChange={(e) => setPace(e.target.value as typeof pace)} className="ml-3 h-11 rounded-full border bg-card px-3"><option value="relaxed">Relaxed</option><option value="balanced">Balanced</option><option value="busy">Busy</option></select></label>
-        <label className="block text-sm">Special requests<Input aria-label="Special requests" value={requests} onChange={(e) => setRequests(e.target.value)} /></label>
+        <label className="block text-sm">{t("Pace")}<select aria-label={t("Pace")} value={pace} onChange={(e) => setPace(e.target.value as typeof pace)} className="ml-3 h-11 rounded-full border bg-card px-3"><option value="relaxed">{t("Relaxed")}</option><option value="balanced">{t("Balanced")}</option><option value="busy">{t("Busy")}</option></select></label>
+        <label className="block text-sm">{t("Special requests")}<Input aria-label={t("Special requests")} value={requests} onChange={(e) => setRequests(e.target.value)} /></label>
         <div className="rounded-2xl bg-muted p-4 text-sm">
-          <p className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-sun" />We'll suggest {preview.reduce((s, x) => s + x.items.length, 0)} stops across {days} days</p>
-          <p className="mt-1 text-muted-foreground">{partialEstimate ? "Known costs only:" : "Estimated"} {formatMoney(estimate, dest)} per person · {formatMoney(estimate * travelers, dest)} for the group {estimate > budget && <span className="font-semibold text-destructive">— over budget</span>}</p>
-          {partialEstimate && <p className="mt-2 text-sm text-muted-foreground">Some prices and daily living costs are not listed. This is not a complete trip budget.</p>}
+          <p className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-sun" />{t("We'll suggest")} {preview.reduce((s, x) => s + x.items.length, 0)}{t("stops across")} {days}{t("days")}</p>
+          <p className="mt-1 text-muted-foreground">{partialEstimate ? "Known costs only:" : "Estimated"} {formatMoney(estimate, dest)}{t("per person ·")} {formatMoney(estimate * travelers, dest)}{t("for the group")} {estimate > budget && <span className="font-semibold text-destructive">{t("— over budget")}</span>}</p>
+          {partialEstimate && <p className="mt-2 text-sm text-muted-foreground">{t("Some prices and daily living costs are not listed. This is not a complete trip budget.")}</p>}
         </div>
-        <section><h2 className="mb-3 text-xl font-semibold">Day-by-day itinerary preview</h2>
-          <p className="mb-3 text-sm text-muted-foreground">Indicative only. Meals 30%, accommodation 50%, transport 20% of daily living allowance; stop costs are additional. Confirm ticket prices before you travel.</p>
+        <section><h2 className="mb-3 text-xl font-semibold">{t("Day-by-day itinerary preview")}</h2>
+          <p className="mb-3 text-sm text-muted-foreground">{t("Indicative only. Meals 30%, accommodation 50%, transport 20% of daily living allowance; stop costs are additional. Confirm ticket prices before you travel.")}</p>
           {preview.map((day, i) => (
             <div key={day.id} className="border-t py-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-semibold">Day {i + 1}</h3></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-semibold">{t("Day")} {i + 1}</h3></div>
               <ul className="mt-1 space-y-1 text-sm text-muted-foreground">{day.items.map((it) => <li key={it.id}><span className="text-foreground">{it.time} · {it.title} · {it.placeId && placeById(it.placeId)?.guideOnly ? "Price not listed" : it.cost ? `~${formatMoney(it.cost, d.id)}` : "Free"}</span>{it.note && <span className="block text-xs">{it.note}</span>}</li>)}</ul>
             </div>))}
           <div className="mt-3 flex flex-wrap gap-3">{Object.entries(budgetSplit({ days: preview }, d.dailyBudget)).map(([k, v]) => <span key={k} className="text-sm capitalize">{k}: ~{formatMoney(v, d.id)}</span>)}</div>
         </section>
-        <Button type="submit" size="lg" className="w-full">Create trip</Button>
+        <Button type="submit" size="lg" className="w-full">{t("Create trip")}</Button>
       </form>
     </div>
   );

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { countryName, CATEGORIES, COUNTRIES, DESTINATIONS, DISHES, PLACES, destinationById, type Category, type CountryCode } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/explore")({
   validateSearch: (s: Record<string, unknown>): { category?: Category } => { const c = CATEGORIES.find((c) => c.id === s["category"]); return c ? {category:c.id} : {}; },
@@ -62,13 +63,13 @@ function Explore() {
 
   return (
     <div>
-      <PageHeader eyebrow="Discover" title="Explore" />
+      <PageHeader eyebrow={t("Discover")} title={t("Explore")} />
       <div className="relative">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Amber Fort, tea, pyramids…" aria-label="Search places" className="h-12 rounded-full bg-card pl-12 text-base shadow-soft" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search Amber Fort, tea, pyramids…")} aria-label={t("Search places")} className="h-12 rounded-full bg-card pl-12 text-base shadow-soft" />
       </div>
-      <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Categories">
-        <Button variant="ghost" className={chip(cat === null)} onClick={() => setCat(null)} aria-pressed={cat === null}>All</Button>
+      <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label={t("Categories")}>
+        <Button variant="ghost" className={chip(cat === null)} onClick={() => setCat(null)} aria-pressed={cat === null}>{t("All")}</Button>
         {CATEGORIES.map((c) => <Button variant="ghost" key={c.id} className={chip(cat === c.id)} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? null : c.id)}><span aria-hidden>{c.emoji}</span> {c.label}</Button>)}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -79,40 +80,40 @@ function Explore() {
             </Button>
           ))}
         </div>
-        <select aria-label="Country filter" value={country} onChange={(e) => { setCountry(e.target.value as CountryCode | "all"); setRegion(""); setCity(""); }} className="h-11 rounded-full border bg-card px-4 text-sm">
-          <option value="all">All countries</option>
+        <select aria-label={t("Country filter")} value={country} onChange={(e) => { setCountry(e.target.value as CountryCode | "all"); setRegion(""); setCity(""); }} className="h-11 rounded-full border bg-card px-4 text-sm">
+          <option value="all">{t("All countries")}</option>
           {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
         </select>
-        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as "rating" | "cost" | "name")} className="h-11 rounded-full border bg-card px-4 text-sm">
-          <option value="rating">Top rated</option><option value="cost">Lowest cost</option><option value="name">Name A–Z</option>
+        <select aria-label={t("Sort")} value={sort} onChange={(e) => setSort(e.target.value as "rating" | "cost" | "name")} className="h-11 rounded-full border bg-card px-4 text-sm">
+          <option value="rating">{t("Top rated")}</option><option value="cost">{t("Lowest cost")}</option><option value="name">{t("Name A–Z")}</option>
         </select>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2"><select aria-label="Region filter" value={region} onChange={(e) => { setRegion(e.target.value); setCity(""); }} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">All states / regions</option>{[...new Set(DESTINATIONS.filter((d) => !active || d.country===active).map((d) => d.region))].map((r) => <option key={r}>{r}</option>)}</select><select aria-label="City filter" value={city} onChange={(e) => setCity(e.target.value)} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">All cities</option>{DESTINATIONS.filter((d) => (!active || d.country===active) && (!region || d.region===region)).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Discovery filters">{DISCOVERY_FILTERS.map((f) => <Button key={f} size="sm" aria-pressed={filters.includes(f)} variant={filters.includes(f) ? "default" : "outline"} onClick={() => setFilters(filters.includes(f) ? filters.filter((x) => x !== f) : [...filters,f])} className="capitalize">{f}</Button>)}{(filters.length > 0 || cat || q || region || city) && <Button variant="ghost" size="sm" onClick={() => { setFilters([]); setCat(null); setQ(""); setRegion(""); setCity(""); setCountry("all"); }}>Clear filters</Button>}</div>
+      <div className="mt-3 flex flex-wrap gap-2"><select aria-label={t("Region filter")} value={region} onChange={(e) => { setRegion(e.target.value); setCity(""); }} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">{t("All states / regions")}</option>{[...new Set(DESTINATIONS.filter((d) => !active || d.country===active).map((d) => d.region))].map((r) => <option key={r}>{r}</option>)}</select><select aria-label={t("City filter")} value={city} onChange={(e) => setCity(e.target.value)} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">{t("All cities")}</option>{DESTINATIONS.filter((d) => (!active || d.country===active) && (!region || d.region===region)).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("Discovery filters")}>{DISCOVERY_FILTERS.map((f) => <Button key={f} size="sm" aria-pressed={filters.includes(f)} variant={filters.includes(f) ? "default" : "outline"} onClick={() => setFilters(filters.includes(f) ? filters.filter((x) => x !== f) : [...filters,f])} className="capitalize">{f}</Button>)}{(filters.length > 0 || cat || q || region || city) && <Button variant="ghost" size="sm" onClick={() => { setFilters([]); setCat(null); setQ(""); setRegion(""); setCity(""); setCountry("all"); }}>{t("Clear filters")}</Button>}</div>
       {tab === "all" && dests.length > 0 && !cat && (
         <section className="mt-8">
-          <h2 className="mb-4 text-2xl font-semibold">Destinations</h2>
+          <h2 className="mb-4 text-2xl font-semibold">{t("Destinations")}</h2>
           <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {dests.slice(0, destinationLimit).map((d) => <DestinationCard key={d.id} d={d} tall />)}
           </motion.div>
-          {dests.length > destinationLimit && <Button variant="outline" className="mt-4" onClick={() => setDestinationLimit((n) => n + 12)}>More destinations ({dests.length - destinationLimit})</Button>}
+          {dests.length > destinationLimit && <Button variant="outline" className="mt-4" onClick={() => setDestinationLimit((n) => n + 12)}>{t("More destinations (")}{dests.length - destinationLimit})</Button>}
         </section>
       )}
 
-      {q.trim() && tab === "all" && (!cat || cat === "food") && <section className="mt-8"><h2 className="mb-3 text-2xl font-semibold">Dishes & food spots</h2><div className="grid gap-3 sm:grid-cols-2">{DISHES.filter((x) => { const d=destinationById(x.destinationId); return (!active || d?.country===active) && (!region || d?.region===region) && (!city || city===x.destinationId) && `${x.name} ${x.where} ${x.description} ${d?.name} ${d?.region}`.toLowerCase().includes(q.toLowerCase()); }).map((x) => <Link key={x.id} to="/food" className="rounded-lg border bg-card p-4"><h3 className="font-semibold">{x.name}</h3><p className="text-sm text-muted-foreground">{x.where} · {destinationById(x.destinationId)?.name}</p></Link>)}</div></section>}
+      {q.trim() && tab === "all" && (!cat || cat === "food") && <section className="mt-8"><h2 className="mb-3 text-2xl font-semibold">{t("Dishes & food spots")}</h2><div className="grid gap-3 sm:grid-cols-2">{DISHES.filter((x) => { const d=destinationById(x.destinationId); return (!active || d?.country===active) && (!region || d?.region===region) && (!city || city===x.destinationId) && `${x.name} ${x.where} ${x.description} ${d?.name} ${d?.region}`.toLowerCase().includes(q.toLowerCase()); }).map((x) => <Link key={x.id} to="/food" className="rounded-lg border bg-card p-4"><h3 className="font-semibold">{x.name}</h3><p className="text-sm text-muted-foreground">{x.where} · {destinationById(x.destinationId)?.name}</p></Link>)}</div></section>}
       <section className="mt-8">
-        <h2 className="mb-4 text-2xl font-semibold">{results.length} places</h2>
+        <h2 className="mb-4 text-2xl font-semibold">{results.length}{t("places")}</h2>
         {results.length ? (
           <motion.div key={`${cat}-${country}-${tab}-${sort}`} variants={stagger} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.slice(0, placeLimit).map((p) => <PlaceCard key={p.id} p={p} />)}
           </motion.div>
         ) : tab === "saved" && !q && !cat ? (
-          <EmptyState icon={<Heart />} title="Your bucket list is empty" body="Tap the heart on any place to save it here — it's kept on this device." />
+          <EmptyState icon={<Heart />} title={t("Your bucket list is empty")} body={t("Tap the heart on any place to save it here — it's kept on this device.")} />
         ) : (
-          <EmptyState icon={<SearchX />} title="No places match" body="Try a different word or clear a filter." />
+          <EmptyState icon={<SearchX />} title={t("No places match")} body={t("Try a different word or clear a filter.")} />
         )}
-        {results.length > placeLimit && <Button variant="outline" className="mt-4" onClick={() => setPlaceLimit((n) => n + 24)}>More places ({results.length - placeLimit})</Button>}
+        {results.length > placeLimit && <Button variant="outline" className="mt-4" onClick={() => setPlaceLimit((n) => n + 24)}>{t("More places (")}{results.length - placeLimit})</Button>}
       </section>
     </div>
   );

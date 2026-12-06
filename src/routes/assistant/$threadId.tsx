@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import { Compass, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isAssistantMessage, listMessages, sendChatMessage } from "@/lib/chat";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/assistant/$threadId")({
   head: () => ({
@@ -32,7 +33,7 @@ const STARTERS = [
 function Thread() {
   const { threadId } = Route.useParams();
   const id = Number(threadId);
-  if (!Number.isInteger(id) || id < 1) return <p className="p-6 text-muted-foreground">This conversation does not exist.</p>;
+  if (!Number.isInteger(id) || id < 1) return <p className="p-6 text-muted-foreground">{t("This conversation does not exist.")}</p>;
   return <ThreadView key={id} id={id} />;
 }
 
@@ -69,8 +70,8 @@ function ThreadView({ id }: { id: number }) {
   return (
     <div className="flex h-[calc(100dvh-12rem)] min-h-[420px] flex-col rounded-3xl bg-card shadow-soft">
       <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6" aria-live="polite">
-        {messages.isLoading && <p className="text-muted-foreground">Loading conversation…</p>}
-        {messages.isError && <p className="text-destructive">Couldn't load this conversation.</p>}
+        {messages.isLoading && <p className="text-muted-foreground">{t("Loading conversation…")}</p>}
+        {messages.isError && <p className="text-destructive">{t("Couldn't load this conversation.")}</p>}
         {list.length === 0 && !pending && (
           <div className="grid gap-2 sm:grid-cols-2">
             {STARTERS.map((starter) => (
@@ -95,7 +96,7 @@ function ThreadView({ id }: { id: number }) {
         {pending && (
           <>
             <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 whitespace-pre-wrap text-primary-foreground">{pending}</div>
-            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Compass className="h-4 w-4 animate-spin text-sun" />SkyMate AI is thinking…</p>
+            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Compass className="h-4 w-4 animate-spin text-sun" />{t("SkyMate AI is thinking…")}</p>
           </>
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}
@@ -104,16 +105,16 @@ function ThreadView({ id }: { id: number }) {
       <form className="flex items-end gap-2 border-t p-3" onSubmit={(e) => { e.preventDefault(); void submit(text); }}>
         <textarea
           ref={box}
-          aria-label="Message"
+          aria-label={t("Message")}
           rows={1}
           maxLength={MAX_LENGTH}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(text); } }}
-          placeholder="Ask about prices, routes, visas…"
+          placeholder={t("Ask about prices, routes, visas…")}
           className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border bg-background px-4 py-2.5 text-sm"
         />
-        <Button type="submit" size="icon" aria-label="Send" disabled={!text.trim() || Boolean(pending)} className="h-11 w-11 shrink-0"><Send /></Button>
+        <Button type="submit" size="icon" aria-label={t("Send")} disabled={!text.trim() || Boolean(pending)} className="h-11 w-11 shrink-0"><Send /></Button>
       </form>
     </div>
   );

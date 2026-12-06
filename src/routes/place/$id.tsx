@@ -15,6 +15,7 @@ import { actions, useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Reviews } from "@/components/Reviews";
 import { CatalogCredit } from "@/components/CatalogCredit";
+import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/place/$id")({
   loader: ({ params }) => ({ p: placeById(params.id) ?? null }),
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/place/$id")({
     { property: "og:description", content: loaderData.p.description },
     ...(loaderData.p.image.startsWith("https://") ? [{ property: "og:image", content: loaderData.p.image }, { name: "twitter:image", content: loaderData.p.image }] : []),
   ] : [{ title: "Place not found — SkyMate" }, { name: "robots", content: "noindex" }] }),
-  notFoundComponent: () => <div className="py-20 text-center"><h1 className="text-3xl">Place not found</h1><Link to="/explore" className="mt-4 inline-block text-teal underline">Back to Explore</Link></div>,
+  notFoundComponent: () => <div className="py-20 text-center"><h1 className="text-3xl">{t("Place not found")}</h1><Link to="/explore" className="mt-4 inline-block text-teal underline">{t("Back to Explore")}</Link></div>,
   component: PlacePage,
 });
 
@@ -36,7 +37,7 @@ function PlacePage() {
   const { id } = Route.useParams();
   const custom = useApp((s) => s.customPlaces);
   const p = builtin ?? custom.find((p) => p.id===id);
-  if (!p) return <div className="py-12"><h1 className="text-3xl">Place unavailable</h1><Link to="/explore" className="text-teal">Back to Explore</Link></div>;
+  if (!p) return <div className="py-12"><h1 className="text-3xl">{t("Place unavailable")}</h1><Link to="/explore" className="text-teal">{t("Back to Explore")}</Link></div>;
   return <PlaceDetails p={p} />;
 }
 function PlaceDetails({p}: {p:Place}) {
@@ -50,7 +51,7 @@ function PlaceDetails({p}: {p:Place}) {
   const [shot, setShot] = useState(0);
   const cat = CATEGORIES.find((c) => c.id === p.category);
   const today = new Date().toISOString().slice(0, 10);
-  if (!d) return <p>Destination unavailable.</p>;
+  if (!d) return <p>{t("Destination unavailable.")}</p>;
 
   return (
     <div className="space-y-6">
@@ -82,25 +83,25 @@ function PlaceDetails({p}: {p:Place}) {
             <div className="rounded-2xl bg-card p-3 shadow-soft"><Clock className="mx-auto mb-1 h-4 w-4 text-teal" />{p.hours > 0 ? `${p.hours} h` : "Not listed"}</div>
             <div className="rounded-2xl bg-card p-3 shadow-soft"><Wallet className="mx-auto mb-1 h-4 w-4 text-teal" />{p.guideOnly ? "Not listed" : p.cost ? formatMoney(p.cost, d.id) : "Free"}</div>
           </div>
-          <p className="text-xs text-muted-foreground">Guide ratings and prices are indicative, not live facts.</p>
+          <p className="text-xs text-muted-foreground">{t("Guide ratings and prices are indicative, not live facts.")}</p>
           <CatalogCredit item={p} />
           <p className="flex gap-2 rounded-2xl bg-accent p-4 text-sm text-accent-foreground"><Lightbulb className="h-4 w-4 shrink-0" />{p.tip}</p>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline"><a href={`https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}`} target="_blank" rel="noreferrer"><Navigation />Directions</a></Button>
-            <Button asChild variant="ghost"><Link to="/map" search={{ place: p.id }}>Show on map</Link></Button>
+            <Button asChild variant="outline"><a href={`https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}`} target="_blank" rel="noreferrer"><Navigation />{t("Directions")}</a></Button>
+            <Button asChild variant="ghost"><Link to="/map" search={{ place: p.id }}>{t("Show on map")}</Link></Button>
           </div>
 
           <section className="rounded-3xl bg-card p-5 shadow-soft">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Visited</h2>
+              <h2 className="text-xl font-semibold">{t("Visited")}</h2>
               <Button size="sm" variant={visit ? "default" : "outline"} aria-pressed={Boolean(visit)} onClick={() => { actions.setVisit(p.id, visit ? null : { date: today, rating: 5 }); toast(visit ? "Marked as not visited" : "Marked as visited"); }}>
                 <Check />{visit ? "Visited" : "Mark visited"}
               </Button>
             </div>
             {visit && (
               <div className="mt-4 flex flex-wrap items-center gap-4">
-                <label className="text-sm">Date <Input type="date" value={visit.date} max={today} onChange={(e) => actions.setVisit(p.id, { ...visit, date: e.target.value })} className="mt-1 h-11 w-44 rounded-full" /></label>
-                <div role="radiogroup" aria-label="Your rating" className="flex">
+                <label className="text-sm">{t("Date")} <Input type="date" value={visit.date} max={today} onChange={(e) => actions.setVisit(p.id, { ...visit, date: e.target.value })} className="mt-1 h-11 w-44 rounded-full" /></label>
+                <div role="radiogroup" aria-label={t("Your rating")} className="flex">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <motion.button whileTap={{ scale: 0.8 }} key={n} role="radio" aria-checked={visit.rating === n} aria-label={`${n} stars`} onClick={() => actions.setVisit(p.id, { ...visit, rating: n })} className="grid h-11 w-9 place-items-center">
                       <Star className={cn("h-6 w-6", n <= visit.rating ? "fill-sun text-sun" : "text-border")} />
@@ -112,14 +113,14 @@ function PlaceDetails({p}: {p:Place}) {
           </section>
 
           <section className="rounded-3xl bg-card p-5 shadow-soft">
-            <h2 className="text-xl font-semibold">Notes</h2>
-            <Textarea value={note ?? savedNote} onChange={(e) => setNote(e.target.value)} placeholder="Opening hours, who to ask, what to wear…" className="mt-3 min-h-24 rounded-2xl" />
-            <Button size="sm" className="mt-3" disabled={note === null || note === savedNote} onClick={() => { actions.setNote(p.id, note ?? ""); setNote(null); toast.success("Note saved"); }}>Save note</Button>
+            <h2 className="text-xl font-semibold">{t("Notes")}</h2>
+            <Textarea value={note ?? savedNote} onChange={(e) => setNote(e.target.value)} placeholder={t("Opening hours, who to ask, what to wear…")} className="mt-3 min-h-24 rounded-2xl" />
+            <Button size="sm" className="mt-3" disabled={note === null || note === savedNote} onClick={() => { actions.setNote(p.id, note ?? ""); setNote(null); toast.success(t("Note saved")); }}>{t("Save note")}</Button>
           </section>
         </div>
       </div>
       <Reviews placeId={p.id} />
-      <section><div className="mb-3 flex items-center justify-between"><h2 className="text-2xl font-semibold">Your memories here</h2><Button onClick={() => setMemory(true)}>Add memory</Button></div><div className="grid gap-3 sm:grid-cols-3">{entries.map((j) => <Link key={j.id} to="/travels" className="overflow-hidden rounded-lg bg-card p-3">{photoKeys(j)[0] && <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-square" />}<p className="mt-2 font-semibold">{j.title ?? j.caption}</p><p className="text-sm text-muted-foreground">{j.date}</p></Link>)}</div></section>
+      <section><div className="mb-3 flex items-center justify-between"><h2 className="text-2xl font-semibold">{t("Your memories here")}</h2><Button onClick={() => setMemory(true)}>{t("Add memory")}</Button></div><div className="grid gap-3 sm:grid-cols-3">{entries.map((j) => <Link key={j.id} to="/travels" className="overflow-hidden rounded-lg bg-card p-3">{photoKeys(j)[0] && <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-square" />}<p className="mt-2 font-semibold">{j.title ?? j.caption}</p><p className="text-sm text-muted-foreground">{j.date}</p></Link>)}</div></section>
       {memory && <JournalEditor initialPlace={p.id} onClose={() => setMemory(false)} />}
     </div>
   );
