@@ -855,6 +855,12 @@ export const arabic: Record<string, string> = {
   "Delete this conversation?": "حذف هذه المحادثة؟",
   "Message SkyMate": "رسالة إلى SkyMate",
   "Ask SkyMate…": "اسأل SkyMate…",
+  "SkyMate could not sign you in. Check your email and password, or confirm your email first.": "تعذّر تسجيل الدخول. تحقّق من بريدك وكلمة المرور، أو أكّد بريدك أولًا.",
+  "Could not sign in. If the account is new, confirm it from the email we sent, or send the confirmation again.": "تعذّر تسجيل الدخول. إذا كان الحساب جديدًا، أكّده من البريد الذي أرسلناه أو أرسل التأكيد مرة أخرى.",
+  "Send the confirmation email again": "أرسل رسالة التأكيد مرة أخرى",
+  "Confirmation sent": "تم إرسال التأكيد",
+  "If that account exists, a new confirmation email is on its way.": "إذا كان هذا الحساب موجودًا، فرسالة تأكيد جديدة في طريقها إليك.",
+  "The email address or password is incorrect.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */

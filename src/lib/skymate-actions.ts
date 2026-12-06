@@ -7,7 +7,7 @@ const text = (max: number) => z.string().trim().min(1).max(max);
 /** Every SkyMate API operation the web app may call, validated before it reaches the server. */
 export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("register"), firstName: text(100), lastName: text(100), email, password: pwd, confirmPassword: pwd }),
-  z.object({ op: z.literal("login"), email, password: pwd }),
+  z.object({ op: z.literal("login"), email, password: pwd, remember: z.boolean().optional() }),
   z.object({ op: z.literal("confirmEmail"), email, token: text(2048) }),
   z.object({ op: z.literal("resendConfirmation"), email }),
   z.object({ op: z.literal("forgotPassword"), email }),
@@ -41,7 +41,7 @@ export function routeFor(a: SkyMateAction): Route {
   const open = (path: string, body: unknown = rest): Route => ({ path, method: "POST", body, auth: false });
   switch (a.op) {
     case "register": return open("/auth/register");
-    case "login": return open("/auth/login");
+    case "login": return open("/auth/login", { email: a.email, password: a.password });
     case "confirmEmail": return open("/auth/confirm-email");
     case "resendConfirmation": return open("/auth/resend-confirmation");
     case "forgotPassword": return open("/auth/forgot-password");

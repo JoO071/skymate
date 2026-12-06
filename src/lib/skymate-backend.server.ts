@@ -25,10 +25,14 @@ export async function backendRequest(path: string, options: { method?: "GET" | "
     headers: { "Content-Type": "application/json", ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}) },
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
-  if (response.status === 401 || response.status === 403) throw new BackendAuthError("SkyMate rejected this login or the session has expired. Sign in with your SkyMate backend account.");
   const text = await response.text();
   let json: unknown = null;
   try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+  if (response.status === 401 || response.status === 403) {
+    // The API answers a bad or unconfirmed sign-in with its own generic ProblemDetails; say that instead of blaming the session.
+    const said = problemMessage(json);
+    throw new BackendAuthError(said ?? "SkyMate could not sign you in. Check your email and password, or confirm your email first.");
+  }
   if (!response.ok) {
     const message = [400, 404, 409, 422].includes(response.status) ? problemMessage(json) : null;
     if (!message) console.error("SkyMate backend error", response.status, path);
@@ -43,11 +47,13 @@ export function externalToken() {
 }
 const secure = () => new URL(getRequest().url).protocol === "https:";
 export function storeExternalToken(token: string, seconds: number) {
-  setCookie(COOKIE, token, { httpOnly: true, secure: secure(), sameSite: "strict", path: "/", maxAge: Math.max(1, Math.min(seconds, 3600)) });
+  // Lax, not Strict: a Strict cookie is withheld when someone arrives from a link in another app, which reads as "signed out".
+  setCookie(COOKIE, token, { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", maxAge: Math.max(1, Math.min(seconds, 3600)) });
 }
-export function storeSession(login: { accessToken: string; expiresInSeconds: number; refreshToken?: string | null }) {
+/** `remember` decides whether the refresh token outlives the browser session: unticked means a session cookie. */
+export function storeSession(login: { accessToken: string; expiresInSeconds: number; refreshToken?: string | null }, remember = true) {
   storeExternalToken(login.accessToken, login.expiresInSeconds);
-  if (login.refreshToken) setCookie(REFRESH, login.refreshToken, { httpOnly: true, secure: secure(), sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 14 });
+  if (login.refreshToken) setCookie(REFRESH, login.refreshToken, { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", ...(remember ? { maxAge: 60 * 60 * 24 * 14 } : {}) });
 }
 export function refreshTokenCookie() { return getCookie(REFRESH); }
 export function clearExternalToken() { deleteCookie(COOKIE, { path: "/" }); deleteCookie(REFRESH, { path: "/" }); }

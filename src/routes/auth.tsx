@@ -54,12 +54,14 @@ function AuthPage() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failedEmail, setFailedEmail] = useState("");
+  const [resent, setResent] = useState(false);
   const [errors, setErrors] = useState<AuthErrors>({});
 
   useEffect(() => { if (user && next !== "/") window.location.assign(next); }, [user, next]);
 
   const changeMode = (nextMode: AuthMode) => {
-    setMode(nextMode); setErrors({}); setPassword(""); setConfirmPassword(""); setAcceptedTerms(false);
+    setMode(nextMode); setErrors({}); setPassword(""); setConfirmPassword(""); setAcceptedTerms(false); setFailedEmail(""); setResent(false);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -91,13 +93,17 @@ function AuthPage() {
           changeMode("in");
         }
       } else {
-        const result = await call({ data: { op: "login", email: email.trim(), password } });
+        const result = await call({ data: { op: "login", email: email.trim(), password, remember } });
         if (!result.ok) throw new Error(result.error);
         setSessionPreference(remember);
         setSession({ user: JSON.parse(result.data) as SessionUser });
         if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
       }
-    } catch (err) { toast.error(authErrorText(err instanceof Error ? err.message : t("Something went wrong. Please try again."), language)); }
+    } catch (err) {
+      const message = authErrorText(err instanceof Error ? err.message : t("Something went wrong. Please try again."), language);
+      if (mode === "in") setFailedEmail(email.trim());
+      toast.error(message);
+    }
     finally { setBusy(false); }
   };
 
@@ -131,6 +137,10 @@ function AuthPage() {
             {password && <div className="rounded-xl bg-muted p-3"><div className="flex gap-1" aria-label={`Password strength ${strength} of 4`}>{[1, 2, 3, 4].map((step) => <span key={step} className={cn("h-1.5 flex-1 rounded-full", step <= strength ? strength < 3 ? "bg-sun" : "bg-teal" : "bg-border")} />)}</div><p className="mt-2 text-xs text-muted-foreground">{t('Mix upper and lower case, numbers and symbols for a stronger password.')}</p></div>}
             <Field label={t("Confirm password")} error={errors.confirmPassword}><Input type={showPassword ? "text" : "password"} autoComplete="new-password" aria-label={t("Confirm password")} aria-invalid={Boolean(errors.confirmPassword)} placeholder={t("Type your password again")} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>
           </>}
+          {mode === "in" && failedEmail && <div role="status" className="rounded-xl bg-secondary p-3 text-sm">
+            <p>{t("Could not sign in. If the account is new, confirm it from the email we sent, or send the confirmation again.")}</p>
+            <button type="button" disabled={busy || resent} className="mt-2 min-h-11 font-semibold text-teal underline disabled:opacity-60" onClick={async () => { setBusy(true); try { const r = await call({ data: { op: "resendConfirmation", email: failedEmail } }); if (r.ok) { setResent(true); toast.success(t("If that account exists, a new confirmation email is on its way.")); } } finally { setBusy(false); } }}>{resent ? t("Confirmation sent") : t("Send the confirmation email again")}</button>
+          </div>}
           {mode === "in" && <div className="flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />{t('Keep me signed in')}</label><button type="button" onClick={() => changeMode("forgot")} className="min-h-11 text-sm font-semibold text-teal hover:underline">{t('Forgot password?')}</button></div>}
           {mode === "up" && <div><label className="flex cursor-pointer items-start gap-3 text-sm leading-6"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" /><span>{t('I agree to the ')}<Link to="/terms" className="font-semibold text-teal underline">{t('Terms')}</Link>{t(' and ')}<Link to="/privacy" className="font-semibold text-teal underline">{t('Privacy Policy')}</Link>{t(".")}</span></label>{errors.terms && <p role="alert" className="mt-1 text-xs text-destructive">{authErrorText(errors.terms, language)}</p>}<p className="mt-2 pl-7 text-xs leading-5 text-muted-foreground">{t('Your travel journal stays on your device. Account conversations are private to you.')}</p></div>}
           {mode === "up" && <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />{t('Keep me signed in on this device')}</label>}

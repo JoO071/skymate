@@ -23,7 +23,7 @@ describe("separate SkyMate backend connection", () => {
   });
   it("keeps the external session out of browser storage with an HttpOnly secure cookie", () => {
     storeExternalToken("test-external-session", 3600);
-    expect(cookieSetter).toHaveBeenCalledWith("skymate_external_session", "test-external-session", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 3600 });
+    expect(cookieSetter).toHaveBeenCalledWith("skymate_external_session", "test-external-session", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 3600 });
     expect(externalToken).toThrow("Connect your SkyMate backend account first");
     requestState.cookie = "test-external-session";
     expect(externalToken()).toBe("test-external-session");
@@ -36,7 +36,9 @@ describe("separate SkyMate backend connection", () => {
   });
   it("never forwards a provider login error body or follows a redirect with credentials", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("sensitive-provider-details", { status: 401 })));
-    await expect(backendRequest("/auth/login", { method: "POST", body: { email: "test@example.com", password: "test-only" } })).rejects.toThrow("SkyMate rejected");
+    await expect(backendRequest("/auth/login", { method: "POST", body: { email: "test@example.com", password: "test-only" } })).rejects.toThrow("SkyMate could not sign you in");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ title: "Invalid email or password." }), { status: 401, headers: { "Content-Type": "application/problem+json" } })));
+    await expect(backendRequest("/auth/login", { method: "POST", body: { email: "test@example.com", password: "test-only" } })).rejects.toThrow("Invalid email or password.");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 302 })));
     await expect(backendRequest("/auth/login", { method: "POST" })).rejects.toThrow("could not complete");
   });

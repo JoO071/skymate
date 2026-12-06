@@ -14,7 +14,7 @@ export const skyMateCall = createServerFn({ method: "POST" })
       if (data.op === "login") {
         const login = await api.backendRequest(route.path, { method: "POST", body: route.body }) as { accessToken?: string; expiresInSeconds?: number; refreshToken?: string; user?: unknown };
         if (!login?.accessToken) throw new api.BackendError("SkyMate did not return a session.");
-        api.storeSession({ accessToken: login.accessToken, expiresInSeconds: login.expiresInSeconds ?? 900, refreshToken: login.refreshToken ?? null });
+        api.storeSession({ accessToken: login.accessToken, expiresInSeconds: login.expiresInSeconds ?? 900, refreshToken: login.refreshToken ?? null }, data.remember !== false);
         return { ok: true, data: JSON.stringify(login.user ?? null), connected: true };
       }
       if (data.op === "session") {
