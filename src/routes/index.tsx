@@ -173,7 +173,7 @@ function Home() {
         value: journal.length
       }].map(s => <div key={s.label} className="rounded-3xl bg-card p-5 shadow-soft">
             <AnimatedNumber value={s.value} className="font-display text-4xl font-semibold text-primary" />
-            <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t(s.label)}</p>
           </div>)}
       </motion.section>
 
@@ -229,9 +229,9 @@ function Home() {
       <motion.section variants={rise}><div className="mb-4 flex items-center justify-between"><h2 className="text-2xl font-semibold">{t("Bucket list")}</h2><Link to="/explore" className="text-sm font-semibold text-teal">{t("All saved places")}</Link></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[...PLACES, ...state.customPlaces].filter(p => saved.includes(p.id)).slice(0, 3).map(p => <PlaceCard key={p.id} p={p} />)}</div></motion.section>
       <motion.section variants={rise}><h2 className="mb-4 text-2xl font-semibold">{t("Follow your interests")}</h2><div className="flex flex-wrap gap-2">{CATEGORIES.map(c => <Button key={c.id} variant={interests.includes(c.id) ? "default" : "outline"} aria-pressed={interests.includes(c.id)} onClick={() => actions.update({
           interests: interests.includes(c.id) ? interests.filter(i => i !== c.id) : [...interests, c.id]
-        })}>{c.emoji} {c.label}</Button>)}</div><div className="mt-3 flex flex-wrap gap-4">{CATEGORIES.filter(c => interests.includes(c.id)).map(c => <Link key={c.id} to="/explore" search={{
+        })}>{c.emoji} {t(c.label)}</Button>)}</div><div className="mt-3 flex flex-wrap gap-4">{CATEGORIES.filter(c => interests.includes(c.id)).map(c => <Link key={c.id} to="/explore" search={{
           category: c.id
-        }} className="text-sm font-semibold text-teal">{t("Explore")} {c.label} →</Link>)}</div></motion.section>
+        }} className="text-sm font-semibold text-teal">{t("Explore")} {t(c.label)} →</Link>)}</div></motion.section>
       <motion.section variants={rise}><h2 className="mb-4 text-2xl font-semibold">{t("Recommended for you")}</h2><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{recommendations.map(p => <PlaceCard key={p.id} p={p} />)}</div></motion.section>
       <motion.section variants={rise}>
         <h2 className="mb-4 text-2xl font-semibold">{t("Featured destinations")}</h2>

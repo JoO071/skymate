@@ -809,6 +809,17 @@ export const arabic: Record<string, string> = {
   "Wikidata / Wikivoyage ·": "ويكي بيانات / ويكي رحلة ·",
   "Photo:": "الصورة:",
   "Source credit": "مصدر الصورة",
+  "Heritage": "التراث",
+  "Nature": "الطبيعة",
+  "Markets": "الأسواق",
+  "Spiritual": "الروحانية",
+  "Experiences": "التجارب",
+  "Saved": "المحفوظة",
+  "Work": "عمل",
+  "Study": "دراسة",
+  "Others": "أخرى",
+  "history": "السجل",
+  "favorites": "المفضلة",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */

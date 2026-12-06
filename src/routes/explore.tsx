@@ -70,13 +70,13 @@ function Explore() {
       </div>
       <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label={t("Categories")}>
         <Button variant="ghost" className={chip(cat === null)} onClick={() => setCat(null)} aria-pressed={cat === null}>{t("All")}</Button>
-        {CATEGORIES.map((c) => <Button variant="ghost" key={c.id} className={chip(cat === c.id)} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? null : c.id)}><span aria-hidden>{c.emoji}</span> {c.label}</Button>)}
+        {CATEGORIES.map((c) => <Button variant="ghost" key={c.id} className={chip(cat === c.id)} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? null : c.id)}><span aria-hidden>{c.emoji}</span> {t(c.label)}</Button>)}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <div className="flex rounded-full bg-muted p-1" role="tablist">
           {(["all", "saved"] as const).map((tabName) => (
             <Button variant="ghost" key={tabName} role="tab" aria-selected={tab === tabName} onClick={() => setTab(tabName)} className={cn("flex h-9 items-center gap-1 rounded-full px-4 text-sm font-medium", tab === tabName ? "bg-card shadow-soft" : "text-muted-foreground")}>
-              {tabName === "saved" && <Heart className="h-4 w-4" />}{tabName === "all" ? t("All places") : `Saved (${saved.length})`}
+              {tabName === "saved" && <Heart className="h-4 w-4" />}{tabName === "all" ? t("All places") : `${t("Saved")} (${saved.length})`}
             </Button>
           ))}
         </div>
