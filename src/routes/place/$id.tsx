@@ -74,7 +74,7 @@ function PlaceDetails({p}: {p:Place}) {
         </div>
         <div className="space-y-5 lg:col-span-2">
           <div>
-            <p className="text-sm font-semibold text-teal">{cat?.emoji} {cat?.label} · {d.name}</p>
+            <p className="text-sm font-semibold text-teal">{cat?.emoji} {cat?.label ? t(cat.label) : ""} · {d.name}</p>
             <h1 className="mt-1 text-4xl font-semibold">{p.name}</h1>
             <p className="mt-3 text-muted-foreground">{p.description}</p>
           </div>
