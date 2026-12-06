@@ -147,7 +147,7 @@ function Home() {
           <h2 className="text-2xl font-semibold">{t("Quick actions")}</h2>
           <span className="shrink-0 text-xs text-muted-foreground">{t("One row · swipe for all")} {QUICK.length}</span>
         </div>
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1">
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto pl-4 pr-32 pb-1 sm:pr-4">
           {QUICK.map(({
           to,
           label,

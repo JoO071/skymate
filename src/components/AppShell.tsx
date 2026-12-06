@@ -146,20 +146,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="icon" type="button" onClick={() => actions.update({ theme: theme === "dark" ? "light" : "dark" })} aria-label={t("Toggle dark theme")} className="h-10 w-10 shrink-0 sm:h-11 sm:w-11">
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
-          <Button variant="outline" size="icon" type="button" onClick={() => setShortcutsOpen(true)} aria-label={t("All sections")} title={t("All sections")} className="h-10 w-10 shrink-0 lg:hidden"><LayoutGrid className="size-5" /></Button>
           <Link to="/profile" aria-label={t("Open your profile")} className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary sm:h-10 sm:w-10 font-display text-lg text-primary-foreground ring-2 ring-background shadow-soft">
             {avatarKey ? <StoredPhoto photoKey={avatarKey} alt="" /> : (userName.slice(0, 1) || "S").toUpperCase()}
           </Link>
         </div>
       </header>
 
-      <main id="main" className="w-full min-w-0 px-4 pb-32 pt-6 sm:px-6 lg:pb-28 lg:pr-44">
+      <main id="main" className="w-full min-w-0 px-4 pb-44 pt-6 sm:px-6 lg:pb-28 lg:pr-44">
         <motion.div key={pathname} initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}>
           <Fragment key={language}>{children}</Fragment>
         </motion.div>
       </main>
 
-      <div className="fixed bottom-6 right-6 z-40 hidden items-center gap-3 lg:flex" aria-label={t("Quick access")}>
+      <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 lg:bottom-6 lg:right-6 lg:gap-3" aria-label={t("Quick access")}>
         <Sheet open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
           <Button variant="outline" size="icon" onClick={() => setShortcutsOpen(true)} className="h-12 w-12 bg-card shadow-lift" aria-label={t("All sections")} title={t("All sections")}><LayoutGrid className="size-5" /></Button>
           <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-2xl overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
