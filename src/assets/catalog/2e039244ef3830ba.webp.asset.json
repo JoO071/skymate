@@ -2,10 +2,11 @@
   "version": 1,
   "asset_id": "f72535d4-6f96-42fb-b0fc-e9863eb36e01",
   "project_id": "71b50851-7e10-43c6-a663-5c3824217ad0",
-  "url": "/__l5e/assets-v1/f72535d4-6f96-42fb-b0fc-e9863eb36e01/2e039244ef3830ba.webp",
+  "url": "/catalog/2e039244ef3830ba.webp",
   "r2_key": "a/v1/71b50851-7e10-43c6-a663-5c3824217ad0/f72535d4-6f96-42fb-b0fc-e9863eb36e01/2e039244ef3830ba.webp",
   "original_filename": "2e039244ef3830ba.webp",
   "size": 15960,
   "content_type": "image/webp",
-  "created_at": "2026-12-04T23:43:52Z"
+  "created_at": "2026-12-04T23:43:52Z",
+  "local_copy": true
 }

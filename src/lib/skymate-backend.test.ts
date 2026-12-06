@@ -45,7 +45,7 @@ import { routeFor, skyMateAction } from "./skymate-actions";
 import { problemMessage } from "./skymate-backend.server";
 describe("SkyMate API operations", () => {
   it("maps actions to the documented endpoints", () => {
-    expect(routeFor(skyMateAction.parse({ op: "feedback", id: 4, messageId: 9, isHelpful: true }))).toEqual({ path: "/conversations/4/messages/9/feedback", method: "POST", body: { isHelpful: true }, auth: true });
+    expect(routeFor(skyMateAction.parse({ op: "trip", id: 4 }))).toEqual({ path: "/trips/4", method: "GET", auth: true });
     expect(routeFor(skyMateAction.parse({ op: "savePreference", id: 2, type: "Leisure", interest: "Food", pace: "Relaxed" })).method).toBe("PUT");
     expect(routeFor(skyMateAction.parse({ op: "register", firstName: "A", lastName: "B", email: "a@b.co", password: "x", confirmPassword: "x" })).auth).toBe(false);
   });

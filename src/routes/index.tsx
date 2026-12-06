@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BookImage, Compass, Languages, Map, Plane, UtensilsCrossed, CalendarDays, MessageCircle, Wrench, Users, Layers, User, Heart, BookOpen, MapPinPlus, ChartNoAxesColumn } from "lucide-react";
+import { ArrowRight, BookImage, Compass, Languages, Map, Plane, UtensilsCrossed, CalendarDays, Wrench, Layers, User, Heart, BookOpen, MapPinPlus, ChartNoAxesColumn } from "lucide-react";
 import { AnimatedNumber, DestinationCard, PlaceCard, Img, rise, stagger } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, DESTINATIONS, PLACES, destinationById, placeById, formatMoney } from "@/lib/data";
@@ -24,7 +24,6 @@ export const Route = createFileRoute("/")({
 });
 
 const QUICK = [
-  { to: "/assistant", label: "SkyMate AI", icon: MessageCircle },
   { to: "/trips/new", label: "Plan a trip", icon: Plane },
   { to: "/explore", label: "Explore", icon: Compass },
   { to: "/map", label: "Open map", icon: Map },
@@ -33,7 +32,6 @@ const QUICK = [
   { to: "/travels", label: "Journal", icon: BookImage },
   { to: "/tools", label: "Travel tools", icon: Wrench },
   { to: "/trips", label: "My trips", icon: CalendarDays },
-  { to: "/community", label: "Community", icon: Users },
   { to: "/states", label: "Regions", icon: Layers },
   { to: "/profile", label: "Profile", icon: User },
   { to: "/bucket", label: "Bucket list", icon: Heart },

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { skyMateAction } from "./skymate-actions";
 
 export type SkyMateResult = { ok: true; data: string; connected: boolean } | { ok: false; error: string; connected: boolean };
-/** Single entry point for the SkyMate mobile backend; the session lives in HttpOnly cookies and never reaches the browser. */
+/** Single entry point for the SkyMate backend; the session lives in HttpOnly cookies and never reaches the browser. */
 export const skyMateCall = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => skyMateAction.parse(input))
   .handler(async ({ data }): Promise<SkyMateResult> => {
@@ -17,6 +17,18 @@ export const skyMateCall = createServerFn({ method: "POST" })
         api.storeSession({ accessToken: login.accessToken, expiresInSeconds: login.expiresInSeconds ?? 900, refreshToken: login.refreshToken ?? null });
         return { ok: true, data: JSON.stringify(login.user ?? null), connected: true };
       }
+      if (data.op === "session") {
+        try {
+          const [user, me] = await api.withSession((token) => Promise.all([
+            api.backendRequest("/users/me", { token }), api.backendRequest("/auth/me", { token }),
+          ]));
+          return { ok: true, data: JSON.stringify({ user, roles: (me as { roles?: unknown })?.roles ?? [] }), connected: true };
+        } catch (error) {
+          if (!(error instanceof api.BackendAuthError)) throw error;
+          api.clearExternalToken();
+          return { ok: true, data: "null", connected: false };
+        }
+      }
       if (!route.auth) return { ok: true, data: JSON.stringify(await api.backendRequest(route.path, { method: route.method, body: route.body }) ?? null), connected: false };
       if (data.op === "logout") {
         const refreshToken = api.refreshTokenCookie();
@@ -25,11 +37,11 @@ export const skyMateCall = createServerFn({ method: "POST" })
         return { ok: true, data: "null", connected: false };
       }
       if (data.op === "load") {
-        const [user, me, trips, chats, preferences] = await api.withSession((token) => Promise.all([
+        const [user, me, trips, preferences] = await api.withSession((token) => Promise.all([
           api.backendRequest("/users/me", { token }), api.backendRequest("/auth/me", { token }), api.backendRequest("/trips", { token }),
-          api.backendRequest("/conversations", { token }), api.backendRequest("/users/me/preferences", { token }),
+          api.backendRequest("/users/me/preferences", { token }),
         ]));
-        return { ok: true, data: JSON.stringify({ user, roles: (me as { roles?: unknown })?.roles ?? [], trips: trips ?? [], chats: chats ?? [], preferences: preferences ?? [] }), connected: true };
+        return { ok: true, data: JSON.stringify({ user, roles: (me as { roles?: unknown })?.roles ?? [], trips: trips ?? [], preferences: preferences ?? [] }), connected: true };
       }
       const result = await api.withSession((token) => api.backendRequest(route.path, { method: route.method, body: route.body, token }));
       if (data.op === "logoutAll" || data.op === "deleteAccount") api.clearExternalToken();

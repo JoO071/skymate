@@ -1,6 +1,4 @@
-import { createFileRoute, Link, useNavigate, useHydrated } from "@tanstack/react-router";
-import { useWebMCP } from "use-webmcp-tool";
-import { runWebMCPTool } from "@/lib/webmcp-telemetry";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Plane, Plus, Trash2 } from "lucide-react";
 import { EmptyState, Img, PageHeader, rise, stagger } from "@/components/ui-bits";
@@ -23,26 +21,6 @@ export const Route = createFileRoute("/trips/")({
 
 function Trips() {
   const trips = useApp((s) => s.trips);
-  const hydrated = useHydrated();
-  const navigate = useNavigate();
-  const visible = trips.filter(t => destinationById(t.destinationId));
-  useWebMCP({
-    name: "list_visible_trips", description: "Read the planned trips shown on this page; these stay in this browser.",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, untrustedContentHint: true },
-    execute: () => runWebMCPTool("list_visible_trips", () => !hydrated ? "Trips are loading." : visible.map(t => `${t.id}: ${t.title}, ${t.startDate}, ${t.days.length} days, ${t.travelers} travellers`).join("\n") || "No trips planned yet."),
-  });
-  useWebMCP({
-    name: "open_visible_trip", description: "Open an itinerary listed on the current trips page using its ID.",
-    inputSchema: { type: "object", properties: { id: { type: "string", description: "ID from list_visible_trips." } }, required: ["id"], additionalProperties: false },
-    annotations: { readOnlyHint: false },
-    execute: ({ id }: { id: string }) => runWebMCPTool("open_visible_trip", async () => {
-      if (!hydrated) throw new Error("Trips are loading; try again.");
-      if (typeof id !== "string" || !visible.some(t => t.id === id)) throw new Error("Trip is not in the current view.");
-      await navigate({ to: "/trips/$id", params: { id } });
-      return "Opened the itinerary.";
-    }),
-  });
   return (
     <div>
       <PageHeader eyebrow="Planner" title="Your trips"><Button asChild variant="sun"><Link to="/trips/new"><Plus />New trip</Link></Button></PageHeader>

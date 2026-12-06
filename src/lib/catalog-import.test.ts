@@ -44,12 +44,12 @@ describe("uploaded SkyMate public snapshot", () => {
     expect(climateGuidance(paris.id, 7)).not.toContain("Upper Egypt");
     expect(climateGuidance(paris.id, 7)).toContain("not listed");
   });
-  it("includes Arabic names in search and uses uploaded CDN photos", () => {
+  it("includes Arabic names in search and serves its own copies of the catalog photos", () => {
     const p = PLACES.find((item) => item.id === "wikidata-q1050483");
     if (!p) throw new Error("Missing Loire Valley");
     expect(searchPlace(p, "وادي اللوار")).toBe(true);
-    expect(destinationById("giza")?.image).toMatch(/^\/__l5e\/assets-v1\//);
-    expect(placeById("great-pyramid")?.image).toMatch(/^\/__l5e\/assets-v1\//);
+    expect(destinationById("giza")?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
+    expect(placeById("great-pyramid")?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
   });
   it("imports the three additional Egyptian dishes without fabricated prices", () => {
     for (const id of ["egypt-taameya", "egypt-fattah", "egypt-sayadeya"]) {
@@ -57,12 +57,12 @@ describe("uploaded SkyMate public snapshot", () => {
       expect(dish?.guideOnly).toBe(true);
       expect(dish?.price).toBe(0);
       expect(dish?.spice).toBe(0);
-      expect(dish?.image).toMatch(/^\/__l5e\/assets-v1\//);
+      expect(dish?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
     }
   });
   it("never displays unrelated stock images beneath specific landmark or dish descriptions", () => {
     expect(placeById("camel-ride")?.image).toBe("");
-    expect(placeById("karnak")?.image).toMatch(/^\/__l5e\/assets-v1\//);
+    expect(placeById("karnak")?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
     expect(placeById("karnak")?.image).not.toBe(destinationById("giza")?.image);
     expect(destinationById("luxor")?.image).not.toBe(destinationById("giza")?.image);
     expect(DISHES.find((dish) => dish.id === "koshari")?.image).toBe("");

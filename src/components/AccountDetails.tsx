@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { BadgeCheck, LogOut, Mail, Phone, ShieldCheck, Smartphone, UserRound, Loader2, ChevronRight } from "lucide-react";
+import { BadgeCheck, ChevronRight, Loader2, LogOut, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import { skyMateCall } from "@/lib/skymate-backend.functions";
+import { endSession } from "@/lib/session";
 
-type SkyUser = { firstName?: string | null; lastName?: string | null; email?: string | null; phoneNumber?: string | null; emailConfirmed?: boolean };
-type SkyAccount = { user: SkyUser; roles: string[]; trips: unknown[]; chats: unknown[] };
+type SkyUser = { firstName?: string | null; lastName?: string | null; email?: string | null; phoneNumber?: string | null; emailConfirmed?: boolean; createdAt?: string };
+type SkyAccount = { user: SkyUser; roles: string[]; trips: unknown[]; preferences: unknown[] };
 
 function Row({ icon: Icon, label, value }: { icon: typeof Mail; label: string; value: string }) {
   return <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-t py-3 first:border-t-0">
@@ -24,53 +24,40 @@ export function AccountDetails() {
   const { user, isAdmin, ready } = useAuth();
   const call = useServerFn(skyMateCall);
   const [sky, setSky] = useState<SkyAccount | null>(null);
-  const [skyChecked, setSkyChecked] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
+    if (!user) { setSky(null); setChecked(true); return; }
     let alive = true;
-    call({ data: { op: "load" } }).then((r) => { if (alive) { setSky(r.ok ? JSON.parse(r.data) as SkyAccount : null); setSkyChecked(true); } })
-      .catch(() => { if (alive) setSkyChecked(true); });
+    call({ data: { op: "load" } }).then((r) => { if (alive) { setSky(r.ok ? JSON.parse(r.data) as SkyAccount : null); setChecked(true); } })
+      .catch(() => { if (alive) setChecked(true); });
     return () => { alive = false; };
-  }, [call]);
+  }, [call, user]);
 
-  const provider = user?.app_metadata?.provider;
-  const providerLabel = provider === "google" ? "Google" : provider === "email" ? "Email & password" : provider ? provider.charAt(0).toUpperCase() + provider.slice(1) : "—";
-  const skyName = sky ? [sky.user.firstName, sky.user.lastName].filter(Boolean).join(" ") || "SkyMate traveller" : "";
+  const name = sky ? [sky.user.firstName, sky.user.lastName].filter(Boolean).join(" ") : "";
+  const displayName = name || [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "SkyMate traveller";
+  const email = sky?.user.email ?? user?.email ?? "—";
+  const confirmed = sky ? sky.user.emailConfirmed !== false : user?.emailConfirmed !== false;
 
   return <section aria-labelledby="account-heading" className="space-y-4">
     <h2 id="account-heading" className="text-xl font-semibold">Account</h2>
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className="rounded-lg border bg-card p-5 shadow-soft">
-        <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-sans font-semibold">SkyMate web account</h3>{user && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{isAdmin ? "Admin" : "Member"}</span>}</div>
-        {!ready ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Checking your account…</p>
-        : user ? <>
-          <Row icon={Mail} label="Email" value={user.email ?? "—"} />
-          <Row icon={ShieldCheck} label="Sign-in method" value={providerLabel} />
-          <Row icon={BadgeCheck} label="Email status" value={user.email_confirmed_at ? "Verified" : "Not verified yet"} />
-          <Row icon={UserRound} label="Member since" value={fmt(user.created_at)} />
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button asChild size="sm" variant="outline"><Link to="/reset-password">Change password</Link></Button>
-            <Button size="sm" variant="ghost" onClick={async () => { await supabase.auth.signOut(); toast.success("Signed out"); }}><LogOut />Sign out</Button>
-          </div>
-        </> : <>
-          <p className="text-sm text-muted-foreground">Sign in to use the AI planner, assistant chats and community spots. Your trips and journal stay on this device either way.</p>
-          <Button asChild size="sm" className="mt-4"><Link to="/auth" search={{ next: "/profile" }}>Sign in or create account</Link></Button>
-        </>}
-      </div>
-      <div className="rounded-lg border bg-card p-5 shadow-soft">
-        <div className="mb-3 flex items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-sans font-semibold"><Smartphone className="h-4 w-4 text-teal" />SkyMate mobile account</h3>{sky && <span className="rounded-full bg-teal/10 px-2.5 py-0.5 text-xs font-medium text-teal">Connected</span>}</div>
-        {!skyChecked ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Checking connection…</p>
-        : sky ? <>
-          <Row icon={UserRound} label="Name" value={skyName} />
-          <Row icon={Mail} label="Email" value={`${sky.user.email ?? "—"}${sky.user.emailConfirmed === false ? " · not verified" : ""}`} />
-          <Row icon={Phone} label="Phone" value={sky.user.phoneNumber || "Not added"} />
-          <Row icon={ShieldCheck} label="Activity" value={`${sky.trips.length} trips · ${sky.chats.length} conversations${sky.roles.length ? ` · ${sky.roles.join(", ")}` : ""}`} />
-          <Button asChild size="sm" variant="outline" className="mt-3"><Link to="/backend">Manage mobile account<ChevronRight /></Link></Button>
-        </> : <>
-          <p className="text-sm text-muted-foreground">Link your SkyMate mobile account to see its profile, trips and assistant conversations here.</p>
-          <Button asChild size="sm" variant="outline" className="mt-4"><Link to="/backend">Connect mobile account</Link></Button>
-        </>}
-      </div>
+    <div className="rounded-lg border bg-card p-5 shadow-soft">
+      <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-sans font-semibold">Your SkyMate account</h3>{user && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{isAdmin ? "Admin" : "Member"}</span>}</div>
+      {!ready || (user && !checked) ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Checking your account…</p>
+      : user ? <>
+        <Row icon={UserRound} label="Name" value={displayName} />
+        <Row icon={Mail} label="Email" value={`${email}${confirmed ? "" : " · not verified"}`} />
+        <Row icon={Phone} label="Phone" value={sky?.user.phoneNumber || "Not added"} />
+        <Row icon={ShieldCheck} label="Activity" value={`${sky?.trips.length ?? 0} trips · ${sky?.preferences.length ?? 0} preferences${sky && sky.roles.length ? ` · ${sky.roles.join(", ")}` : ""}`} />
+        <Row icon={BadgeCheck} label="Member since" value={fmt(sky?.user.createdAt ?? user.createdAt)} />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline"><Link to="/backend">Manage account<ChevronRight /></Link></Button>
+          <Button size="sm" variant="ghost" onClick={async () => { await endSession(); toast.success("Signed out"); }}><LogOut />Sign out</Button>
+        </div>
+      </> : <>
+        <p className="text-sm text-muted-foreground">Sign in to use the trip planner, account trips and profile. Your trips and journal stay on this device either way.</p>
+        <Button asChild size="sm" className="mt-4"><Link to="/auth" search={{ next: "/profile" }}>Sign in or create account</Link></Button>
+      </>}
     </div>
   </section>;
 }

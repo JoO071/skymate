@@ -10,18 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
-import { Route as AssistantRouteRouteImport } from './routes/assistant/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackendRouteImport } from './routes/backend'
 import { Route as BucketRouteImport } from './routes/bucket'
-import { Route as CommunityRouteImport } from './routes/community'
+import { Route as ConfirmEmailRouteImport } from './routes/confirm-email'
 import { Route as ConversationRouteImport } from './routes/conversation'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FoodRouteImport } from './routes/food'
 import { Route as MapRouteImport } from './routes/map'
-import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MyPlacesRouteImport } from './routes/my-places'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -35,34 +32,20 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TranslatorRouteImport } from './routes/translator'
 import { Route as TravelsRouteImport } from './routes/travels'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
-import { Route as AssistantIndexRouteImport } from './routes/assistant/index'
-import { Route as AssistantThreadIdRouteImport } from './routes/assistant/$threadId'
 import { Route as DestinationIdRouteImport } from './routes/destination/$id'
 import { Route as PlaceIdRouteImport } from './routes/place/$id'
 import { Route as TripsIndexRouteImport } from './routes/trips/index'
 import { Route as TripsIdRouteImport } from './routes/trips/$id'
 import { Route as TripsNewRouteImport } from './routes/trips/new'
-import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssistantRouteRoute = AssistantRouteRouteImport.update({
-  id: '/assistant',
-  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -80,9 +63,9 @@ const BucketRoute = BucketRouteImport.update({
   path: '/bucket',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CommunityRoute = CommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
+const ConfirmEmailRoute = ConfirmEmailRouteImport.update({
+  id: '/confirm-email',
+  path: '/confirm-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConversationRoute = ConversationRouteImport.update({
@@ -103,11 +86,6 @@ const FoodRoute = FoodRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyPlacesRoute = MyPlacesRouteImport.update({
@@ -175,22 +153,6 @@ const TravelsRoute = TravelsRouteImport.update({
   path: '/travels',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AssistantIndexRoute = AssistantIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AssistantRouteRoute,
-} as any)
-const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
-  id: '/$threadId',
-  path: '/$threadId',
-  getParentRoute: () => AssistantRouteRoute,
-} as any)
 const DestinationIdRoute = DestinationIdRouteImport.update({
   id: '/destination/$id',
   path: '/destination/$id',
@@ -216,26 +178,18 @@ const TripsNewRoute = TripsNewRouteImport.update({
   path: '/trips/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/assistant': typeof AssistantRouteRouteWithChildren
-  '/admin': typeof AdminRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
   '/bucket': typeof BucketRoute
-  '/community': typeof CommunityRoute
+  '/confirm-email': typeof ConfirmEmailRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
   '/food': typeof FoodRoute
   '/map': typeof MapRoute
-  '/mcp': typeof McpRoute
   '/my-places': typeof MyPlacesRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
@@ -249,29 +203,23 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
-  '/assistant/': typeof AssistantIndexRoute
   '/trips/': typeof TripsIndexRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
   '/bucket': typeof BucketRoute
-  '/community': typeof CommunityRoute
+  '/confirm-email': typeof ConfirmEmailRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
   '/food': typeof FoodRoute
   '/map': typeof MapRoute
-  '/mcp': typeof McpRoute
   '/my-places': typeof MyPlacesRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
@@ -285,31 +233,24 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
-  '/assistant': typeof AssistantIndexRoute
   '/trips': typeof TripsIndexRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/assistant': typeof AssistantRouteRouteWithChildren
-  '/admin': typeof AdminRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
   '/bucket': typeof BucketRoute
-  '/community': typeof CommunityRoute
+  '/confirm-email': typeof ConfirmEmailRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
   '/food': typeof FoodRoute
   '/map': typeof MapRoute
-  '/mcp': typeof McpRoute
   '/my-places': typeof MyPlacesRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
@@ -323,32 +264,25 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
-  '/assistant/': typeof AssistantIndexRoute
   '/trips/': typeof TripsIndexRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/assistant'
-    | '/admin'
     | '/analytics'
     | '/auth'
     | '/backend'
     | '/bucket'
-    | '/community'
+    | '/confirm-email'
     | '/conversation'
     | '/explore'
     | '/food'
     | '/map'
-    | '/mcp'
     | '/my-places'
     | '/notifications'
     | '/onboarding'
@@ -362,29 +296,23 @@ export interface FileRouteTypes {
     | '/tools'
     | '/translator'
     | '/travels'
-    | '/.well-known/oauth-protected-resource'
-    | '/assistant/$threadId'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
-    | '/assistant/'
     | '/trips/'
-    | '/.lovable/oauth/consent'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/analytics'
     | '/auth'
     | '/backend'
     | '/bucket'
-    | '/community'
+    | '/confirm-email'
     | '/conversation'
     | '/explore'
     | '/food'
     | '/map'
-    | '/mcp'
     | '/my-places'
     | '/notifications'
     | '/onboarding'
@@ -398,30 +326,23 @@ export interface FileRouteTypes {
     | '/tools'
     | '/translator'
     | '/travels'
-    | '/.well-known/oauth-protected-resource'
-    | '/assistant/$threadId'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
-    | '/assistant'
     | '/trips'
-    | '/.lovable/oauth/consent'
   id:
     | '__root__'
     | '/'
-    | '/assistant'
-    | '/admin'
     | '/analytics'
     | '/auth'
     | '/backend'
     | '/bucket'
-    | '/community'
+    | '/confirm-email'
     | '/conversation'
     | '/explore'
     | '/food'
     | '/map'
-    | '/mcp'
     | '/my-places'
     | '/notifications'
     | '/onboarding'
@@ -435,31 +356,24 @@ export interface FileRouteTypes {
     | '/tools'
     | '/translator'
     | '/travels'
-    | '/.well-known/oauth-protected-resource'
-    | '/assistant/$threadId'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
-    | '/assistant/'
     | '/trips/'
-    | '/.lovable/oauth/consent'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AssistantRouteRoute: typeof AssistantRouteRouteWithChildren
-  AdminRoute: typeof AdminRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
   BackendRoute: typeof BackendRoute
   BucketRoute: typeof BucketRoute
-  CommunityRoute: typeof CommunityRoute
+  ConfirmEmailRoute: typeof ConfirmEmailRoute
   ConversationRoute: typeof ConversationRoute
   ExploreRoute: typeof ExploreRoute
   FoodRoute: typeof FoodRoute
   MapRoute: typeof MapRoute
-  McpRoute: typeof McpRoute
   MyPlacesRoute: typeof MyPlacesRoute
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -473,13 +387,11 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   TranslatorRoute: typeof TranslatorRoute
   TravelsRoute: typeof TravelsRoute
-  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DestinationIdRoute: typeof DestinationIdRoute
   PlaceIdRoute: typeof PlaceIdRoute
   TripsIdRoute: typeof TripsIdRoute
   TripsNewRoute: typeof TripsNewRoute
   TripsIndexRoute: typeof TripsIndexRoute
-  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -491,25 +403,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/analytics': {
       id: '/analytics'
       path: '/analytics'
       fullPath: '/analytics'
       preLoaderRoute: typeof AnalyticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/assistant': {
-      id: '/assistant'
-      path: '/assistant'
-      fullPath: '/assistant'
-      preLoaderRoute: typeof AssistantRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -533,11 +431,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BucketRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/community': {
-      id: '/community'
-      path: '/community'
-      fullPath: '/community'
-      preLoaderRoute: typeof CommunityRouteImport
+    '/confirm-email': {
+      id: '/confirm-email'
+      path: '/confirm-email'
+      fullPath: '/confirm-email'
+      preLoaderRoute: typeof ConfirmEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conversation': {
@@ -566,13 +464,6 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-places': {
@@ -666,27 +557,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TravelsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/assistant/': {
-      id: '/assistant/'
-      path: '/'
-      fullPath: '/assistant/'
-      preLoaderRoute: typeof AssistantIndexRouteImport
-      parentRoute: typeof AssistantRouteRoute
-    }
-    '/assistant/$threadId': {
-      id: '/assistant/$threadId'
-      path: '/$threadId'
-      fullPath: '/assistant/$threadId'
-      preLoaderRoute: typeof AssistantThreadIdRouteImport
-      parentRoute: typeof AssistantRouteRoute
-    }
     '/destination/$id': {
       id: '/destination/$id'
       path: '/destination/$id'
@@ -722,44 +592,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TripsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.lovable/oauth/consent': {
-      id: '/.lovable/oauth/consent'
-      path: '/.lovable/oauth/consent'
-      fullPath: '/.lovable/oauth/consent'
-      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
-interface AssistantRouteRouteChildren {
-  AssistantThreadIdRoute: typeof AssistantThreadIdRoute
-  AssistantIndexRoute: typeof AssistantIndexRoute
-}
-
-const AssistantRouteRouteChildren: AssistantRouteRouteChildren = {
-  AssistantThreadIdRoute: AssistantThreadIdRoute,
-  AssistantIndexRoute: AssistantIndexRoute,
-}
-
-const AssistantRouteRouteWithChildren = AssistantRouteRoute._addFileChildren(
-  AssistantRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AssistantRouteRoute: AssistantRouteRouteWithChildren,
-  AdminRoute: AdminRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
   BackendRoute: BackendRoute,
   BucketRoute: BucketRoute,
-  CommunityRoute: CommunityRoute,
+  ConfirmEmailRoute: ConfirmEmailRoute,
   ConversationRoute: ConversationRoute,
   ExploreRoute: ExploreRoute,
   FoodRoute: FoodRoute,
   MapRoute: MapRoute,
-  McpRoute: McpRoute,
   MyPlacesRoute: MyPlacesRoute,
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
@@ -773,14 +619,11 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   TranslatorRoute: TranslatorRoute,
   TravelsRoute: TravelsRoute,
-  Char91DotwellKnownChar93OauthProtectedResourceRoute:
-    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DestinationIdRoute: DestinationIdRoute,
   PlaceIdRoute: PlaceIdRoute,
   TripsIdRoute: TripsIdRoute,
   TripsNewRoute: TripsNewRoute,
   TripsIndexRoute: TripsIndexRoute,
-  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

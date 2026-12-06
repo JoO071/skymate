@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, LockKeyhole, MapPinned, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
+import { skyMateCall } from "@/lib/skymate-backend.functions";
+import { endSession, setSession, type SessionUser } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Img } from "@/components/ui-bits";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { next?: string } => ({ next: oauthReturnPath(search["next"]) }),
   head: () => ({ meta: [
     { title: "Your next chapter — SkyMate" },
-    { name: "description", content: "Sign in or create your SkyMate account for AI trip planning, saved conversations and community discoveries." },
+    { name: "description", content: "Sign in or create your SkyMate account for trip planning, saved trips and travel tools." },
     { property: "og:title", content: "Your next chapter — SkyMate" },
     { property: "og:description", content: "Your plans, places and possibilities are right here." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
@@ -32,8 +32,6 @@ export const Route = createFileRoute("/auth")({
   ] }),
   component: AuthPage,
 });
-
-const GoogleG = () => <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>;
 
 function Field({ label, error, children }: { label: string; error: string | undefined; children: ReactNode }) {
   const { language } = useAuthLanguage();
@@ -45,6 +43,7 @@ function AuthPage() {
   const { language, text: t, setLanguage } = useAuthLanguage();
   const { next = "/" } = Route.useSearch();
   const { user } = useAuth();
+  const call = useServerFn(skyMateCall);
   const [mode, setMode] = useState<AuthMode>("in");
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -70,38 +69,38 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
-        if (error) throw error;
+        const result = await call({ data: { op: "forgotPassword", email: email.trim() } });
+        if (!result.ok) throw new Error(result.error);
         toast.success(t("Check your email for a secure reset link.", "راجع بريدك الإلكتروني للحصول على رابط استعادة آمن."));
       } else if (mode === "up") {
-        const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() }, emailRedirectTo: new URL(next, window.location.origin).href } });
-        if (error) throw error;
+        const parts = fullName.trim().split(/\s+/);
+        const firstName = parts[0] ?? fullName.trim();
+        const lastName = parts.slice(1).join(" ") || firstName;
+        const result = await call({ data: { op: "register", firstName, lastName, email: email.trim(), password, confirmPassword } });
+        if (!result.ok) throw new Error(result.error);
         setSessionPreference(remember);
         actions.update({ name: fullName.trim() });
-        toast.success(t("Your account is created. Check your email to confirm it.", "تم إنشاء حسابك. افتح بريدك الإلكتروني لتأكيده."));
+        const signedIn = await call({ data: { op: "login", email: email.trim(), password } });
+        if (signedIn.ok && signedIn.data && signedIn.data !== "null") {
+          setSession({ user: JSON.parse(signedIn.data) as SessionUser });
+          toast.success(t("Your account is ready. Welcome to SkyMate.", "حسابك جاهز. أهلًا بك في SkyMate."));
+          if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
+        } else {
+          toast.success(t("Your account is created. Confirm it from your email, then log in.", "تم إنشاء حسابك. أكّده من بريدك الإلكتروني ثم سجّل الدخول."));
+          changeMode("in");
+        }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
+        const result = await call({ data: { op: "login", email: email.trim(), password } });
+        if (!result.ok) throw new Error(result.error);
         setSessionPreference(remember);
+        setSession({ user: JSON.parse(result.data) as SessionUser });
         if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
       }
     } catch (err) { toast.error(authErrorText(err instanceof Error ? err.message : "Something went wrong. Please try again.", language)); }
     finally { setBusy(false); }
   };
 
-  const social = async (provider: "google" | "lovable") => {
-    setBusy(true);
-    try {
-      setSessionPreference(true);
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: new URL(next, window.location.origin).href });
-      if (result.error) { toast.error(authErrorText(result.error.message ?? "Sign-in failed", language)); return; }
-      if (result.redirected) return;
-      if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
-    } catch (err) { toast.error(authErrorText(err instanceof Error ? err.message : "Social sign-in is unavailable right now.", language)); }
-    finally { setBusy(false); }
-  };
-
-  if (user) return <main lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="grid min-h-screen place-items-center bg-background px-5"><section className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-lift"><div className="mb-6 flex justify-center"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateMark className="mx-auto h-14 w-14" /><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t('Welcome back', 'أهلًا بعودتك')}</p><h1 className="mt-2 text-3xl">{t("You're signed in", 'تم تسجيل دخولك')}</h1><p className="mt-2 text-sm text-muted-foreground">{user.email}</p><div className="mt-6 grid gap-2"><Button asChild><Link to="/">{t('Continue to SkyMate', 'المتابعة إلى SkyMate')}<ArrowRight /></Link></Button><Button variant="outline" onClick={() => { clearSessionPreference(); void supabase.auth.signOut(); }}>{t('Sign out', 'تسجيل الخروج')}</Button></div></section></main>;
+  if (user) return <main lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="grid min-h-screen place-items-center bg-background px-5"><section className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-lift"><div className="mb-6 flex justify-center"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateMark className="mx-auto h-14 w-14" /><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t('Welcome back', 'أهلًا بعودتك')}</p><h1 className="mt-2 text-3xl">{t("You're signed in", 'تم تسجيل دخولك')}</h1><p className="mt-2 text-sm text-muted-foreground">{user.email}</p><div className="mt-6 grid gap-2"><Button asChild><Link to="/">{t('Continue to SkyMate', 'المتابعة إلى SkyMate')}<ArrowRight /></Link></Button><Button variant="outline" onClick={() => { clearSessionPreference(); void endSession(); }}>{t('Sign out', 'تسجيل الخروج')}</Button></div></section></main>;
 
   if (!authHero) return null;
   const strength = passwordScore(password);
@@ -122,10 +121,6 @@ function AuthPage() {
       <div className="flex flex-wrap items-center justify-between gap-3"><AuthLanguagePicker language={language} onChange={setLanguage} /><Link to="/" className="ms-auto inline-flex h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{t('Back to exploring', 'العودة للاستكشاف')}</Link></div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
         <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{t('Your next chapter', 'رحلتك القادمة')}</p><h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{subtitle}</p></div>
-        {mode !== "forgot" && <>
-          <div className="grid gap-2 sm:grid-cols-2"><Button type="button" variant="outline" className="h-12 rounded-xl" disabled={busy} onClick={() => void social("google")}><GoogleG />Google</Button><Button type="button" variant="outline" className="h-12 rounded-xl" disabled={busy} onClick={() => void social("lovable")}><LovableMark />Lovable</Button></div>
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t('OR CONTINUE WITH EMAIL', 'أو المتابعة بالبريد الإلكتروني')}<span className="h-px flex-1 bg-border" /></div>
-        </>}
         <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
           {mode === "up" && <Field label={t("Full name", "الاسم الكامل")} error={errors.fullName}><Input autoComplete="name" aria-label={t("Full name", "الاسم الكامل")} aria-invalid={Boolean(errors.fullName)} placeholder="Ahmed Tarek" value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>}
           <Field label={t("Email address", "البريد الإلكتروني")} error={errors.email}><Input dir="ltr" type="email" inputMode="email" autoComplete="email" aria-label={t("Email address", "البريد الإلكتروني")} aria-invalid={Boolean(errors.email)} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>

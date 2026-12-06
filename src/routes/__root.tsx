@@ -14,7 +14,6 @@ import appCss from "../styles.css?url";
 import { MotionConfig } from "framer-motion";
 import { AppShell, ThemeSync } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -42,7 +41,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    // Surfaced in the browser console and the server log; no third-party error service is used.
+    console.error("SkyMate render error", error);
   }, [error]);
 
   return (
@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SkyMate — your next chapter" },
-      { name: "description", content: "Discover destinations, plan trips with AI, keep a private photo journal and travel with practical tools." },
+      { name: "description", content: "Discover destinations, plan trips, keep a private photo journal and travel with practical tools." },
       { property: "og:title", content: "SkyMate" },
       { property: "og:description", content: "Your plans, places and possibilities, beautifully organized." },
       { property: "og:type", content: "website" },

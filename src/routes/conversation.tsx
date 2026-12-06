@@ -11,7 +11,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { actions, uid } from "@/lib/store";
 
 interface Recognition { lang: string; start(): void; abort(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }
-export const Route = createFileRoute("/conversation")({ head: () => ({ meta: [{ title: "Conversation translator — SkyMate" }, { name: "description", content: "Two-way text translation with online AI, offline travel phrases, voice input and spoken output." }, { property: "og:title", content: "SkyMate conversation translator" }, { property: "og:description", content: "Two-way translation with online AI and offline phrases." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: Conversation });
+export const Route = createFileRoute("/conversation")({ head: () => ({ meta: [{ title: "Conversation translator — SkyMate" }, { name: "description", content: "Two-way text translation with online translation, offline travel phrases, voice input and spoken output." }, { property: "og:title", content: "SkyMate conversation translator" }, { property: "og:description", content: "Two-way translation with online and offline phrases." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: Conversation });
 function Conversation() {
   const service = useTranslation();
   const [languages, setLanguages] = useState(["en", "ar"]);

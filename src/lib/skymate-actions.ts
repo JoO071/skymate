@@ -13,6 +13,7 @@ export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("forgotPassword"), email }),
   z.object({ op: z.literal("resetPassword"), email, token: text(2048), newPassword: pwd, confirmPassword: pwd }),
   z.object({ op: z.literal("confirmEmailChange"), userId: id, newEmail: email, token: text(2048) }),
+  z.object({ op: z.literal("session") }),
   z.object({ op: z.literal("load") }),
   z.object({ op: z.literal("logout") }),
   z.object({ op: z.literal("logoutAll") }),
@@ -25,16 +26,6 @@ export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("savePreference"), id: id.optional(), type: text(100), interest: text(200), pace: text(50) }),
   z.object({ op: z.literal("deletePreference"), id }),
   z.object({ op: z.literal("trip"), id }),
-  z.object({ op: z.literal("messages"), id }),
-  z.object({ op: z.literal("createConversation"), title: z.string().trim().max(200).optional(), tripId: id.optional() }),
-  z.object({ op: z.literal("sendMessage"), id, content: text(4000) }),
-  z.object({ op: z.literal("deleteConversation"), id }),
-  z.object({ op: z.literal("feedback"), id, messageId: id, isHelpful: z.boolean() }),
-  z.object({ op: z.literal("kbList") }),
-  z.object({ op: z.literal("kbSave"), id: id.optional(), title: text(200), content: text(20000), isActive: z.boolean() }),
-  z.object({ op: z.literal("kbDelete"), id }),
-  z.object({ op: z.literal("kbSeed") }),
-  z.object({ op: z.literal("exportTraining") }),
 ]);
 export type SkyMateAction = z.infer<typeof skyMateAction>;
 type Route = { path: string; method: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; auth: boolean };
@@ -50,6 +41,7 @@ export function routeFor(a: SkyMateAction): Route {
     case "forgotPassword": return open("/auth/forgot-password");
     case "resetPassword": return open("/auth/reset-password");
     case "confirmEmailChange": return open("/auth/confirm-email-change");
+    case "session": return { path: "/users/me", method: "GET", auth: true };
     case "load": return { path: "/users/me", method: "GET", auth: true };
     case "logout": return { path: "/auth/logout", method: "POST", auth: true };
     case "logoutAll": return { path: "/auth/logout-all", method: "POST", auth: true };
@@ -62,15 +54,5 @@ export function routeFor(a: SkyMateAction): Route {
     case "savePreference": return a.id ? { path: `/users/me/preferences/${a.id}`, method: "PUT", body: { type: a.type, interest: a.interest, pace: a.pace }, auth: true } : { path: "/users/me/preferences", method: "POST", body: { type: a.type, interest: a.interest, pace: a.pace }, auth: true };
     case "deletePreference": return { path: `/users/me/preferences/${a.id}`, method: "DELETE", auth: true };
     case "trip": return { path: `/trips/${a.id}`, method: "GET", auth: true };
-    case "messages": return { path: `/conversations/${a.id}/messages`, method: "GET", auth: true };
-    case "createConversation": return { path: "/conversations", method: "POST", body: { title: a.title || "SkyMate web chat", ...(a.tripId ? { tripId: a.tripId } : {}) }, auth: true };
-    case "sendMessage": return { path: `/conversations/${a.id}/messages`, method: "POST", body: { content: a.content }, auth: true };
-    case "deleteConversation": return { path: `/conversations/${a.id}`, method: "DELETE", auth: true };
-    case "feedback": return { path: `/conversations/${a.id}/messages/${a.messageId}/feedback`, method: "POST", body: { isHelpful: a.isHelpful }, auth: true };
-    case "kbList": return { path: "/admin/assistant/knowledge-base", method: "GET", auth: true };
-    case "kbSave": return a.id ? { path: `/admin/assistant/knowledge-base/${a.id}`, method: "PUT", body: { title: a.title, content: a.content, isActive: a.isActive }, auth: true } : { path: "/admin/assistant/knowledge-base", method: "POST", body: { title: a.title, content: a.content, isActive: a.isActive }, auth: true };
-    case "kbDelete": return { path: `/admin/assistant/knowledge-base/${a.id}`, method: "DELETE", auth: true };
-    case "kbSeed": return { path: "/admin/assistant/knowledge-base/seed-defaults", method: "POST", auth: true };
-    case "exportTraining": return { path: "/admin/assistant/training-data/export", method: "GET", auth: true };
   }
 }
