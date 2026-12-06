@@ -847,6 +847,14 @@ export const arabic: Record<string, string> = {
   "Check your connection and try again.": "تحقّق من اتصالك وحاول مرة أخرى.",
   "No community spots yet": "لا توجد أماكن مجتمع بعد",
   "When travellers share a place and a moderator approves it, it shows up here.": "عندما يشارك مسافر مكانًا ويعتمده مشرف، يظهر هنا.",
+  "New conversation": "محادثة جديدة",
+  "Chat with the SkyMate assistant on your account.": "تحدّث مع مساعد SkyMate من حسابك.",
+  "Loading conversations…": "جارٍ تحميل المحادثات…",
+  "No conversations yet. Start one to chat with the SkyMate assistant.": "لا توجد محادثات بعد. ابدأ محادثة للحديث مع مساعد SkyMate.",
+  "Delete": "حذف",
+  "Delete this conversation?": "حذف هذه المحادثة؟",
+  "Message SkyMate": "رسالة إلى SkyMate",
+  "Ask SkyMate…": "اسأل SkyMate…",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Loader2, Unplug, Trash2 } from "lucide-react";
+import { Loader2, Unplug, Trash2, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,6 +20,8 @@ type User = { id?: number; firstName?: string | null; lastName?: string | null; 
 type Trip = { id: number; destination?: string | null; budget?: number; currency?: string | null; daysNumber?: number; travellersCount?: number; startDate?: string; pace?: string };
 type Pref = { id: number; type?: string | null; interest?: string | null; pace?: string | null };
 type Account = { user: User; roles: string[]; trips: Trip[]; preferences: Pref[] };
+type Chat = { id: number; title?: string | null; updatedAtUtc?: string | null };
+type Message = { id: number; role: string; content?: string | null };
 type FieldDef = [name: string, label: string, type?: string];
 
 function useSkyMate() {
@@ -74,8 +76,9 @@ function SignedIn({ account, run, busy, reload, status, onLeave }: { account: Ac
   return <>
     <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-y py-4"><div className="min-w-0"><h2 className="truncate text-xl">{[u.firstName, u.lastName].filter(Boolean).join(" ") || t("SkyMate account")}</h2><p className="truncate text-sm text-muted-foreground">{u.email}{u.emailConfirmed === false && t(" · email not confirmed")}{account.roles.length > 0 && ` · ${account.roles.join(", ")}`}</p></div><Button variant="outline" disabled={busy} onClick={async () => { await run({ op: "logout" }); onLeave(); }}><Unplug />{t("Disconnect")}</Button></section>
     {status}
-    <Tabs defaultValue="profile"><TabsList className="no-scrollbar h-auto w-full justify-start overflow-x-auto"><TabsTrigger value="trips">{t("Trips")}</TabsTrigger><TabsTrigger value="profile">{t("Profile")}</TabsTrigger><TabsTrigger value="security">{t("Security")}</TabsTrigger></TabsList>
+    <Tabs defaultValue="profile"><TabsList className="no-scrollbar h-auto w-full justify-start overflow-x-auto"><TabsTrigger value="trips">{t("Trips")}</TabsTrigger><TabsTrigger value="conversations">{t("Conversations")}</TabsTrigger><TabsTrigger value="profile">{t("Profile")}</TabsTrigger><TabsTrigger value="security">{t("Security")}</TabsTrigger></TabsList>
       <TabsContent value="trips" className="pt-4"><Trips trips={account.trips} run={run} /></TabsContent>
+      <TabsContent value="conversations" className="pt-4"><Conversations run={run} busy={busy} /></TabsContent>
       <TabsContent value="profile" className="space-y-6 pt-4">
         <Section title={t("Name")}><MiniForm key={`${u.firstName}${u.lastName}`} busy={busy} submit="Save name" initial={{ firstName: u.firstName ?? "", lastName: u.lastName ?? "" }} fields={[["firstName", t("First name")], ["lastName", t("Last name")]]} onSubmit={(v) => act({ op: "updateProfile", firstName: v["firstName"] ?? "", lastName: v["lastName"] ?? "" }, "Profile saved.")} /></Section>
         <Section title={t("Phone number")}><p className="text-sm text-muted-foreground">{u.phoneNumber || t("No phone number saved.")}</p><MiniForm busy={busy} submit="Save phone" fields={[["phoneNumber", t("Phone (+country code)"), "tel"]]} onSubmit={(v) => act({ op: "setPhone", phoneNumber: v["phoneNumber"] ?? "" }, "Phone saved.")} />{u.phoneNumber && <Button variant="outline" disabled={busy} onClick={() => void act({ op: "removePhone" }, "Phone removed.")}><Trash2 />{t("Remove phone")}</Button>}</Section>
@@ -91,6 +94,32 @@ function SignedIn({ account, run, busy, reload, status, onLeave }: { account: Ac
       </TabsContent>
     </Tabs>
   </>;
+}
+
+function Conversations({ run, busy }: { run: Run; busy: boolean }) {
+  const [list, setList] = useState<Chat[] | null>(null);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
+  const load = useCallback(async () => { const r = await run({ op: "conversations" }); setList(r ? (r.data as Chat[]) : []); }, [run]);
+  const open = useCallback(async (id: number) => { const r = await run({ op: "conversationMessages", id }); if (r) { setOpenId(id); setMessages(r.data as Message[]); } }, [run]);
+  useEffect(() => { void load(); }, [load]);
+  return <div className="space-y-4">
+    <div className="flex flex-wrap items-center gap-2">
+      <Button disabled={busy} onClick={async () => { const r = await run({ op: "newConversation" }); if (r) { await load(); const chat = r.data as Chat | null; if (chat?.id) await open(chat.id); } }}><Plus />{t("New conversation")}</Button>
+      <span className="text-sm text-muted-foreground">{t("Chat with the SkyMate assistant on your account.")}</span>
+    </div>
+    {list === null ? <p className="text-sm text-muted-foreground">{t("Loading conversations…")}</p>
+      : list.length === 0 ? <p className="text-sm text-muted-foreground">{t("No conversations yet. Start one to chat with the SkyMate assistant.")}</p>
+      : <div className="flex flex-wrap gap-2">{list.map((chat) => <span key={chat.id} className="inline-flex items-center"><Button variant={openId === chat.id ? "secondary" : "outline"} disabled={busy} onClick={() => void open(chat.id)}>{chat.title || `${t("Conversation")} ${chat.id}`}</Button><Button size="icon" variant="ghost" aria-label={`${t("Delete")} ${chat.title || chat.id}`} disabled={busy} onClick={async () => { if (!window.confirm(t("Delete this conversation?"))) return; if (await run({ op: "deleteConversation", id: chat.id })) { if (openId === chat.id) { setOpenId(null); setMessages([]); } await load(); } }}><Trash2 /></Button></span>)}</div>}
+    {openId !== null && <div className="space-y-3">
+      <div aria-live="polite" className="space-y-3">{messages.map((m) => <article key={m.id} className="border-s-2 ps-4"><p className="text-xs font-semibold text-muted-foreground">{m.role === "User" ? t("You") : "SkyMate"}</p><p dir="auto" className="whitespace-pre-wrap break-words">{m.content}</p></article>)}</div>
+      <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (!draft.trim()) return; if (await run({ op: "sendChatMessage", id: openId, content: draft })) { setDraft(""); await open(openId); } }}>
+        <Textarea aria-label={t("Message SkyMate")} dir="auto" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("Ask SkyMate…")} />
+        <Button type="submit" disabled={busy || !draft.trim()}>{busy ? <Loader2 className="animate-spin" /> : <Send />}{t("Send")}</Button>
+      </form>
+    </div>}
+  </div>;
 }
 
 function Trips({ trips, run }: { trips: Trip[]; run: Run }) {
