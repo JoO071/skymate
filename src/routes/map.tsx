@@ -29,6 +29,7 @@ export const Route = createFileRoute("/map")({
 });
 
 type Filter = "all" | "visited" | "saved" | "memories";
+const FILTER_LABELS: Record<Filter, string> = { all: t("All"), visited: t("Visited"), saved: t("Bucket list"), memories: t("Memories") };
 
 function MapPage() {
   const search = Route.useSearch();
@@ -53,13 +54,10 @@ function MapPage() {
       <PageHeader eyebrow={t("Wander")} title={t("Map")}>
         <div className="flex rounded-full bg-muted p-1" role="group" aria-label={t("Marker filter")}>
           {(["all", "visited", "saved", "memories"] as const).map((f) => (
-            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium capitalize", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{f === "saved" ? t("Bucket list") : f}</button>
+            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{FILTER_LABELS[f]}</button>
           ))}
         </div>
       </PageHeader>
-      <div className="mb-3 flex flex-wrap gap-2">
-        {DESTINATIONS.map((d) => <Button key={d.id} size="sm" variant="outline" onClick={() => setFocus({ lat: d.lat, lng: d.lng, zoom: 12 })}>{d.name}</Button>)}
-      </div>
       {precise && <Button variant="outline" className="mb-3" onClick={() => { if (!navigator.geolocation) { setLocationError("Location is unavailable in this browser."); return; } navigator.geolocation.getCurrentPosition((p) => setFocus({lat:p.coords.latitude,lng:p.coords.longitude,zoom:13}), () => setLocationError("Location permission was denied or your position is unavailable.")); }}><LocateFixed />{t("My location")}</Button>}
       {locationError && <p role="status" className="mb-3 text-sm text-destructive">{locationError}</p>}
       <div className="relative h-[60vh] min-h-[420px] overflow-hidden rounded-[2rem] bg-muted shadow-soft">
@@ -94,6 +92,19 @@ function MapPage() {
             </motion.div>
           )}
         </BottomSheet>
+      </div>
+      <div className="mt-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{t("Places on the map")}</p>
+        {places.length === 0 ? <p className="text-sm text-muted-foreground">{t("No places in this filter yet.")}</p> : (
+          <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4">
+            {places.map((place) => (
+              <button key={place.id} type="button" onClick={() => setSelected(place.id)} aria-pressed={selected === place.id} className={cn("flex shrink-0 snap-start items-center gap-2 rounded-full border px-3 py-2 text-sm", selected === place.id ? "border-primary bg-secondary font-semibold" : "bg-card")}>
+                <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", visits[place.id] ? "bg-primary" : saved.includes(place.id) ? "bg-sun" : "bg-ocean")} />
+                <span className="whitespace-nowrap">{place.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">{t("Map data © OpenStreetMap contributors.")}</p>
     </div>

@@ -861,6 +861,7 @@ export const arabic: Record<string, string> = {
   "Confirmation sent": "تم إرسال التأكيد",
   "If that account exists, a new confirmation email is on its way.": "إذا كان هذا الحساب موجودًا، فرسالة تأكيد جديدة في طريقها إليك.",
   "The email address or password is incorrect.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "Places on the map": "أماكن على الخريطة",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */
