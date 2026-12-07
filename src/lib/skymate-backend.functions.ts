@@ -11,7 +11,7 @@ export const skyMateCall = createServerFn({ method: "POST" })
     try {
       api.verifyBackendRequest();
       const route = routeFor(data);
-      if (data.op === "login") {
+      if (data.op === "login" || data.op === "googleLogin") {
         const login = await api.backendRequest(route.path, { method: "POST", body: route.body }) as { accessToken?: string; expiresInSeconds?: number; refreshToken?: string; user?: unknown };
         if (!login?.accessToken) throw new api.BackendError("SkyMate did not return a session.");
         api.storeSession({ accessToken: login.accessToken, expiresInSeconds: login.expiresInSeconds ?? 900, refreshToken: login.refreshToken ?? null }, data.remember !== false);

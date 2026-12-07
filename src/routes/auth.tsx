@@ -17,6 +17,7 @@ import { DESTINATIONS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { AuthLanguagePicker } from "@/components/AuthLanguagePicker";
 import { authErrorText, useAuthLanguage } from "@/lib/auth-language";
+import { googleClientId, requestGoogleIdToken } from "@/lib/google-signin";
 import { t } from "@/lib/i18n";
 
 const authHero = DESTINATIONS.find((d) => d.id === "udaipur") ?? DESTINATIONS[0];
@@ -56,12 +57,18 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [failedEmail, setFailedEmail] = useState("");
   const [resent, setResent] = useState(false);
+  // A sign-up or reset failure used to reach the visitor only as a toast that disappears after a
+  // few seconds; the API's own message now stays on the form until they change something.
+  const [formError, setFormError] = useState("");
+  // Empty until the team's client ID is configured; the page then shows no Google control at all.
+  const [googleId] = useState(() => googleClientId());
+  const [googleError, setGoogleError] = useState("");
   const [errors, setErrors] = useState<AuthErrors>({});
 
   useEffect(() => { if (user && next !== "/") window.location.assign(next); }, [user, next]);
 
   const changeMode = (nextMode: AuthMode) => {
-    setMode(nextMode); setErrors({}); setPassword(""); setConfirmPassword(""); setAcceptedTerms(false); setFailedEmail(""); setResent(false);
+    setMode(nextMode); setErrors({}); setPassword(""); setConfirmPassword(""); setAcceptedTerms(false); setFailedEmail(""); setResent(false); setFormError("");
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -69,6 +76,7 @@ function AuthPage() {
     const nextErrors = validateAuthForm({ mode, email, password, fullName, confirmPassword, acceptedTerms });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
+    setFormError("");
     setBusy(true);
     try {
       if (mode === "forgot") {
@@ -102,9 +110,26 @@ function AuthPage() {
     } catch (err) {
       const message = authErrorText(err instanceof Error ? err.message : t("Something went wrong. Please try again."), language);
       if (mode === "in") setFailedEmail(email.trim());
+      else setFormError(message ?? t("Something went wrong. Please try again."));
       toast.error(message);
     }
     finally { setBusy(false); }
+  };
+
+  const googleSignIn = async () => {
+    if (!googleId) return;
+    setGoogleError("");
+    setBusy(true);
+    try {
+      const idToken = await requestGoogleIdToken(googleId);
+      const result = await call({ data: { op: "googleLogin", idToken, remember } });
+      if (!result.ok) throw new Error(result.error);
+      setSessionPreference(remember);
+      setSession({ user: JSON.parse(result.data) as SessionUser });
+      if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
+    } catch (err) {
+      setGoogleError(authErrorText(err instanceof Error ? err.message : t("Something went wrong. Please try again."), language) ?? t("Something went wrong. Please try again."));
+    } finally { setBusy(false); }
   };
 
   if (user) return <main lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="grid min-h-screen place-items-center bg-background px-5"><section className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-lift"><div className="mb-6 flex justify-center"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateMark className="mx-auto h-14 w-14" /><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t('Welcome back')}</p><h1 className="mt-2 text-3xl">{t("You're signed in")}</h1><p className="mt-2 text-sm text-muted-foreground">{user.email}</p><div className="mt-6 grid gap-2"><Button asChild><Link to="/">{t('Continue to SkyMate')}<ArrowRight /></Link></Button><Button variant="outline" onClick={() => { clearSessionPreference(); void endSession(); }}>{t('Sign out')}</Button></div></section></main>;
@@ -129,6 +154,13 @@ function AuthPage() {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
         <Link to="/" aria-label="SkyMate home" className="mb-8 inline-flex lg:hidden"><SkyMateLogo /></Link>
         <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{t('Your next chapter')}</p><h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{subtitle}</p></div>
+        {googleId && <div className="mb-6">
+          <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => void googleSignIn()} className="h-13 w-full rounded-xl">
+            <svg viewBox="0 0 48 48" aria-hidden="true" className="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.86.92 7.51 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            {t("Continue with Google")}
+          </Button>
+          {googleError && <div role="alert" className="mt-3 rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{googleError}</p></div>}
+        </div>}
         <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
           {mode === "up" && <Field label={t("Full name")} error={errors.fullName}><Input autoComplete="name" aria-label={t("Full name")} aria-invalid={Boolean(errors.fullName)} placeholder="Ahmed Tarek" value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>}
           <Field label={t("Email address")} error={errors.email}><Input dir="ltr" type="email" inputMode="email" autoComplete="email" aria-label={t("Email address")} aria-invalid={Boolean(errors.email)} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>
@@ -144,6 +176,7 @@ function AuthPage() {
           {mode === "in" && <div className="flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />{t('Keep me signed in')}</label><button type="button" onClick={() => changeMode("forgot")} className="min-h-11 text-sm font-semibold text-teal hover:underline">{t('Forgot password?')}</button></div>}
           {mode === "up" && <div><label className="flex cursor-pointer items-start gap-3 text-sm leading-6"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" /><span>{t('I agree to the ')}<Link to="/terms" className="font-semibold text-teal underline">{t('Terms')}</Link>{t(' and ')}<Link to="/privacy" className="font-semibold text-teal underline">{t('Privacy Policy')}</Link>{t(".")}</span></label>{errors.terms && <p role="alert" className="mt-1 text-xs text-destructive">{authErrorText(errors.terms, language)}</p>}<p className="mt-2 pl-7 text-xs leading-5 text-muted-foreground">{t('Your travel journal stays on your device. Account conversations are private to you.')}</p></div>}
           {mode === "up" && <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />{t('Keep me signed in on this device')}</label>}
+          {mode !== "in" && formError && <div role="alert" className="rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{formError}</p></div>}
           <Button type="submit" size="lg" disabled={busy} className="h-13 w-full rounded-xl">{busy ? <Loader2 className="animate-spin" /> : mode === "up" ? <Check /> : <LockKeyhole />}{busy ? t("Please wait…") : mode === "up" ? t("Create my account") : mode === "forgot" ? t("Send reset link") : t("Log in to SkyMate")}</Button>
         </form>
         <div className="mt-6 text-center text-sm text-muted-foreground">{mode === "in" ? <>{t('New to SkyMate? ')}<button type="button" className="min-h-11 font-bold text-teal hover:underline" onClick={() => changeMode("up")}>{t('Create an account')}</button></> : mode === "up" ? <>{t('Already have an account? ')}<button type="button" className="min-h-11 font-bold text-teal hover:underline" onClick={() => changeMode("in")}>{t('Log in')}</button></> : <button type="button" className="min-h-11 font-bold text-teal hover:underline" onClick={() => changeMode("in")}>{t('Back to log in')}</button>}</div>

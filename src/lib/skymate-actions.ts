@@ -8,6 +8,8 @@ const text = (max: number) => z.string().trim().min(1).max(max);
 export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("register"), firstName: text(100), lastName: text(100), email, password: pwd, confirmPassword: pwd }),
   z.object({ op: z.literal("login"), email, password: pwd, remember: z.boolean().optional() }),
+  z.object({ op: z.literal("googleLogin"), idToken: text(4096), remember: z.boolean().optional() }),
+  z.object({ op: z.literal("googleLink"), idToken: text(4096) }),
   z.object({ op: z.literal("confirmEmail"), email, token: text(2048) }),
   z.object({ op: z.literal("resendConfirmation"), email }),
   z.object({ op: z.literal("forgotPassword"), email }),
@@ -49,6 +51,8 @@ export function routeFor(a: SkyMateAction): Route {
     case "confirmEmailChange": return open("/auth/confirm-email-change");
     case "session": return { path: "/users/me", method: "GET", auth: true };
     case "load": return { path: "/users/me", method: "GET", auth: true };
+    case "googleLogin": return { path: "/auth/google", method: "POST", body: { idToken: a.idToken }, auth: false };
+    case "googleLink": return { path: "/auth/google/link", method: "POST", body: { idToken: a.idToken }, auth: true };
     case "logout": return { path: "/auth/logout", method: "POST", auth: true };
     case "logoutAll": return { path: "/auth/logout-all", method: "POST", auth: true };
     case "changePassword": return { path: "/auth/change-password", method: "POST", body: rest, auth: true };
