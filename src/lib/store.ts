@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { CountryCode, Place } from "./data";
 import type { Trip } from "./trip";
 import { savePhrase, type SavedPhrase } from "./phrasebook";
@@ -67,10 +67,31 @@ function subscribe(l: () => void) { listeners.add(l); return () => listeners.del
 const getSnapshot = () => { load(); return state; };
 const getServer = () => DEFAULT_STATE;
 
-export function getLanguageSnapshot() { return getSnapshot().authLanguage; }
+// The server cannot see what this browser has stored, so it always renders the defaults. The first
+// client render has to match that HTML or React throws a hydration error (React #418) and the page
+// flashes English before the stored language is applied. So the stored state is only read once the
+// shell has hydrated: markHydrated() is called from the root component after mount.
+let hydrated = false;
+export function markHydrated() {
+  if (hydrated) return;
+  hydrated = true;
+  listeners.forEach((l) => l());
+}
+
+export function getLanguageSnapshot() {
+  return hydrated ? getSnapshot().authLanguage : getServer().authLanguage;
+}
 
 export function useApp<T>(select: (s: AppState) => T): T {
-  return useSyncExternalStore(subscribe, () => select(getSnapshot()), () => select(getServer()));
+  const value = useSyncExternalStore(
+    subscribe,
+    () => select(hydrated ? getSnapshot() : getServer()),
+    () => select(getServer()),
+  );
+  // Runs once the first component has hydrated, so the stored language and saved places apply from
+  // the render after that instead of during hydration.
+  useEffect(markHydrated, []);
+  return value;
 }
 
 export const actions = {
