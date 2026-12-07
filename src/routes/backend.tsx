@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Loader2, Unplug, Trash2, Plus, Send } from "lucide-react";
+import { Loader2, Unplug, Trash2, Plus, Send, ThumbsUp, ThumbsDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,7 +21,7 @@ type Trip = { id: number; destination?: string | null; budget?: number; currency
 type Pref = { id: number; type?: string | null; interest?: string | null; pace?: string | null };
 type Account = { user: User; roles: string[]; trips: Trip[]; preferences: Pref[] };
 type Chat = { id: number; title?: string | null; updatedAtUtc?: string | null };
-type Message = { id: number; role: string; content?: string | null };
+type Message = { id: number; role: string; content?: string | null; isHelpful?: boolean | null };
 type FieldDef = [name: string, label: string, type?: string];
 
 function useSkyMate() {
@@ -103,6 +103,13 @@ function Conversations({ run, busy }: { run: Run; busy: boolean }) {
   const [draft, setDraft] = useState("");
   const load = useCallback(async () => { const r = await run({ op: "conversations" }); setList(r ? (r.data as Chat[]) : []); }, [run]);
   const open = useCallback(async (id: number) => { const r = await run({ op: "conversationMessages", id }); if (r) { setOpenId(id); setMessages(r.data as Message[]); } }, [run]);
+  // POST /conversations/{id}/messages/{messageId}/feedback — the assistant's reply rating.
+  const rate = useCallback(async (message: Message, isHelpful: boolean) => {
+    if (openId === null) return;
+    if (await run({ op: "messageFeedback", id: openId, messageId: message.id, isHelpful })) {
+      setMessages((current) => current.map((m) => (m.id === message.id ? { ...m, isHelpful } : m)));
+    }
+  }, [openId, run]);
   useEffect(() => { void load(); }, [load]);
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center gap-2">
@@ -113,7 +120,12 @@ function Conversations({ run, busy }: { run: Run; busy: boolean }) {
       : list.length === 0 ? <p className="text-sm text-muted-foreground">{t("No conversations yet. Start one to chat with the SkyMate assistant.")}</p>
       : <div className="flex flex-wrap gap-2">{list.map((chat) => <span key={chat.id} className="inline-flex items-center"><Button variant={openId === chat.id ? "secondary" : "outline"} disabled={busy} onClick={() => void open(chat.id)}>{chat.title || `${t("Conversation")} ${chat.id}`}</Button><Button size="icon" variant="ghost" aria-label={`${t("Delete")} ${chat.title || chat.id}`} disabled={busy} onClick={async () => { if (!window.confirm(t("Delete this conversation?"))) return; if (await run({ op: "deleteConversation", id: chat.id })) { if (openId === chat.id) { setOpenId(null); setMessages([]); } await load(); } }}><Trash2 /></Button></span>)}</div>}
     {openId !== null && <div className="space-y-3">
-      <div aria-live="polite" className="space-y-3">{messages.map((m) => <article key={m.id} className="border-s-2 ps-4"><p className="text-xs font-semibold text-muted-foreground">{m.role === "User" ? t("You") : "SkyMate"}</p><p dir="auto" className="whitespace-pre-wrap break-words">{m.content}</p></article>)}</div>
+      <div aria-live="polite" className="space-y-3">{messages.map((m) => <article key={m.id} className="border-s-2 ps-4"><p className="text-xs font-semibold text-muted-foreground">{m.role === "User" ? t("You") : "SkyMate"}</p><p dir="auto" className="whitespace-pre-wrap break-words">{m.content}</p>
+        {m.role !== "User" && <div className="mt-1 flex items-center gap-1">
+          <Button size="icon" variant={m.isHelpful === true ? "secondary" : "ghost"} aria-label={t("Helpful")} aria-pressed={m.isHelpful === true} disabled={busy} onClick={() => void rate(m, true)}><ThumbsUp /></Button>
+          <Button size="icon" variant={m.isHelpful === false ? "secondary" : "ghost"} aria-label={t("Not helpful")} aria-pressed={m.isHelpful === false} disabled={busy} onClick={() => void rate(m, false)}><ThumbsDown /></Button>
+        </div>}
+      </article>)}</div>
       <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (!draft.trim()) return; if (await run({ op: "sendChatMessage", id: openId, content: draft })) { setDraft(""); await open(openId); } }}>
         <Textarea aria-label={t("Message SkyMate")} dir="auto" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("Ask SkyMate…")} />
         <Button type="submit" disabled={busy || !draft.trim()}>{busy ? <Loader2 className="animate-spin" /> : <Send />}{t("Send")}</Button>

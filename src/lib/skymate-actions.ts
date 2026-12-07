@@ -34,6 +34,7 @@ export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("deleteConversation"), id }),
   z.object({ op: z.literal("conversationMessages"), id }),
   z.object({ op: z.literal("sendChatMessage"), id, content: z.string().trim().min(1).max(1000) }),
+  z.object({ op: z.literal("messageFeedback"), id, messageId: id, isHelpful: z.boolean() }),
 ]);
 export type SkyMateAction = z.infer<typeof skyMateAction>;
 type Route = { path: string; method: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; auth: boolean };
@@ -70,5 +71,6 @@ export function routeFor(a: SkyMateAction): Route {
     case "deleteConversation": return { path: `/conversations/${a.id}`, method: "DELETE", auth: true };
     case "conversationMessages": return { path: `/conversations/${a.id}/messages`, method: "GET", auth: true };
     case "sendChatMessage": return { path: `/conversations/${a.id}/messages`, method: "POST", body: { content: a.content }, auth: true };
+    case "messageFeedback": return { path: `/conversations/${a.id}/messages/${a.messageId}/feedback`, method: "POST", body: { isHelpful: a.isHelpful }, auth: true };
   }
 }

@@ -786,6 +786,8 @@ export const arabic: Record<string, string> = {
   "SkyMate": "SkyMate",
   "Something went wrong on our end. You can try refreshing or head back home.": "حدث خطأ من جانبنا. جرّب تحديث الصفحة أو العودة للرئيسية.",
   "Continue with Google": "المتابعة باستخدام جوجل",
+  "Helpful": "مفيد",
+  "Not helpful": "غير مفيد",
   "The page you're looking for doesn't exist or has been moved.": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   "This page didn't load": "هذه الصفحة لم تُحمَّل",
   "Toggle Sidebar": "إظهار أو إخفاء القائمة الجانبية",
