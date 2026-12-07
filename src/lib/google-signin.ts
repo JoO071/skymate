@@ -9,8 +9,17 @@
  * the SkyMate API and keeps the resulting session in HttpOnly cookies. The token never stays in the
  * browser and is never stored.
  */
+/**
+ * The team's "SkyMate Web" OAuth client (project skymate-517019). A Google client ID is public by
+ * design - it is visible in every page that uses Google Identity Services - and the authorised
+ * origins on the client are what restrict it. VITE_GOOGLE_CLIENT_ID overrides it, so pointing the
+ * app at a different client (staging, a new project) needs no code change.
+ */
+const DEFAULT_CLIENT_ID = "714431800437-u0vb87l31ltck6mci53k3t246oc4oejj.apps.googleusercontent.com";
+
 export function googleClientId(): string {
-  const id = String(import.meta.env["VITE_GOOGLE_CLIENT_ID"] ?? "").trim();
+  const configured = String(import.meta.env["VITE_GOOGLE_CLIENT_ID"] ?? "").trim();
+  const id = configured || DEFAULT_CLIENT_ID;
   return id.endsWith(".apps.googleusercontent.com") ? id : "";
 }
 
