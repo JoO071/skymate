@@ -76,6 +76,10 @@ export const Route = createRootRouteWithContext<{
       name: "viewport",
       content: "width=device-width, initial-scale=1"
     }, {
+      // Google Search Console ownership check. Google requires it to stay after verification.
+      name: "google-site-verification",
+      content: "c-aGXXXjxzqPOm4h06OG1YzNHwXMRCSlfGILNPgJmzM"
+    }, {
       title: "SkyMate — your next chapter"
     }, {
       name: "description",
