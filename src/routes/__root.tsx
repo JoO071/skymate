@@ -35,7 +35,9 @@ function ErrorComponent({
     console.error("SkyMate render error", error);
   }, [error]);
   useEffect(() => {
-    // After a deploy the page may still hold a reference to a chunk that no longer exists. Reload once.
+    // After a deploy, or on a flaky mobile connection, a lazily imported chunk can fail to load.
+    // A full reload is the only thing that can fix it, so do it once automatically. The guard is
+    // cleared by RootComponent after a page renders successfully, so a later failure still recovers.
     if (!isChunkLoadError(error)) return;
     const key = "skymate:chunk-reload";
     if (sessionStorage.getItem(key)) return;
@@ -48,6 +50,12 @@ function ErrorComponent({
         <p className="mt-2 text-sm text-muted-foreground">{t("Something went wrong on our end. You can try refreshing or head back home.")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button onClick={() => {
+          // A missing chunk cannot be fixed by re-rendering: it needs a fresh page load.
+          if (isChunkLoadError(error)) {
+            sessionStorage.removeItem("skymate:chunk-reload");
+            window.location.reload();
+            return;
+          }
           router.invalidate();
           reset();
         }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">{t("Try again")}</button>
@@ -128,6 +136,14 @@ function RootComponent() {
   const {
     queryClient
   } = Route.useRouteContext();
+  useEffect(() => {
+    // The page rendered, so any earlier chunk-load failure is behind us; allow the next one to reload too.
+    try {
+      sessionStorage.removeItem("skymate:chunk-reload");
+    } catch {
+      // Private mode can refuse storage access; the guard is an optimisation, not a requirement.
+    }
+  }, []);
   return <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <MotionConfig reducedMotion="user">

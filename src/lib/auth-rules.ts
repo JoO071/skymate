@@ -49,22 +49,49 @@ export function validatePasswordReset(password: string, confirmPassword: string)
 const REMEMBER_KEY = "skymate:session-preference";
 const TAB_KEY = "skymate:tab-session";
 
+/**
+ * Some browsers refuse storage access outright (Safari with "Block All Cookies", private mode,
+ * in-app browsers, a Chrome profile blocking site data). Touching localStorage there throws a
+ * SecurityError, so every read and write goes through these guards: a browser that blocks storage
+ * must still get the app, not a crash screen.
+ */
+function readStorage(kind: "local" | "session", key: string): string | null {
+  try {
+    return (kind === "local" ? window.localStorage : window.sessionStorage).getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(kind: "local" | "session", key: string, value: string | null) {
+  try {
+    const store = kind === "local" ? window.localStorage : window.sessionStorage;
+    if (value === null) store.removeItem(key);
+    else store.setItem(key, value);
+  } catch {
+    // Storage is unavailable; the preference simply does not persist on this device.
+  }
+}
+
 export function shouldEndTabSession(preference: string | null, tabActive: string | null) {
   return preference === "tab" && tabActive !== "active";
 }
 
 export function setSessionPreference(remember: boolean) {
-  window.localStorage.setItem(REMEMBER_KEY, remember ? "persistent" : "tab");
-  window.sessionStorage.setItem(TAB_KEY, "active");
+  writeStorage("local", REMEMBER_KEY, remember ? "persistent" : "tab");
+  writeStorage("session", TAB_KEY, "active");
 }
 
 export function clearSessionPreference() {
-  window.localStorage.removeItem(REMEMBER_KEY);
-  window.sessionStorage.removeItem(TAB_KEY);
+  writeStorage("local", REMEMBER_KEY, null);
+  writeStorage("session", TAB_KEY, null);
 }
 
 export function enforceSessionPreference() {
-  if (!shouldEndTabSession(window.localStorage.getItem(REMEMBER_KEY), window.sessionStorage.getItem(TAB_KEY))) return false;
+  const preference = readStorage("local", REMEMBER_KEY);
+  const tabActive = readStorage("session", TAB_KEY);
+  // Unreadable storage means "cannot tell", which must never sign anyone out.
+  if (!shouldEndTabSession(preference, tabActive)) return false;
   clearSessionPreference();
   return true;
 }

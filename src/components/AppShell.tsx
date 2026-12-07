@@ -92,9 +92,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (BARE_ROUTES.includes(pathname)) return;
     if (!onboarded) {
-      const raw = window.localStorage.getItem("travel-explorer:v1");
-      try { if (!raw || !JSON.parse(raw).onboarded) void navigate({ to: "/onboarding" }); }
-      catch { void navigate({ to: "/onboarding" }); }
+      try {
+        const raw = window.localStorage.getItem("travel-explorer:v1");
+        if (!raw || !JSON.parse(raw).onboarded) void navigate({ to: "/onboarding" });
+      } catch {
+        // Unreadable storage means we cannot tell; send them to onboarding rather than crash.
+        void navigate({ to: "/onboarding" });
+      }
     }
   }, [onboarded, pathname, navigate]);
 
