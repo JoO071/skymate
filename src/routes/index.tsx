@@ -217,9 +217,9 @@ function Home() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {journal.slice(0, 6).map(j => {
           const p = j.placeId ? placeById(j.placeId) : undefined;
-          return <div key={j.id} className="overflow-hidden rounded-3xl bg-card shadow-soft">
+          return <div key={j.id} className="flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-soft">
                 {photoKeys(j)[0] ? <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-[4/3]" /> : p ? <Img src={p.image} alt={p.name} className="aspect-[4/3]" /> : <div className="aspect-[4/3] bg-hero" />}
-                <div className="p-4"><p className="text-xs text-muted-foreground">{j.date}</p><p className="line-clamp-2 text-sm">{j.caption}</p></div>
+                <div className="flex flex-1 flex-col p-4"><p className="text-xs text-muted-foreground">{j.date}</p><p className="line-clamp-2 min-h-[2.5rem] text-sm">{j.caption}</p></div>
               </div>;
         })}
           {journal.length === 0 && <p className="text-muted-foreground">{t("Add photos to your journal to see them here.")}</p>}
