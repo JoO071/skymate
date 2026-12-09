@@ -223,7 +223,7 @@ export const arabic: Record<string, string> = {
   "Enter a valid email address.": "أدخل بريدًا إلكترونيًا صحيحًا.",
   "Enter your account email and we'll send you a secure reset link.": "أدخل بريد حسابك وسنرسل لك رابطًا آمنًا لاستعادة كلمة المرور.",
   "Enter your full name.": "أدخل اسمك الكامل.",
-  "Ahmed": "أحمد",
+  "Enter your name": "اكتب اسمك",
   "Connecting to Google…": "جارٍ الاتصال بجوجل…",
   "Waiting for Google to open its sign-in window.": "في انتظار أن تفتح جوجل نافذة الدخول.",
   "Try again": "حاول مرة أخرى",

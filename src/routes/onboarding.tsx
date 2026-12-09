@@ -57,7 +57,7 @@ function Onboarding() {
           ))}
         </fieldset>
         <label className="mt-6 block max-w-sm text-sm font-medium">{t("What should we call you?")}
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Ahmed")} className="mt-2 h-11 rounded-full bg-card px-4" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Enter your name")} className="mt-2 h-11 rounded-full bg-card px-4" />
         </label>
         <Button size="lg" className="mt-8 w-full sm:w-fit" onClick={() => { actions.update({ onboarded: true, country, name: name.trim() || t("Traveller") }); void navigate({ to: "/" }); }}>{t("Start exploring")}
         </Button>
