@@ -158,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="w-full min-w-0 px-4 pb-44 pt-6 sm:px-6 lg:pb-28 lg:pr-44">
+      <main id="main" className="w-full min-w-0 px-4 pb-44 pt-6 sm:px-6 lg:pb-32 lg:pr-6">
         <motion.div key={pathname} initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}>
           <Fragment key={language}>{children}</Fragment>
         </motion.div>

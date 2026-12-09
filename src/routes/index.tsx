@@ -214,10 +214,10 @@ function Home() {
 
       <motion.section variants={rise}>
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-2xl font-semibold">{t("Recent memories")}</h2><Button asChild variant="outline" className="shrink-0 border-primary/40 bg-card text-primary"><Link to="/travels"><BookImage className="size-4" />{t("Journal")}<ArrowRight className="size-4" /></Link></Button></div>
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {journal.slice(0, 6).map(j => {
           const p = j.placeId ? placeById(j.placeId) : undefined;
-          return <div key={j.id} className="w-64 shrink-0 snap-start overflow-hidden rounded-3xl bg-card shadow-soft">
+          return <div key={j.id} className="overflow-hidden rounded-3xl bg-card shadow-soft">
                 {photoKeys(j)[0] ? <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-[4/3]" /> : p ? <Img src={p.image} alt={p.name} className="aspect-[4/3]" /> : <div className="aspect-[4/3] bg-hero" />}
                 <div className="p-4"><p className="text-xs text-muted-foreground">{j.date}</p><p className="line-clamp-2 text-sm">{j.caption}</p></div>
               </div>;
