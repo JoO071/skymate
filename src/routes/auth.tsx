@@ -63,6 +63,7 @@ function AuthPage() {
   // Empty until the team's client ID is configured; the page then shows no Google control at all.
   const [googleId] = useState(() => googleClientId());
   const [googleError, setGoogleError] = useState("");
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [errors, setErrors] = useState<AuthErrors>({});
 
   useEffect(() => { if (user && next !== "/") window.location.assign(next); }, [user, next]);
@@ -117,9 +118,9 @@ function AuthPage() {
   };
 
   const googleSignIn = async () => {
-    if (!googleId) return;
+    if (!googleId || googleBusy) return;
     setGoogleError("");
-    setBusy(true);
+    setGoogleBusy(true);
     try {
       const idToken = await requestGoogleIdToken(googleId);
       const result = await call({ data: { op: "googleLogin", idToken, remember } });
@@ -128,8 +129,9 @@ function AuthPage() {
       setSession({ user: JSON.parse(result.data) as SessionUser });
       if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
     } catch (err) {
-      setGoogleError(authErrorText(err instanceof Error ? err.message : t("Something went wrong. Please try again."), language) ?? t("Something went wrong. Please try again."));
-    } finally { setBusy(false); }
+      const raw = err instanceof Error ? err.message : "";
+      setGoogleError(authErrorText(raw, language) ?? t(raw || "Something went wrong. Please try again."));
+    } finally { setGoogleBusy(false); }
   };
 
   if (user) return <main lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="grid min-h-screen place-items-center bg-background px-5"><section className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-lift"><div className="mb-6 flex justify-center"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateMark className="mx-auto h-14 w-14" /><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t('Welcome back')}</p><h1 className="mt-2 text-3xl">{t("You're signed in")}</h1><p className="mt-2 text-sm text-muted-foreground">{user.email}</p><div className="mt-6 grid gap-2"><Button asChild><Link to="/">{t('Continue to SkyMate')}<ArrowRight /></Link></Button><Button variant="outline" onClick={() => { clearSessionPreference(); void endSession(); }}>{t('Sign out')}</Button></div></section></main>;
@@ -155,11 +157,12 @@ function AuthPage() {
         <Link to="/" aria-label="SkyMate home" className="mb-8 inline-flex lg:hidden"><SkyMateLogo /></Link>
         <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{t('Your next chapter')}</p><h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{subtitle}</p></div>
         {googleId && <div className="mb-6">
-          <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => void googleSignIn()} className="h-13 w-full rounded-xl">
+          <Button type="button" variant="outline" size="lg" disabled={busy || googleBusy} aria-busy={googleBusy} onClick={() => void googleSignIn()} className="h-13 w-full rounded-xl">
             <svg viewBox="0 0 48 48" aria-hidden="true" className="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.86.92 7.51 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-            {t("Continue with Google")}
+            {googleBusy ? t("Connecting to Google…") : t("Continue with Google")}
           </Button>
-          {googleError && <div role="alert" className="mt-3 rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{googleError}</p></div>}
+          {googleBusy && <p role="status" className="mt-2 text-xs text-muted-foreground">{t("Waiting for Google to open its sign-in window.")}</p>}
+          {googleError && <div role="alert" className="mt-3 rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{googleError}</p><Button type="button" variant="ghost" size="sm" className="mt-2 px-0 text-teal" onClick={() => void googleSignIn()}>{t("Try again")}</Button></div>}
         </div>}
         <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
           {mode === "up" && <Field label={t("Full name")} error={errors.fullName}><Input autoComplete="name" aria-label={t("Full name")} aria-invalid={Boolean(errors.fullName)} placeholder="Ahmed Tarek" value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>}
