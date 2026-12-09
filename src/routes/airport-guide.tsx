@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { PageHeader } from "@/components/ui-bits";
+import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/airport-guide")({
@@ -98,28 +101,50 @@ const NOTES: string[] = [
   "Timings are typical, not fixed. Allow more at large airports, on peak days and when you travel with children.",
 ];
 
-function StepList({ steps, start }: { steps: Step[]; start: number }) {
+const TOTAL = DEPARTURE.length + ARRIVAL.length;
+const STORAGE_KEY = "skymate:airport-steps";
+
+function StepList({ steps, start, done, onToggle }: { steps: Step[]; start: number; done: number[]; onToggle: (n: number) => void }) {
   return (
     <ol className="space-y-3">
-      {steps.map((step, i) => (
-        <li
-          key={step.title}
-          className="rounded-2xl bg-card p-4 shadow-soft sm:p-5 lg:grid lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-6"
-        >
-          <div className="flex items-start gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-teal sm:h-10 sm:w-10">
-              {start + i}
-            </span>
-            <h3 className="pt-1.5 text-lg font-semibold leading-snug text-foreground sm:text-xl">{t(step.title)}</h3>
-          </div>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7 lg:mt-2.5">{t(step.body)}</p>
-        </li>
-      ))}
+      {steps.map((step, i) => {
+        const n = start + i;
+        const checked = done.includes(n);
+        return (
+          <li
+            key={step.title}
+            className={cn(
+              "rounded-2xl bg-card p-4 shadow-soft transition-colors sm:p-5 lg:grid lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-6",
+              checked && "bg-secondary/50",
+            )}
+          >
+            <div className="flex items-start gap-3">
+              <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold sm:h-10 sm:w-10", checked ? "bg-secondary text-muted-foreground" : "bg-secondary text-teal")}>
+                {n}
+              </span>
+              <h3 className={cn("pt-1.5 text-lg font-semibold leading-snug sm:text-xl", checked ? "text-muted-foreground" : "text-foreground")}>{t(step.title)}</h3>
+              <button
+                type="button"
+                onClick={() => onToggle(n)}
+                aria-pressed={checked}
+                aria-label={`${t("Mark step")} ${n} ${t("as done")}`}
+                className={cn(
+                  "ms-auto grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors",
+                  checked ? "border-teal bg-teal text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-teal hover:text-teal",
+                )}
+              >
+                <Check className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
+            <p className={cn("mt-2 text-sm leading-6 sm:text-base sm:leading-7 lg:mt-2.5", checked ? "text-muted-foreground/70" : "text-muted-foreground")}>{t(step.body)}</p>
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
-function Section({ eyebrow, title, steps, start }: { eyebrow: string; title: string; steps: Step[]; start: number }) {
+function Section({ eyebrow, title, steps, start, done, onToggle }: { eyebrow: string; title: string; steps: Step[]; start: number; done: number[]; onToggle: (n: number) => void }) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -131,12 +156,60 @@ function Section({ eyebrow, title, steps, start }: { eyebrow: string; title: str
           {steps.length} {t("steps")}
         </p>
       </div>
-      <StepList steps={steps} start={start} />
+      <StepList steps={steps} start={start} done={done} onToggle={onToggle} />
+    </section>
+  );
+}
+
+function Progress({ done }: { done: number[] }) {
+  const count = done.length;
+  const percent = Math.round((count / TOTAL) * 100);
+  return (
+    <section aria-labelledby="airport-progress" className="rounded-2xl bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal">{t("Progress")}</p>
+          <h2 id="airport-progress" className="text-2xl font-semibold text-foreground sm:text-3xl">
+            {count}/{TOTAL} {t("steps done")}
+          </h2>
+        </div>
+        <p className="font-display text-4xl leading-none text-teal sm:text-5xl">{percent}%</p>
+      </div>
+      <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t("Steps completed")}>
+        <div className="h-full rounded-full bg-teal transition-[width] duration-500 ease-out" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        {percent === 100 ? t("Every step is ticked. Have a good flight.") : t("Tick each step as you go. Your ticks stay on this device.")}
+      </p>
     </section>
   );
 }
 
 function AirportGuide() {
+  const [done, setDone] = useState<number[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const saved = raw ? (JSON.parse(raw) as unknown) : [];
+      if (Array.isArray(saved)) setDone(saved.filter((n): n is number => typeof n === "number" && n >= 1 && n <= TOTAL));
+    } catch {
+      // A blocked or corrupt store just means nothing is ticked yet.
+    }
+  }, []);
+
+  const toggle = (n: number) => {
+    setDone((current) => {
+      const next = current.includes(n) ? current.filter((x) => x !== n) : [...current, n].sort((a, b) => a - b);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Private mode and full quotas fail here; the ticks still work for this visit.
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="space-y-8">
       <PageHeader eyebrow={t("Step by step")} title={t("Airport guide")} />
@@ -145,8 +218,9 @@ function AirportGuide() {
           "The same order of steps applies at almost every international airport: check in and drop your bags, clear security, pass exit passport control, then board. After landing the order runs the other way: passport control, bags, customs, then out. What changes is the wording on the signs and how long each queue takes.",
         )}
       </p>
-      <Section eyebrow="Leaving" title="At the airport you fly from" steps={DEPARTURE} start={1} />
-      <Section eyebrow="Arriving" title="At the airport you land in" steps={ARRIVAL} start={DEPARTURE.length + 1} />
+      <Section eyebrow="Leaving" title="At the airport you fly from" steps={DEPARTURE} start={1} done={done} onToggle={toggle} />
+      <Section eyebrow="Arriving" title="At the airport you land in" steps={ARRIVAL} start={DEPARTURE.length + 1} done={done} onToggle={toggle} />
+      <Progress done={done} />
       <section>
         <h2 className="mb-3 text-2xl font-semibold text-foreground sm:text-3xl">{t("Good to know")}</h2>
         <ul className="space-y-3 rounded-2xl bg-card p-4 shadow-soft sm:p-5">

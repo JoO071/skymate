@@ -945,6 +945,14 @@ export const arabic: Record<string, string> = {
   "Wait in the departure lounge": "انتظر في صالة المغادرة",
   "Your booking shows the terminal. Aim for three hours before a long flight and two before a short one, since check-in usually closes 45 to 60 minutes before departure.": "رقم الصالة مكتوب في حجزك. احضر قبل الرحلة الطويلة بثلاث ساعات وقبل القصيرة بساعتين، فعادة يُغلق تسجيل الوصول قبل الإقلاع بنحو 45 إلى 60 دقيقة.",
   "steps": "خطوات",
+  // Airport guide step ticks
+  "Every step is ticked. Have a good flight.": "كل الخطوات محددة. رحلة سعيدة.",
+  "Mark step": "تحديد الخطوة",
+  "Progress": "التقدّم",
+  "Steps completed": "الخطوات المكتملة",
+  "Tick each step as you go. Your ticks stay on this device.": "حدّد كل خطوة أثناء تنفيذها، وتبقى علاماتك محفوظة على هذا الجهاز.",
+  "as done": "كمكتملة",
+  "steps done": "خطوة مكتملة",
 };
 
 /** The English string itself is the key; Arabic comes from the table above. */
