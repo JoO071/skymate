@@ -96,11 +96,11 @@ function MapPage() {
       <div className="mt-3">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{t("Places on the map")}</p>
         {places.length === 0 ? <p className="text-sm text-muted-foreground">{t("No places in this filter yet.")}</p> : (
-          <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4 [mask-image:linear-gradient(to_right,black_0,black_calc(100%_-_3rem),transparent)]">
+          <div className="flex flex-wrap gap-2">
             {places.map((place) => (
-              <button key={place.id} type="button" onClick={() => setSelected(place.id)} aria-pressed={selected === place.id} className={cn("flex shrink-0 snap-start items-center gap-2 rounded-full border px-3 py-2 text-sm", selected === place.id ? "border-primary bg-secondary font-semibold" : "bg-card")}>
+              <button key={place.id} type="button" onClick={() => setSelected(place.id)} aria-pressed={selected === place.id} className={cn("flex max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm", selected === place.id ? "border-primary bg-secondary font-semibold" : "bg-card")}>
                 <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", visits[place.id] ? "bg-primary" : saved.includes(place.id) ? "bg-sun" : "bg-ocean")} />
-                <span className="whitespace-nowrap">{place.name}</span>
+                <span className="min-w-0">{place.name}</span>
               </button>
             ))}
           </div>

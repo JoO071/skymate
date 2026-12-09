@@ -145,14 +145,14 @@ function Home() {
       <motion.section variants={rise} aria-label={t("Quick actions")}>
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h2 className="text-2xl font-semibold">{t("Quick actions")}</h2>
-          <span className="shrink-0 text-xs text-muted-foreground">{t("One row · swipe for all")} {QUICK.length}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{QUICK.length} {t("shortcuts")}</span>
         </div>
-        <div className="no-scrollbar -ml-4 mr-28 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 pl-4 pb-1 [mask-image:linear-gradient(to_right,black_0,black_calc(100%_-_3rem),transparent)] sm:mr-0 sm:pl-4">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
           {QUICK.map(({
           to,
           label,
           icon: Icon
-        }) => <Button key={to} asChild variant={to === "/travels" ? "outline" : "ghost"} className="h-auto min-h-24 w-[5.5rem] shrink-0 snap-start flex-col gap-2 whitespace-normal rounded-lg bg-card px-2 py-3 text-center text-xs shadow-soft sm:w-24 sm:text-sm">
+        }) => <Button key={to} asChild variant={to === "/travels" ? "outline" : "ghost"} className="h-auto min-h-24 w-full flex-col gap-2 whitespace-normal rounded-lg bg-card px-2 py-3 text-center text-xs shadow-soft sm:text-sm">
               <Link to={to}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground"><Icon className="size-5" /></span><span>{t(label)}</span></Link>
             </Button>)}
         </div>
