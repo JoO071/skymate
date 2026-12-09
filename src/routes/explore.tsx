@@ -103,7 +103,7 @@ function Explore() {
 
       {q.trim() && tab === "all" && (!cat || cat === "food") && <section className="mt-8"><h2 className="mb-3 text-2xl font-semibold">{t("Dishes & food spots")}</h2><div className="grid gap-3 sm:grid-cols-2">{DISHES.filter((x) => { const d=destinationById(x.destinationId); return (!active || d?.country===active) && (!region || d?.region===region) && (!city || city===x.destinationId) && `${x.name} ${x.where} ${x.description} ${d?.name} ${d?.region}`.toLowerCase().includes(q.toLowerCase()); }).map((x) => <Link key={x.id} to="/food" className="rounded-lg border bg-card p-4"><h3 className="font-semibold">{x.name}</h3><p className="text-sm text-muted-foreground">{x.where} · {destinationById(x.destinationId)?.name}</p></Link>)}</div></section>}
       <section className="mt-8">
-        <h2 className="mb-4 text-2xl font-semibold">{results.length}{t("places")}</h2>
+        <h2 className="mb-4 text-2xl font-semibold">{results.length} {t("places")}</h2>
         {results.length ? (
           <motion.div key={`${cat}-${country}-${tab}-${sort}`} variants={stagger} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.slice(0, placeLimit).map((p) => <PlaceCard key={p.id} p={p} />)}
