@@ -66,7 +66,7 @@ function AssistantLayout() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-17rem)] min-w-0 flex-col gap-4 md:h-[calc(100dvh-16.5rem)] lg:grid lg:h-auto lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="flex h-[calc(100dvh-14rem)] min-w-0 flex-col gap-4 -mb-12 md:-mb-10 lg:mb-0 lg:grid lg:h-auto lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="min-w-0 max-w-full shrink-0 rounded-3xl bg-card p-3 shadow-soft">
         <Button className="w-full" onClick={() => void startNew()}>
           <MessageSquarePlus />{t("New chat")}
