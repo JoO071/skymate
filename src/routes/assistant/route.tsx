@@ -62,12 +62,12 @@ function AssistantLayout() {
   };
 
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="min-w-0 max-w-full rounded-3xl bg-card p-3 shadow-soft">
+    <div className="grid min-w-0 gap-4 md:flex md:h-[calc(100dvh-16.5rem)] md:flex-col lg:grid lg:h-auto lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="min-w-0 max-w-full rounded-3xl bg-card p-3 shadow-soft md:shrink-0">
         <Button className="w-full" onClick={() => void startNew()}>
           <MessageSquarePlus />{t("New chat")}
         </Button>
-        <nav aria-label={t("Conversations")} className="mt-3 flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1 lg:block lg:max-h-[calc(100dvh-17rem)] lg:space-y-1 lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
+        <nav aria-label={t("Conversations")} className="mt-3 max-h-[30vh] space-y-1 overflow-y-auto md:flex md:max-h-none md:min-w-0 md:max-w-full md:gap-2 md:space-y-0 md:overflow-x-auto md:overflow-y-hidden md:pb-1 lg:block lg:max-h-[calc(100dvh-17rem)] lg:space-y-1 lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
           {conversations.isLoading && <p className="p-2 text-sm text-muted-foreground">{t("Loading…")}</p>}
           {conversations.isError && <p className="p-2 text-sm text-destructive">{t("Couldn't load your chats.")}</p>}
           {conversations.data?.length === 0 && <p className="p-2 text-sm text-muted-foreground">{t("No chats yet.")}</p>}
@@ -75,8 +75,8 @@ function AssistantLayout() {
             const title = conversationTitle(conversation);
             const current = activeId === String(conversation.id);
             return (
-              <div key={conversation.id} className={`flex shrink-0 items-center rounded-xl border border-transparent lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:shrink lg:border-0 ${current ? "bg-secondary" : "hover:bg-muted"}`}>
-                <Link to="/assistant/$threadId" params={{ threadId: String(conversation.id) }} className="max-w-[9rem] truncate px-3 py-2 text-sm lg:max-w-none">
+              <div key={conversation.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-xl md:flex md:shrink-0 lg:grid lg:shrink lg:grid-cols-[minmax(0,1fr)_auto] ${current ? "bg-secondary" : "hover:bg-muted"}`}>
+                <Link to="/assistant/$threadId" params={{ threadId: String(conversation.id) }} className="truncate px-3 py-2 text-sm md:max-w-[9rem] lg:max-w-none">
                   {title}
                 </Link>
                 <button type="button" aria-label={`Delete ${title}`} onClick={() => void remove(conversation.id)} className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-destructive">
@@ -87,7 +87,7 @@ function AssistantLayout() {
           })}
         </nav>
       </aside>
-      <section className="min-w-0">
+      <section className="min-w-0 md:min-h-0 md:flex-1">
         <Outlet />
       </section>
     </div>
