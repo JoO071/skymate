@@ -61,11 +61,13 @@ describe("uploaded SkyMate public snapshot", () => {
     }
   });
   it("never displays unrelated stock images beneath specific landmark or dish descriptions", () => {
-    expect(placeById("camel-ride")?.image).toBe("");
+    // A desert camel ride now carries a real photo of camels at the Giza pyramids (Wikidata/Commons),
+    // so the guard checks it is a catalogue photo rather than an unrelated stock image.
+    expect(placeById("camel-ride")?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
     expect(placeById("karnak")?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
     expect(placeById("karnak")?.image).not.toBe(destinationById("giza")?.image);
     expect(destinationById("luxor")?.image).not.toBe(destinationById("giza")?.image);
-    expect(DISHES.find((dish) => dish.id === "koshari")?.image).toBe("");
+    expect(DISHES.find((dish) => dish.id === "koshari")?.image).toMatch(/^\/catalog\/[0-9a-f]+\.webp$/);
     expect(placeById("egyptian-museum")?.destinationId).toBe("giza");
   });
 });

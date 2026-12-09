@@ -839,6 +839,8 @@ export const arabic: Record<string, string> = {
   " featured places visited": " مكانًا مميزًا زرتها",
   "% of featured places explored": "% من الأماكن المميزة تم استكشافها",
   "Wikidata / Wikivoyage ·": "ويكي بيانات / ويكي رحلة ·",
+  "AI-generated image": "صورة مولّدة بالذكاء الاصطناعي",
+  "AI-generated": "مولّدة بالذكاء الاصطناعي",
   "Photo:": "الصورة:",
   "Source credit": "مصدر الصورة",
   "Heritage": "التراث",
