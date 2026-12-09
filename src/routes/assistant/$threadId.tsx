@@ -68,7 +68,7 @@ function ThreadView({ id }: { id: number }) {
 
   const list = messages.data ?? [];
   return (
-    <div className="flex h-[calc(100dvh-12rem)] min-h-[420px] flex-col overflow-hidden rounded-3xl bg-card shadow-soft md:h-full md:min-h-0 lg:h-[calc(100dvh-12rem)] lg:min-h-[420px]">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:h-[calc(100dvh-12rem)] lg:min-h-[420px]">
       <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6" aria-live="polite">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         {messages.isLoading && <p className="text-muted-foreground">{t("Loading conversation…")}</p>}
