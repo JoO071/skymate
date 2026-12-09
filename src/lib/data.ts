@@ -54,8 +54,6 @@ const BASE_DESTINATIONS: Destination[] = [
 
 const p = (o: Place) => o;
 const BASE_PLACES: Place[] = [
-  p({ id: "lake-pichola", destinationId: "udaipur", name: "Lake Pichola sunset boat", category: "experience", description: "A gentle hour on the water past Jag Mandir as the palaces turn gold.", image: u("photo-1602643163983-ed0babc39797"), lat: 24.5726, lng: 73.6794, rating: 4.8, hours: 1, cost: 700, tip: "Take the last boat before sunset from Rameshwar Ghat." }),
-  p({ id: "sajjangarh", destinationId: "udaipur", name: "Monsoon Palace", category: "nature", description: "A hilltop palace with sweeping views of the Aravalli hills and lakes below.", image: u("photo-1609947017136-9daf32a5eb16"), lat: 24.5947, lng: 73.6363, rating: 4.4, hours: 2, cost: 150, tip: "Share a jeep up the hill; walking the road is steep." }),
   p({ id: "hathi-pol", destinationId: "udaipur", name: "Hathi Pol Bazaar", category: "market", description: "Miniature paintings, silver and textiles near the old elephant gate.", image: u("photo-1601961405399-801fb1f34581"), lat: 24.5834, lng: 73.6887, rating: 4.2, hours: 2, cost: 0, tip: "Ask to see artists at work before you buy." }),
   p({ id: "johari-bazaar", destinationId: "jaipur", name: "Johari Bazaar", category: "market", description: "Gemstones, lac bangles and block-printed textiles under pink arcades.", image: u("photo-1524492412937-b28074a5d7da"), lat: 26.9196, lng: 75.8263, rating: 4.3, hours: 2, cost: 0, tip: "Bargain with a smile; start at half the first price." }),
   p({ id: "galta-ji", destinationId: "jaipur", name: "Galta Ji Monkey Temple", category: "spiritual", description: "Temples and sacred tanks tucked into a ravine east of the city.", image: u("photo-1587474260584-136574528ed5"), lat: 26.9167, lng: 75.8589, rating: 4.4, hours: 2, cost: 0, tip: "Keep snacks out of sight — the macaques are quick." }),
@@ -100,6 +98,7 @@ const DUPLICATE_PLACES: Record<string, { description: string; tip: string; ratin
   "jaipur.hawa-mahal": { description: "The honeycomb Palace of Winds, 953 latticed windows built so royal women could watch street life unseen.", tip: "Best photographed from the café rooftops opposite at sunrise.", rating: 4.6, hours: 1, cost: 200 },
   "cairo.khan-el-khalili": { description: "A medieval souk of brass lamps, spices and perfume bottles, and a good walk through workshops, cafés and busy market lanes.", tip: "Stop for mint tea at El Fishawy café.", rating: 4.5, hours: 2, cost: 0 },
   "munnar.top-station": { description: "The highest point on the Munnar–Kodaikanal road, on the Kerala–Tamil Nadu border, with sweeping views over the Western Ghats and Theni valley on clear days.", tip: "Go before 9am, before the mist rolls in.", rating: 4.5, hours: 2, cost: 0 },
+  "udaipur.lake-pichola": { description: "A gentle hour on the water past Jag Mandir as the palaces turn gold.", tip: "Take the last boat before sunset from Rameshwar Ghat.", rating: 4.8, hours: 1, cost: 700 },
   "luxor.valley-of-kings": { description: "Painted royal tombs cut deep into the Theban hills on Luxor's west bank; tomb access depends on current ticket rules.", tip: "Ticket includes three tombs; Seti I is extra and worth it.", rating: 4.8, hours: 4, cost: 750 },
 };
 
