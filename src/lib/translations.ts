@@ -231,6 +231,7 @@ export const arabic: Record<string, string> = {
   "Google took too long to answer. Try again.": "تأخر رد جوجل. حاول مرة أخرى.",
   "Google sign-in was closed before it finished. Try again.": "أُغلقت نافذة الدخول من جوجل قبل أن تكتمل. حاول مرة أخرى.",
   "Google sign-in could not load. Check your connection and try again.": "تعذّر تحميل الدخول من جوجل. تحقّق من اتصالك وحاول مرة أخرى.",
+  "Signing you in with Google…": "جارٍ تسجيل دخولك بجوجل…",
   "Enter your password.": "أدخل كلمة المرور.",
   "Enter": "دخول",
   "Escape": "خروج",
