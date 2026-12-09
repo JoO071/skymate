@@ -54,26 +54,18 @@ const BASE_DESTINATIONS: Destination[] = [
 
 const p = (o: Place) => o;
 const BASE_PLACES: Place[] = [
-  p({ id: "city-palace", destinationId: "udaipur", name: "City Palace", category: "heritage", description: "A sprawling complex of courtyards, mirrored halls and balconies looking over Lake Pichola.", image: u("photo-1615836245337-f5b9b2303f10"), lat: 24.5764, lng: 73.6835, rating: 4.7, hours: 3, cost: 300, tip: "Arrive at opening to have the Mor Chowk peacock courtyard to yourself." }),
   p({ id: "lake-pichola", destinationId: "udaipur", name: "Lake Pichola sunset boat", category: "experience", description: "A gentle hour on the water past Jag Mandir as the palaces turn gold.", image: u("photo-1602643163983-ed0babc39797"), lat: 24.5726, lng: 73.6794, rating: 4.8, hours: 1, cost: 700, tip: "Take the last boat before sunset from Rameshwar Ghat." }),
   p({ id: "sajjangarh", destinationId: "udaipur", name: "Monsoon Palace", category: "nature", description: "A hilltop palace with sweeping views of the Aravalli hills and lakes below.", image: u("photo-1609947017136-9daf32a5eb16"), lat: 24.5947, lng: 73.6363, rating: 4.4, hours: 2, cost: 150, tip: "Share a jeep up the hill; walking the road is steep." }),
   p({ id: "hathi-pol", destinationId: "udaipur", name: "Hathi Pol Bazaar", category: "market", description: "Miniature paintings, silver and textiles near the old elephant gate.", image: u("photo-1601961405399-801fb1f34581"), lat: 24.5834, lng: 73.6887, rating: 4.2, hours: 2, cost: 0, tip: "Ask to see artists at work before you buy." }),
-  p({ id: "amber-fort", destinationId: "jaipur", name: "Amber Fort", category: "heritage", description: "Honey-coloured ramparts and the glittering Sheesh Mahal above Maota Lake.", image: u("photo-1599661046289-e31897846e41"), lat: 26.9855, lng: 75.8513, rating: 4.8, hours: 3, cost: 500, tip: "Walk up the cobbled path in the cool of the morning." }),
-  p({ id: "hawa-mahal", destinationId: "jaipur", name: "Hawa Mahal", category: "heritage", description: "The Palace of Winds — 953 latticed windows built for royal women to watch street life.", image: u("photo-1477587458883-47145ed94245"), lat: 26.9239, lng: 75.8267, rating: 4.6, hours: 1, cost: 200, tip: "Best photographed from the café rooftops opposite at sunrise." }),
   p({ id: "johari-bazaar", destinationId: "jaipur", name: "Johari Bazaar", category: "market", description: "Gemstones, lac bangles and block-printed textiles under pink arcades.", image: u("photo-1524492412937-b28074a5d7da"), lat: 26.9196, lng: 75.8263, rating: 4.3, hours: 2, cost: 0, tip: "Bargain with a smile; start at half the first price." }),
   p({ id: "galta-ji", destinationId: "jaipur", name: "Galta Ji Monkey Temple", category: "spiritual", description: "Temples and sacred tanks tucked into a ravine east of the city.", image: u("photo-1587474260584-136574528ed5"), lat: 26.9167, lng: 75.8589, rating: 4.4, hours: 2, cost: 0, tip: "Keep snacks out of sight — the macaques are quick." }),
   p({ id: "tea-museum", destinationId: "munnar", name: "Tata Tea Museum", category: "experience", description: "See orthodox tea processing and taste fresh brews at a working factory.", image: u("photo-1564890369478-c89ca6d9cde9"), lat: 10.0995, lng: 77.0615, rating: 4.3, hours: 1.5, cost: 200, tip: "The tasting room sells loose-leaf at estate prices." }),
-  p({ id: "eravikulam", destinationId: "munnar", name: "Eravikulam National Park", category: "nature", description: "Grassland home of the rare Nilgiri tahr, with views to Anamudi peak.", image: u("photo-1602216056096-3b40cc0c9944"), lat: 10.1925, lng: 77.0855, rating: 4.6, hours: 3, cost: 250, tip: "Closed Feb–Mar for the tahr calving season." }),
-  p({ id: "top-station", destinationId: "munnar", name: "Top Station", category: "nature", description: "A viewpoint above a sea of clouds on the Kerala–Tamil Nadu border.", image: u("photo-1593693397690-362cb9666fc2"), lat: 10.1287, lng: 77.2459, rating: 4.5, hours: 2, cost: 0, tip: "Go before 9am, before the mist rolls in." }),
   p({ id: "attukal", destinationId: "munnar", name: "Attukal Waterfalls", category: "nature", description: "A forest trek ending at a tiered monsoon-fed waterfall.", image: u("photo-1544735716-392fe2489ffa"), lat: 10.0647, lng: 77.0442, rating: 4.2, hours: 2, cost: 0, tip: "Wear grippy shoes — the rocks are slick." }),
-  p({ id: "khan-khalili", destinationId: "cairo", name: "Khan el-Khalili", category: "market", description: "A medieval souk of brass lamps, spices and perfume bottles.", image: u("photo-1553913861-c0fddf2619ee"), lat: 30.0477, lng: 31.2623, rating: 4.5, hours: 2, cost: 0, tip: "Stop for mint tea at El Fishawy café." }),
-  p({ id: "egyptian-museum", destinationId: "giza", name: "Grand Egyptian Museum", category: "heritage", description: "Tutankhamun's treasures and a colossal Ramses II in a vast modern hall near the Giza pyramids.", image: "", lat: 29.9947, lng: 31.1185, rating: 4.8, hours: 4, cost: 1200, tip: "Book a timed ticket online to skip the queue." }),
   p({ id: "al-azhar", destinationId: "cairo", name: "Al-Azhar Mosque", category: "spiritual", description: "Over a thousand years of prayer and scholarship in Fatimid Cairo.", image: u("photo-1572252009286-268acec5ca0a"), lat: 30.0457, lng: 31.2627, rating: 4.7, hours: 1, cost: 0, tip: "Dress modestly; scarves are lent at the door." }),
   p({ id: "great-pyramid", destinationId: "giza", name: "Great Pyramid of Khufu", category: "heritage", description: "4,500 years old and still astonishing up close.", image: u("photo-1503177119275-0aa32b3a9368"), lat: 29.9792, lng: 31.1342, rating: 4.9, hours: 3, cost: 700, tip: "Enter at 8am when the gates open for the coolest air." }),
   p({ id: "sphinx", destinationId: "giza", name: "Great Sphinx", category: "heritage", description: "The enigmatic guardian of the plateau, carved from a single ridge.", image: u("photo-1539650116574-8efeb43e2750"), lat: 29.9753, lng: 31.1376, rating: 4.7, hours: 1, cost: 0, tip: "Included with the plateau ticket." }),
   p({ id: "camel-ride", destinationId: "giza", name: "Desert camel ride", category: "experience", description: "Ride to the panoramic point for the classic nine-pyramid view.", image: u("photo-1600521853186-93b88b3a07b0"), lat: 29.9725, lng: 31.1279, rating: 4.1, hours: 1, cost: 500, tip: "Agree the price and duration before mounting." }),
   p({ id: "karnak", destinationId: "luxor", name: "Karnak Temple", category: "heritage", description: "Ram-headed sphinxes line the approach to Karnak's temple complex; inside, the Great Hypostyle Hall rises with 134 monumental columns.", image: "", lat: 25.7188, lng: 32.6573, rating: 4.9, hours: 3, cost: 600, tip: "Return for the evening sound-and-light show." }),
-  p({ id: "valley-kings", destinationId: "luxor", name: "Valley of the Kings", category: "heritage", description: "Painted royal tombs cut deep into the Theban hills.", image: u("photo-1559827291-72ee739d0d9a"), lat: 25.7402, lng: 32.6014, rating: 4.8, hours: 4, cost: 750, tip: "Ticket includes three tombs; Seti I is extra and worth it." }),
   p({ id: "balloon", destinationId: "luxor", name: "Sunrise hot-air balloon", category: "experience", description: "Drift over temples, sugarcane fields and the Nile as the sun comes up.", image: u("photo-1507608616759-54f48f0af0ee"), lat: 25.7285, lng: 32.6105, rating: 4.9, hours: 3, cost: 3500, tip: "Flights are cancelled in high wind — keep a spare morning." }),
 ];
 
@@ -92,8 +84,33 @@ const merge = <T extends { id: string }>(a: T[], b: T[]) => [...a, ...b.filter((
 const curatedDestinations = merge(merge(BASE_DESTINATIONS, GEN_DESTINATIONS), egyptDestinations.flatMap((d): Destination[] => isCountryCode(d.country) && !BASE_DESTINATIONS.some((base) => base.name === d.name) ? [{ ...d, country: d.country, image: CATALOG_IMAGES[d.id]?.image ?? d.image }] : []));
 const curatedPlaces = merge(merge(BASE_PLACES, GEN_PLACES), egyptPlaces.flatMap((p): Place[] => CATEGORIES.some((c) => c.id === p.category) ? [{ ...p, category: CATEGORIES.find((c) => c.id === p.category)?.id ?? "experience", image: CATALOG_IMAGES[p.id]?.image ?? p.image }] : []));
 const imported = importOpenCatalog(curatedDestinations, curatedPlaces, openEntries, COUNTRIES, CATALOG_IMAGES);
+
+/**
+ * One place, one card. These eight places were written by hand here and the imported catalogue
+ * already carries the same place under its city-prefixed id, so each pair showed up twice in the
+ * catalogue. The imported entry stays (it carries the photo's source and licence); the planning
+ * details and the wording that only the hand-written copy had are folded into it here, and the
+ * hand-written copy is gone.
+ */
+const DUPLICATE_PLACES: Record<string, { description: string; tip: string; rating: number; hours: number; cost: number }> = {
+  "jaipur.amber-fort": { description: "A hilltop fort-palace of red sandstone and marble above Maota Lake, with the glittering Sheesh Mahal.", tip: "Walk up the cobbled path in the cool of the morning.", rating: 4.8, hours: 3, cost: 500 },
+  "udaipur.city-palace": { description: "A vast palace complex above Lake Pichola, with courtyards, mirrored halls, balconies and museums.", tip: "Arrive at opening to have the Mor Chowk peacock courtyard to yourself.", rating: 4.7, hours: 3, cost: 300 },
+  "munnar.eravikulam": { description: "Protected grassland and shola forest that shelters the endangered Nilgiri tahr, with views to Anamudi peak. The tourism zone at Rajamalai is reached by park buses.", tip: "Closed Feb–Mar for the tahr calving season.", rating: 4.6, hours: 3, cost: 250 },
+  "giza.grand-egyptian-museum": { description: "Tutankhamun's treasures and a colossal Ramses II in a vast modern hall near the Giza pyramids. Verify current opening and ticket availability.", tip: "Book a timed ticket online to skip the queue.", rating: 4.8, hours: 4, cost: 1200 },
+  "jaipur.hawa-mahal": { description: "The honeycomb Palace of Winds, 953 latticed windows built so royal women could watch street life unseen.", tip: "Best photographed from the café rooftops opposite at sunrise.", rating: 4.6, hours: 1, cost: 200 },
+  "cairo.khan-el-khalili": { description: "A medieval souk of brass lamps, spices and perfume bottles, and a good walk through workshops, cafés and busy market lanes.", tip: "Stop for mint tea at El Fishawy café.", rating: 4.5, hours: 2, cost: 0 },
+  "munnar.top-station": { description: "The highest point on the Munnar–Kodaikanal road, on the Kerala–Tamil Nadu border, with sweeping views over the Western Ghats and Theni valley on clear days.", tip: "Go before 9am, before the mist rolls in.", rating: 4.5, hours: 2, cost: 0 },
+  "luxor.valley-of-kings": { description: "Painted royal tombs cut deep into the Theban hills on Luxor's west bank; tomb access depends on current ticket rules.", tip: "Ticket includes three tombs; Seti I is extra and worth it.", rating: 4.8, hours: 4, cost: 750 },
+};
+
 export const DESTINATIONS = imported.destinations;
-export const PLACES = imported.places;
+export const PLACES = imported.places
+  .filter((place) => place.id !== "wikidata-q26732") // a bare Wikidata stub for Hampi, which the Hampi destination already covers
+  .map((place) => {
+    const folded = DUPLICATE_PLACES[place.id];
+    if (!folded) return place;
+    return { ...place, description: folded.description, tip: folded.tip, rating: folded.rating, hours: folded.hours, cost: folded.cost };
+  });
 export const DISHES: Dish[] = merge(merge(BASE_DISHES, GEN_DISHES), egyptDishes.map((dish): Dish => ({ ...dish, spice: 0 }))).map((dish) => ({ ...dish, image: CATALOG_IMAGES[dish.id]?.image ?? "" }));
 export const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.name ?? code;
 export const countryNameAr = (code: string) => COUNTRY_NAMES_AR[code] ?? countryName(code);
