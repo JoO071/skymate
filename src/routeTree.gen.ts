@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AirportGuideRouteImport } from './routes/airport-guide'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AssistantRouteRouteImport } from './routes/assistant/route'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -45,6 +46,11 @@ import { Route as TripsNewRouteImport } from './routes/trips/new'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AirportGuideRoute = AirportGuideRouteImport.update({
+  id: '/airport-guide',
+  path: '/airport-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
@@ -206,6 +212,7 @@ const TripsNewRoute = TripsNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRouteRouteWithChildren
+  '/airport-guide': typeof AirportGuideRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/airport-guide': typeof AirportGuideRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRouteRouteWithChildren
+  '/airport-guide': typeof AirportGuideRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
   '/backend': typeof BackendRoute
@@ -310,6 +319,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/assistant'
+    | '/airport-guide'
     | '/analytics'
     | '/auth'
     | '/backend'
@@ -343,6 +353,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/airport-guide'
     | '/analytics'
     | '/auth'
     | '/backend'
@@ -377,6 +388,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/assistant'
+    | '/airport-guide'
     | '/analytics'
     | '/auth'
     | '/backend'
@@ -412,6 +424,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssistantRouteRoute: typeof AssistantRouteRouteWithChildren
+  AirportGuideRoute: typeof AirportGuideRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
   BackendRoute: typeof BackendRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/airport-guide': {
+      id: '/airport-guide'
+      path: '/airport-guide'
+      fullPath: '/airport-guide'
+      preLoaderRoute: typeof AirportGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -688,6 +708,7 @@ const AssistantRouteRouteWithChildren = AssistantRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssistantRouteRoute: AssistantRouteRouteWithChildren,
+  AirportGuideRoute: AirportGuideRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
   BackendRoute: BackendRoute,
