@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { Compass, Home, Languages, Map, Plane, User, UtensilsCrossed, BookImage, Moon, Bell, Layers, Users, UserCircle, Sun, PanelLeftClose, PanelLeftOpen, MessageCircle, Wrench, LayoutGrid, Heart, CalendarDays, BookOpen, MapPinPlus, ChartNoAxesColumn, ChevronDown, LogIn, LogOut } from "lucide-react";
+import { Compass, Home, Languages, Map, Plane, User, UtensilsCrossed, BookImage, Moon, Bell, Layers, Users, UserCircle, Sun, PanelLeftClose, PanelLeftOpen, MessageCircle, Wrench, LayoutGrid, Heart, CalendarDays, BookOpen, MapPinPlus, ChartNoAxesColumn, ChevronDown, LogIn, LogOut, Luggage } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { actions, useApp } from "@/lib/store";
@@ -25,6 +25,7 @@ const NAV = [
   { to: "/seasons", label: "Best time to visit", icon: CalendarDays },
   { to: "/states", label: "Regions", icon: Layers },
   { to: "/trips", label: "Trips", icon: Plane },
+  { to: "/airport-guide", label: "Airport guide", icon: Luggage },
   { to: "/map", label: "Map", icon: Map },
   { to: "/travels", label: "My Travels", icon: BookImage },
   { to: "/my-places", label: "My places", icon: MapPinPlus },
