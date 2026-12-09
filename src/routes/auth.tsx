@@ -23,7 +23,13 @@ import { t } from "@/lib/i18n";
 const authHero = DESTINATIONS.find((d) => d.id === "udaipur") ?? DESTINATIONS[0];
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { next?: string } => ({ next: oauthReturnPath(search["next"]) }),
+  validateSearch: (search: Record<string, unknown>): { next?: string; lang?: "en" | "ar" } => {
+    // The language picker is a plain link so a tap works before React has hydrated; the page reads
+    // the choice from the URL and applies it on arrival.
+    const lang = search["lang"] === "ar" ? "ar" : search["lang"] === "en" ? "en" : undefined;
+    const next = oauthReturnPath(search["next"]);
+    return lang ? { next, lang } : { next };
+  },
   head: () => ({ meta: [
     { title: t("Your next chapter — SkyMate") },
     { name: "description", content: t("Sign in or create your SkyMate account for trip planning, saved trips and travel tools.") },
@@ -43,7 +49,7 @@ function Field({ label, error, children }: { label: string; error: string | unde
 function AuthPage() {
   const navigate = useNavigate();
   const { language, text: t, setLanguage } = useAuthLanguage();
-  const { next = "/" } = Route.useSearch();
+  const { next = "/", lang: languageParam } = Route.useSearch();
   const { user } = useAuth();
   const call = useServerFn(skyMateCall);
   const [mode, setMode] = useState<AuthMode>("in");
@@ -72,6 +78,7 @@ function AuthPage() {
   const [errors, setErrors] = useState<AuthErrors>({});
 
   useEffect(() => { if (user && next !== "/") window.location.assign(next); }, [user, next]);
+  useEffect(() => { if (languageParam && languageParam !== language) setLanguage(languageParam); }, [languageParam, language, setLanguage]);
 
   const changeMode = (nextMode: AuthMode) => {
     setMode(nextMode); setErrors({}); setPassword(""); setConfirmPassword(""); setAcceptedTerms(false); setFailedEmail(""); setResent(false); setFormError("");
@@ -162,6 +169,12 @@ function AuthPage() {
     return () => { cancelled = true; handle?.destroy(); };
   }, [googleId, language, googleAttempt]);
 
+  const langHref = (code: "en" | "ar") => {
+    const params = new URLSearchParams({ lang: code });
+    if (next !== "/") params.set("next", next);
+    return `/auth?${params.toString()}`;
+  };
+
   if (user) return <main lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="grid min-h-screen place-items-center bg-background px-5"><section className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-lift"><div className="mb-6 flex justify-center"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateMark className="mx-auto h-14 w-14" /><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t('Welcome back')}</p><h1 className="mt-2 text-3xl">{t("You're signed in")}</h1><p className="mt-2 text-sm text-muted-foreground">{user.email}</p><div className="mt-6 grid gap-2"><Button asChild><Link to="/">{t('Continue to SkyMate')}<ArrowRight /></Link></Button><Button variant="outline" onClick={() => { clearSessionPreference(); void endSession(); }}>{t('Sign out')}</Button></div></section></main>;
 
   if (!authHero) return null;
@@ -180,7 +193,7 @@ function AuthPage() {
     </section>
 
     <main className="flex min-h-screen flex-col px-5 py-5 sm:px-10 lg:px-14 xl:px-20">
-      <div className="flex flex-wrap items-center justify-between gap-3"><AuthLanguagePicker language={language} onChange={setLanguage} /><Link to="/" className="ms-auto inline-flex h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{t('Back to exploring')}</Link></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><AuthLanguagePicker language={language} onChange={setLanguage} hrefs={{ en: langHref("en"), ar: langHref("ar") }} /><Link to="/" className="ms-auto inline-flex h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{t('Back to exploring')}</Link></div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
         <Link to="/" aria-label="SkyMate home" className="mb-8 inline-flex lg:hidden"><SkyMateLogo /></Link>
         <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{t('Your next chapter')}</p><h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{subtitle}</p></div>
