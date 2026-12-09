@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeftRight, Copy, Mic, Star, Trash2, Volume2, Loader2, AlertCircle, BookOpen, MessageCircle } from "lucide-react";
+import { ArrowLeftRight, Copy, Mic, MicOff, Star, Trash2, Volume2, Loader2, AlertCircle, BookOpen, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,7 @@ function Translator() {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
   const [listening, setListening] = useState(false);
+  const [voiceHint, setVoiceHint] = useState("");
   const [historyQuery, setHistoryQuery] = useState("");
   const [tab, setTab] = useState<"history" | "favorites">("history");
 
@@ -72,14 +73,48 @@ function Translator() {
     if (!("speechSynthesis" in window)) { toast.error(t("Speech isn't supported in this browser.")); return; }
     const u = new SpeechSynthesisUtterance(utterance); u.lang = lang; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
   }
+  const recognition = useRef<{ start: () => void; stop: () => void } | null>(null);
+  function voiceHintFor(code: string) {
+    if (code === "not-allowed" || code === "service-not-allowed") return t("The microphone is blocked for this site. On iPhone open Settings > Safari > Microphone and allow it, also check Settings > Privacy & Security > Microphone, then reload this page and tap the mic again.");
+    if (code === "audio-capture") return t("No microphone was found. Close any other app using the mic and try again.");
+    if (code === "network") return t("Voice input needs a working internet connection because the speech is recognised by the device service. Check your connection, or type your text instead.");
+    if (code === "language-not-supported") return t("This device cannot listen in the chosen language. Pick another language, or type your text instead.");
+    if (code === "no-speech") return t("I did not hear anything. Tap the mic, wait a moment, then speak clearly.");
+    if (code === "aborted") return "";
+    return t("Voice input did not start. Tap the mic once more, or type your text instead.");
+  }
   function listen() {
     const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
     const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-    if (!Ctor) { toast.error(t("Voice input isn't available in this browser.")); return; }
-    const r = new Ctor(); r.lang = from; setListening(true);
-    r.onresult = (e) => setText(e.results[0]?.[0]?.transcript ?? "");
-    r.onend = () => setListening(false); r.onerror = () => { setListening(false); toast.error(t("Voice input failed or microphone permission was denied.")); };
-    try { r.start(); } catch { setListening(false); toast.error(t("Voice input could not start.")); }
+    setVoiceHint("");
+    if (!window.isSecureContext) { setVoiceHint(t("Voice input needs a secure (https) page. Open the site over https, or type your text instead.")); return; }
+    if (!Ctor) { setVoiceHint(t("This browser cannot listen to speech. On iPhone use Safari and allow the microphone in Settings > Safari > Microphone, or type your text instead.")); return; }
+    try { recognition.current?.stop(); } catch { /* ignore */ }
+    const r = new Ctor();
+    r.lang = from === "auto" ? navigator.language || "en-US" : from;
+    r.continuous = false;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    recognition.current = r;
+    let heard = "";
+    setListening(true);
+    r.onresult = (e) => {
+      let said = "";
+      for (let i = e.resultIndex; i < e.results.length; i += 1) said += e.results[i]?.[0]?.transcript ?? "";
+      heard = said || heard;
+      setText(heard);
+    };
+    r.onerror = (e) => {
+      const code = (e as unknown as { error?: string }).error ?? "";
+      const message = voiceHintFor(code);
+      setListening(false);
+      if (message) setVoiceHint(message);
+    };
+    r.onend = () => {
+      setListening(false);
+      if (!heard) setVoiceHint((prev) => prev || t("I did not hear anything. Tap the mic, wait a moment, then speak clearly."));
+    };
+    try { r.start(); } catch { setListening(false); setVoiceHint(t("Voice input could not start. Tap the mic once more, or type your text instead.")); }
   }
   const shown = history.filter((h) => (tab !== "favorites" || h.favorite) && `${h.source} ${h.result} ${languageName(h.from)} ${languageName(h.to)}`.toLowerCase().includes(historyQuery.toLowerCase()));
 
@@ -96,6 +131,7 @@ function Translator() {
           <motion.div whileTap={{ rotate: 180 }}><Button size="icon" variant="ghost" aria-label={t("Swap languages")} disabled={status === "loading" || from === "auto"} onClick={() => { setFrom(to); setTo(from); if (result) { setText(result); setResult(text); } }}><ArrowLeftRight /></Button></motion.div>
           <LangPicker label={t("To")} value={to} onChange={(lang) => { setTo(lang); setResult(""); setStatus("idle"); }} />
         </div>
+        {voiceHint && <p role="status" className="mb-3 flex items-start gap-2 rounded-xl bg-muted p-3 text-sm text-muted-foreground"><MicOff className="mt-0.5 h-4 w-4 shrink-0" />{voiceHint}</p>}
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <Textarea dir={RTL.has(from) ? "rtl" : "ltr"} value={text} onChange={(e) => setText(e.target.value)} aria-label={t("Text to translate")} maxLength={500} className="min-h-36 rounded-2xl text-lg" onKeyDown={(e) => { if (e.key === t("Enter") && (e.metaKey || e.ctrlKey)) void run(); }} />
@@ -150,4 +186,4 @@ function Translator() {
   );
 }
 
-interface SR { lang: string; start(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }
+interface SR { lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number; start(): void; stop(): void; onresult: (e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: (e: { error?: string }) => void }

@@ -492,6 +492,7 @@ export const arabic: Record<string, string> = {
   "Profile": "الملف الشخصي",
   "Quick access": "وصول سريع",
   "Quick actions": "إجراءات سريعة",
+  "shortcuts": "اختصارات",
   "Rain": "مطر",
   "Rate updated": "تم تحديث التقييم",
   "Rating": "التقييم",

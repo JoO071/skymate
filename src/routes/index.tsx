@@ -145,14 +145,14 @@ function Home() {
       <motion.section variants={rise} aria-label={t("Quick actions")}>
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h2 className="text-2xl font-semibold">{t("Quick actions")}</h2>
-          <span className="shrink-0 text-xs text-muted-foreground">{t("One row · swipe for all")} {QUICK.length}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{QUICK.length} {t("shortcuts")}</span>
         </div>
-        <div className="no-scrollbar -ml-4 mr-28 flex snap-x snap-mandatory gap-2 overflow-x-auto pl-4 pb-1 sm:mr-0 sm:pl-4">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
           {QUICK.map(({
           to,
           label,
           icon: Icon
-        }) => <Button key={to} asChild variant={to === "/travels" ? "outline" : "ghost"} className="h-auto min-h-24 w-[5.5rem] shrink-0 snap-start flex-col gap-2 whitespace-normal rounded-lg bg-card px-2 py-3 text-center text-xs shadow-soft sm:w-24 sm:text-sm">
+        }) => <Button key={to} asChild variant={to === "/travels" ? "outline" : "ghost"} className="h-auto min-h-24 w-full flex-col gap-2 whitespace-normal rounded-lg bg-card px-2 py-3 text-center text-xs shadow-soft sm:text-sm">
               <Link to={to}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground"><Icon className="size-5" /></span><span>{t(label)}</span></Link>
             </Button>)}
         </div>
@@ -214,10 +214,10 @@ function Home() {
 
       <motion.section variants={rise}>
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-2xl font-semibold">{t("Recent memories")}</h2><Button asChild variant="outline" className="shrink-0 border-primary/40 bg-card text-primary"><Link to="/travels"><BookImage className="size-4" />{t("Journal")}<ArrowRight className="size-4" /></Link></Button></div>
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {journal.slice(0, 6).map(j => {
           const p = j.placeId ? placeById(j.placeId) : undefined;
-          return <div key={j.id} className="w-64 shrink-0 snap-start overflow-hidden rounded-3xl bg-card shadow-soft">
+          return <div key={j.id} className="overflow-hidden rounded-3xl bg-card shadow-soft">
                 {photoKeys(j)[0] ? <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-[4/3]" /> : p ? <Img src={p.image} alt={p.name} className="aspect-[4/3]" /> : <div className="aspect-[4/3] bg-hero" />}
                 <div className="p-4"><p className="text-xs text-muted-foreground">{j.date}</p><p className="line-clamp-2 text-sm">{j.caption}</p></div>
               </div>;

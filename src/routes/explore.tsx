@@ -68,7 +68,7 @@ function Explore() {
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search Amber Fort, tea, pyramids…")} aria-label={t("Search places")} className="h-12 rounded-full bg-card pl-12 text-base shadow-soft" />
       </div>
-      <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label={t("Categories")}>
+      <div className="mt-4 flex flex-wrap gap-2 py-1" role="group" aria-label={t("Categories")}>
         <Button variant="ghost" className={chip(cat === null)} onClick={() => setCat(null)} aria-pressed={cat === null}>{t("All")}</Button>
         {CATEGORIES.map((c) => <Button variant="ghost" key={c.id} className={chip(cat === c.id)} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? null : c.id)}><span aria-hidden>{c.emoji}</span> {t(c.label)}</Button>)}
       </div>
