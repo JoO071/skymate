@@ -63,11 +63,11 @@ function AssistantLayout() {
 
   return (
     <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="rounded-3xl bg-card p-3 shadow-soft">
+      <aside className="min-w-0 max-w-full rounded-3xl bg-card p-3 shadow-soft">
         <Button className="w-full" onClick={() => void startNew()}>
           <MessageSquarePlus />{t("New chat")}
         </Button>
-        <nav aria-label={t("Conversations")} className="mt-3 flex gap-2 overflow-x-auto pb-1 lg:block lg:max-h-[calc(100dvh-17rem)] lg:space-y-1 lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
+        <nav aria-label={t("Conversations")} className="mt-3 flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1 lg:block lg:max-h-[calc(100dvh-17rem)] lg:space-y-1 lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
           {conversations.isLoading && <p className="p-2 text-sm text-muted-foreground">{t("Loading…")}</p>}
           {conversations.isError && <p className="p-2 text-sm text-destructive">{t("Couldn't load your chats.")}</p>}
           {conversations.data?.length === 0 && <p className="p-2 text-sm text-muted-foreground">{t("No chats yet.")}</p>}
