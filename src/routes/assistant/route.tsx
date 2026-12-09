@@ -62,12 +62,12 @@ function AssistantLayout() {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="rounded-3xl bg-card p-3 shadow-soft">
         <Button className="w-full" onClick={() => void startNew()}>
           <MessageSquarePlus />{t("New chat")}
         </Button>
-        <nav aria-label={t("Conversations")} className="mt-3 max-h-[30vh] space-y-1 overflow-y-auto md:max-h-[70vh]">
+        <nav aria-label={t("Conversations")} className="mt-3 flex gap-2 overflow-x-auto pb-1 lg:block lg:max-h-[calc(100dvh-17rem)] lg:space-y-1 lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
           {conversations.isLoading && <p className="p-2 text-sm text-muted-foreground">{t("Loading…")}</p>}
           {conversations.isError && <p className="p-2 text-sm text-destructive">{t("Couldn't load your chats.")}</p>}
           {conversations.data?.length === 0 && <p className="p-2 text-sm text-muted-foreground">{t("No chats yet.")}</p>}
@@ -75,11 +75,11 @@ function AssistantLayout() {
             const title = conversationTitle(conversation);
             const current = activeId === String(conversation.id);
             return (
-              <div key={conversation.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-xl ${current ? "bg-secondary" : "hover:bg-muted"}`}>
-                <Link to="/assistant/$threadId" params={{ threadId: String(conversation.id) }} className="truncate px-3 py-2 text-sm">
+              <div key={conversation.id} className={`flex shrink-0 items-center rounded-xl border border-transparent lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:shrink lg:border-0 ${current ? "bg-secondary" : "hover:bg-muted"}`}>
+                <Link to="/assistant/$threadId" params={{ threadId: String(conversation.id) }} className="max-w-[9rem] truncate px-3 py-2 text-sm lg:max-w-none">
                   {title}
                 </Link>
-                <button type="button" aria-label={`Delete ${title}`} onClick={() => void remove(conversation.id)} className="grid h-9 w-9 place-items-center text-muted-foreground hover:text-destructive">
+                <button type="button" aria-label={`Delete ${title}`} onClick={() => void remove(conversation.id)} className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
