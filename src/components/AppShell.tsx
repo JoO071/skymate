@@ -61,7 +61,7 @@ export function ThemeSync() {
 function isActive(path: string, to: string) { return to === "/" ? path === "/" : path.startsWith(to); }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, searchStr } = useLocation();
   const navigate = useNavigate();
   const onboarded = useApp((s) => s.onboarded);
   const country = useApp((s) => s.country);
@@ -86,7 +86,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const reduce = useReducedMotion();
-  const { language, dir } = useLanguage();
+  const { language, dir, setLanguage } = useLanguage();
+  // The language switch is a plain link so a tap works before React has hydrated; the choice arrives
+  // in the URL and is applied here.
+  const languageParam = new URLSearchParams(searchStr ?? "").get("lang");
+  useEffect(() => {
+    if (languageParam && languageParam !== language) setLanguage(languageParam === "ar" ? "ar" : "en");
+  }, [languageParam, language, setLanguage]);
   const t = useText();
 
   // Arabic flips the whole layout: every spacing rule in the app is logical (ms/me/ps/pe), so this is enough.
