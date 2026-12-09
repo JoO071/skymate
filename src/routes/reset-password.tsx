@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { skyMateCall } from "@/lib/skymate-backend.functions";
@@ -13,10 +13,14 @@ import { authErrorText, useAuthLanguage } from "@/lib/auth-language";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
-  validateSearch: (search: Record<string, unknown>): { email: string; token: string } => ({
-    email: typeof search["email"] === "string" ? search["email"] : "",
-    token: typeof search["token"] === "string" ? search["token"] : "",
-  }),
+  validateSearch: (search: Record<string, unknown>): { email: string; token: string; lang?: "en" | "ar" } => {
+    const lang = search["lang"] === "ar" ? "ar" : search["lang"] === "en" ? "en" : undefined;
+    const rest = {
+      email: typeof search["email"] === "string" ? search["email"] : "",
+      token: typeof search["token"] === "string" ? search["token"] : "",
+    };
+    return lang ? { ...rest, lang } : rest;
+  },
   head: () => ({ meta: [
     { title: t("Set a new password — SkyMate") }, { name: "description", content: t("Choose a secure new password for your SkyMate account.") },
     { property: "og:title", content: t("Reset password — SkyMate") }, { property: "og:description", content: t("Choose a secure new password.") },
@@ -28,8 +32,16 @@ export const Route = createFileRoute("/reset-password")({
 function Reset() {
   const navigate = useNavigate();
   const call = useServerFn(skyMateCall);
-  const { email = "", token = "" } = Route.useSearch();
+  const { email = "", token = "", lang: languageParam } = Route.useSearch();
   const { language, text: t, setLanguage } = useAuthLanguage();
+  // The picker is a plain link so a tap works before React has hydrated; the page applies the choice here.
+  useEffect(() => { if (languageParam && languageParam !== language) setLanguage(languageParam); }, [languageParam, language, setLanguage]);
+  const langHref = (code: "en" | "ar") => {
+    const params = new URLSearchParams({ lang: code });
+    if (email) params.set("email", email);
+    if (token) params.set("token", token);
+    return `/reset-password?${params.toString()}`;
+  };
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
@@ -51,7 +63,7 @@ function Reset() {
     } catch (error) { toast.error(authErrorText(error instanceof Error ? error.message : t("Something went wrong."), language)); }
     finally { setBusy(false); }
   }}>
-    <div className="mb-6 flex justify-end"><AuthLanguagePicker language={language} onChange={setLanguage} /></div><SkyMateLogo /><p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t("Account recovery")}</p><h1 className="mt-2 text-3xl">{t("Choose a new password")}</h1>
+    <div className="mb-6 flex justify-end"><AuthLanguagePicker language={language} onChange={setLanguage} hrefs={{ en: langHref("en"), ar: langHref("ar") }} /></div><SkyMateLogo /><p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t("Account recovery")}</p><h1 className="mt-2 text-3xl">{t("Choose a new password")}</h1>
     {!ready ? <>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Open the reset link from your email to choose a new password. The link carries the code for your account.")}</p>
       <Button asChild className="mt-6 h-12 w-full rounded-xl"><Link to="/auth">{t("Back to log in")}</Link></Button>
