@@ -244,7 +244,7 @@ export const CATALOG_IMAGES: Record<string, { image: string; author?: string; li
 "matcha-parfait": { image: photo49.url },
 "molokhia": { image: "/catalog/2247842e739e45f4.webp", author: "Aris riyanto", license: "CC BY-SA 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:-%EA%A6%AE%EA%A6%B6%EA%A6%97%EA%A6%B6%EA%A6%AD%EA%A7%80_%EA%A6%A9%EA%A6%B8%EA%A6%AD%EA%A6%B8%EA%A6%91%EA%A6%B6%EA%A6%AA%EA%A6%83-biji_molokhia-Pilangsari-2019.jpg" },
 "munnar": { image: photo0.url, "author": "Kondephy", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Munnar_Overview.jpg" },
-"munnar.echo-point": { image: "/catalog/0267ab8ca7153db2.webp", sourceUrl: "https://en.wikipedia.org/wiki/Echo_Point" },
+"munnar.echo-point": { image: "/catalog/0ed044a4724f4863.webp", author: "BroKholi94", license: "CC BY-SA 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Landscape_view_of_Echo_Point_Munnar,_Kerela,_India.jpg" },
 "munnar.eravikulam": { image: photo103.url, "author": "Mike Prince from Bangalore, India", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eravikulam_National_Park_(49444006652).jpg" },
 "munnar.kolukkumalai": { image: "/catalog/cccd18611159ec0f.webp", author: "Musheer1999", license: "CC BY-SA 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Sunrise_over_the_peak_at_Kolukkumalai,_Kerala.jpg" },
 "munnar.kundala-lake": { image: photo22.url, "author": "Liji Jinaraj from San Francisco, USA", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Munnar_Kundala_Dam_(4224019133).jpg" },
