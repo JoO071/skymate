@@ -2478,7 +2478,6 @@ export const arabic: Record<string, string> = {
   "food": "طعام",
   "heritage": "تراث",
   "market": "أسواق",
-  "nature": "طبيعة",
   "spiritual": "روحاني",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
