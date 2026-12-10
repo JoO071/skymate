@@ -21,7 +21,7 @@ export function SkyMateLogo({
   dense?: boolean;
 }) {
   return <span dir="ltr" className={cn("flex items-center", dense ? "gap-2" : "gap-3", className)}>
-      <SkyMateMark className={dense ? "h-9 w-9 rounded-xl" : undefined} />
+      <SkyMateMark className={dense ? "h-9 w-9 rounded-xl" : ""} />
       {!compact && <span className="leading-none">
           <span className={cn("block font-display font-semibold tracking-[-0.03em]", dense ? "text-xl" : "text-2xl")}>{t("SkyMate")}</span>
           {!dense && <span className="mt-1 block font-sans text-[9px] font-bold uppercase tracking-[0.2em] opacity-65">{t("Your next chapter")}</span>}
