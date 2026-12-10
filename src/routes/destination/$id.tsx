@@ -47,7 +47,7 @@ function DestinationPage() {
         </div>
       </div>
       <CatalogCredit item={d} />
-      {historyFor(d.id) && <section><h2 className="mb-3 text-2xl font-semibold">{t("History & character")}</h2><p className="leading-relaxed text-muted-foreground">{historyFor(d.id)}</p></section>}
+      {historyFor(d.id) && <section><h2 className="mb-3 text-2xl font-semibold">{t("History & character")}</h2><p className="leading-relaxed text-muted-foreground">{t(historyFor(d.id))}</p></section>}
       {extraFor(d.id) && <section className="grid gap-3 sm:grid-cols-3">{[[t("Climate"), t(extraFor(d.id)?.climate ?? "")], [t("Recommended stay"), t(extraFor(d.id)?.duration ?? "")], [t("Things to do"), extraFor(d.id)?.activities.map((a) => t(a)).join(" · ") ?? ""]].map(([k, v]) => <div key={k} className="rounded-3xl bg-card p-4 shadow-soft"><p className="text-xs font-semibold uppercase tracking-widest text-teal">{k}</p><p className="mt-1 text-sm">{v}</p></div>)}</section>}
       <DestinationJourney d={d} places={places} />
       <SeasonGuide destinationId={d.id} />
