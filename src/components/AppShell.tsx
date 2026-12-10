@@ -72,19 +72,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { user, ready } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
-  // The floating shortcut buttons sit over the page, so they step aside while the reader scrolls down.
-  const [stripHidden, setStripHidden] = useState(false);
+  // The floating shortcut buttons sit over the page, so they wait until the reader reaches the end of it.
+  const [stripHidden, setStripHidden] = useState(true);
   useEffect(() => {
-    let last = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      setStripHidden(y > last && y > 120);
-      last = y;
+      const end = document.documentElement.scrollHeight - window.innerHeight - 96;
+      setStripHidden(window.scrollY < end);
     };
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, [pathname]);
   const reduce = useReducedMotion();
   const { language, dir, setLanguage } = useLanguage();
   // The language switch is a plain link so a tap works before React has hydrated; the choice arrives
