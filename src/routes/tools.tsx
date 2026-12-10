@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui-bits";
 import { COUNTRIES, DESTINATIONS, countryOf } from "@/lib/data";
 import { getRates, getWeather } from "@/lib/tools.functions";
-import { t } from "@/lib/i18n";
+import { t, useText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({ meta: [
@@ -28,6 +28,7 @@ const EMERGENCY: Record<string, { label: string; num: string }[]> = {
 const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
 
 function Tools() {
+  const text = useText();
   const [destId, setDestId] = useState("udaipur");
   const d = DESTINATIONS.find((x) => x.id === destId) ?? DESTINATIONS[0]!;
   const country = countryOf(d.id);
@@ -65,7 +66,7 @@ function Tools() {
           {weather.data?.error && <p className="mt-3 text-sm text-destructive">{t("Weather is unavailable right now (are you offline?).")}</p>}
           {weather.data?.weather && (<>
             <p className="mt-3 font-display text-4xl">{Math.round(weather.data.weather.temp)}°C <span className="text-base text-muted-foreground">{t(WMO[weather.data.weather.code] ?? "")}{t("· feels")} {Math.round(weather.data.weather.feels)}{t("° · wind")} {Math.round(weather.data.weather.wind)}{t("km/h")}</span></p>
-            <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">{weather.data.weather.daily.map((x) => <li key={x.date} className="rounded-xl bg-muted p-2"><p className="font-semibold">{t(new Date(x.date).toLocaleDateString(undefined, { weekday: "short" }))}</p><p>{Math.round(x.max)}° / {Math.round(x.min)}°</p><p className="text-muted-foreground">{x.rain}{t("% rain")}</p></li>)}</ul>
+            <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">{weather.data.weather.daily.map((x) => <li key={x.date} className="rounded-xl bg-muted p-2"><p className="font-semibold">{text(new Date(x.date).toLocaleDateString(undefined, { weekday: "short" }))}</p><p>{Math.round(x.max)}° / {Math.round(x.min)}°</p><p className="text-muted-foreground">{x.rain}{t("% rain")}</p></li>)}</ul>
             <p className="mt-2 text-xs text-muted-foreground">{t("Source: Open-Meteo")}</p>
           </>)}
         </section>
