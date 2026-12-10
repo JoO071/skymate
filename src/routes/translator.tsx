@@ -37,7 +37,7 @@ function LangPicker({ value, onChange, label, allowAuto = false }: { value: stri
         <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${LANGUAGES.length} languages`} aria-label={t("Search languages")} className="mb-2 h-10 rounded-full" />
         <ul className="max-h-64 overflow-y-auto" role="listbox" aria-label={label}>
           {list.map((l) => (
-            <li key={l.code}><button role="option" aria-selected={l.code === value} onClick={() => { onChange(l.code); setOpen(false); setQ(""); }} className={cn("flex h-10 w-full items-center rounded-xl px-3 text-left text-sm hover:bg-muted", l.code === value && "bg-secondary font-semibold")}>{l.name}</button></li>
+            <li key={l.code}><button role="option" aria-selected={l.code === value} onClick={() => { onChange(l.code); setOpen(false); setQ(""); }} className={cn("flex h-10 w-full items-center rounded-xl px-3 text-left text-sm hover:bg-muted", l.code === value && "bg-secondary font-semibold")}>{t(l.name)}</button></li>
           ))}
           {list.length === 0 && <li className="p-3 text-sm text-muted-foreground">{t("No language found")}</li>}
         </ul>

@@ -25,7 +25,7 @@ function StatesPage() {
         const regions = [...new Set(dests.map((d) => d.region))];
         return (
           <section key={c.code} aria-labelledby={`c-${c.code}`}>
-            <h2 id={`c-${c.code}`} className="mb-4 text-3xl font-semibold">{c.flag} {c.name}</h2>
+            <h2 id={`c-${c.code}`} className="mb-4 text-3xl font-semibold">{c.flag} {t(c.name)}</h2>
             <div className="space-y-6">
               {regions.map((r) => {
                 const list = dests.filter((d) => d.region === r);
@@ -33,7 +33,7 @@ function StatesPage() {
                 const done = ids.filter((id) => visits[id]).length;
                 return (
                   <div key={r}>
-                    <div className="mb-2 flex items-baseline justify-between"><h3 className="text-xl font-semibold">{r}</h3><p className="text-xs text-muted-foreground">{done}/{ids.length}{t("places visited")}</p></div>
+                    <div className="mb-2 flex items-baseline justify-between"><h3 className="text-xl font-semibold">{t(r)}</h3><p className="text-xs text-muted-foreground">{done}/{ids.length}{t("places visited")}</p></div>
                     <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {list.map((d) => <DestinationCard key={d.id} d={d} />)}
                     </motion.div>

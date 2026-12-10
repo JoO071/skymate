@@ -17,7 +17,7 @@ export function JourneyHero({ d, children }: { d: Destination; children?: React.
   return (
     <section ref={ref} className="relative overflow-hidden rounded-[2rem] shadow-lift">
       <motion.div style={{ scale }} initial={reduce ? false : { scale: 1.25 }} animate={{ scale: 1.08 }} transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}>
-        <Img src={d.image} alt={d.name} gradient={d.gradient} className="h-80 w-full sm:h-[30rem]" />
+        <Img src={d.image} alt={t(d.name)} gradient={d.gradient} className="h-80 w-full sm:h-[30rem]" />
       </motion.div>
       <div className="absolute inset-0 bg-scrim" />
       {children}
@@ -53,7 +53,7 @@ function JourneyPath({ d, places }: { d: Destination; places: Place[] }) {
   const top = useTransform(progress, [0, 1], ["0%", "100%"]);
   return (
     <section aria-labelledby="journey-title">
-      <h2 id="journey-title" className="mb-1 text-2xl font-semibold">{t("Walk through")} {d.name}</h2>
+      <h2 id="journey-title" className="mb-1 text-2xl font-semibold">{t("Walk through")} {t(d.name)}</h2>
       <p className="mb-6 text-sm text-muted-foreground">{t("A suggested route — scroll and follow the traveller from stop to stop.")}</p>
       <div ref={ref} className="relative overflow-x-clip" style={{ height: h }}>
         <svg viewBox={`0 0 100 ${h}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
@@ -87,11 +87,11 @@ function Stop({ p, i, d }: { p: Place; i: number; d: Destination }) {
     <motion.div initial={{ opacity: 0, x: left ? -40 : 40, scale: 0.95 }} whileInView={{ opacity: 1, x: 0, scale: 1 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={`absolute w-[46%] ${left ? "left-0" : "right-0"}`} style={{ top: i * 220 + 20 }}>
       <Link to="/place/$id" params={{ id: p.id }} className="group block overflow-hidden rounded-3xl bg-card shadow-soft transition-shadow hover:shadow-lift">
-        <Img src={p.image} alt={p.name} gradient={d.gradient} className="h-24 w-full transition-transform duration-700 group-hover:scale-105 sm:h-32" />
+        <Img src={p.image} alt={t(p.name)} gradient={d.gradient} className="h-24 w-full transition-transform duration-700 group-hover:scale-105 sm:h-32" />
         <div className="p-3">
           <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" />{t("Stop")} {i + 1}{p.rating > 0 && <span className="ml-auto flex items-center gap-0.5 font-semibold text-foreground"><Star className="h-3 w-3 fill-sun text-sun" />{p.rating}</span>}</p>
-          <p className="line-clamp-1 font-semibold">{p.name}</p>
-          <p className="hidden line-clamp-1 text-xs text-muted-foreground sm:block">{p.tip}</p>
+          <p className="line-clamp-1 font-semibold">{t(p.name)}</p>
+          <p className="hidden line-clamp-1 text-xs text-muted-foreground sm:block">{t(p.tip)}</p>
         </div>
       </Link>
     </motion.div>

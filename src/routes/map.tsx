@@ -82,11 +82,11 @@ function MapPage() {
         <BottomSheet open={Boolean(sel)} onClose={() => setSelected(null)} title={sel?.name ?? t("Place")}>
           {sel && (
             <motion.div key={sel.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4">
-              {memoryKeys[sel.id] ? <StoredPhoto photoKey={memoryKeys[sel.id]} alt={sel.name} className="h-24 w-24 shrink-0 rounded-lg" /> : <Img src={sel.image} alt={sel.name} gradient={destinationById(sel.destinationId)?.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />}
+              {memoryKeys[sel.id] ? <StoredPhoto photoKey={memoryKeys[sel.id]} alt={t(sel.name)} className="h-24 w-24 shrink-0 rounded-lg" /> : <Img src={sel.image} alt={t(sel.name)} gradient={destinationById(sel.destinationId)?.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />}
               <div className="min-w-0 flex-1 pr-8">
                 <p className="text-xs text-muted-foreground">{destinationById(sel.destinationId)?.name} · <Star className="inline h-3 w-3 fill-sun text-sun" /> {sel.rating}{visits[sel.id] && t(" · Visited")}</p>
-                <h2 className="font-sans text-lg font-semibold">{sel.name}</h2>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{sel.description}</p>
+                <h2 className="font-sans text-lg font-semibold">{t(sel.name)}</h2>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{t(sel.description)}</p>
                 <div className="mt-2 flex items-center gap-2"><Button asChild size="sm"><Link to="/place/$id" params={{ id: sel.id }}>{t("View place")}</Link></Button><SaveButton placeId={sel.id} /><Button asChild size="icon" variant="outline"><a aria-label={t("Directions to place")} href={`https://www.openstreetmap.org/directions?to=${sel.lat}%2C${sel.lng}`} target="_blank" rel="noreferrer"><Navigation /></a></Button></div>
               </div>
             </motion.div>
@@ -100,7 +100,7 @@ function MapPage() {
             {places.map((place) => (
               <button key={place.id} type="button" onClick={() => setSelected(place.id)} aria-pressed={selected === place.id} className={cn("flex max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm", selected === place.id ? "border-primary bg-secondary font-semibold" : "bg-card")}>
                 <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", visits[place.id] ? "bg-primary" : saved.includes(place.id) ? "bg-sun" : "bg-ocean")} />
-                <span className="min-w-0">{place.name}</span>
+                <span className="min-w-0">{t(place.name)}</span>
               </button>
             ))}
           </div>

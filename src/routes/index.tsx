@@ -131,7 +131,7 @@ function Home() {
   if (!hero) return null;
   return <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-10">
       <motion.section variants={rise} className="relative overflow-hidden rounded-[2rem] shadow-lift">
-        <Img src={hero.image} alt={`${hero.name}, ${hero.region}`} gradient={hero.gradient} className="h-[30rem] w-full sm:h-[28rem]" eager />
+        <Img src={hero.image} alt={`${t(hero.name)}, ${t(hero.region)}`} gradient={hero.gradient} className="h-[30rem] w-full sm:h-[28rem]" eager />
         <div className="absolute inset-0 bg-scrim" />
         <div className="absolute inset-x-0 top-0 hidden items-center justify-between p-6 text-on-image sm:flex sm:p-8"><SkyMateLogo /><span className="hidden rounded-full bg-on-image/15 px-4 py-2 text-xs font-semibold backdrop-blur sm:block">{t("Made for the journey")}</span></div>
         <div className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-8">
@@ -183,7 +183,7 @@ function Home() {
           {next && nextDest ? <Link to="/trips/$id" params={{
           id: next.id
         }} className="mt-4 flex gap-4 rounded-2xl p-2 hover:bg-muted">
-              <Img src={nextDest.image} alt={nextDest.name} gradient={nextDest.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />
+              <Img src={nextDest.image} alt={t(nextDest.name)} gradient={nextDest.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />
               <div>
                 <p className="font-semibold">{next.title}</p>
                 <p className="flex items-center gap-1 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4" />{next.startDate}{t(" · ")}{next.days.length}{t(" days · ")}{next.travelers}{t(" travellers")}</p>
@@ -218,7 +218,7 @@ function Home() {
           {journal.slice(0, 6).map(j => {
           const p = j.placeId ? placeById(j.placeId) : undefined;
           return <div key={j.id} className="flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-soft">
-                {photoKeys(j)[0] ? <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-[4/3]" /> : p ? <Img src={p.image} alt={p.name} className="aspect-[4/3]" /> : <div className="aspect-[4/3] bg-hero" />}
+                {photoKeys(j)[0] ? <StoredPhoto photoKey={photoKeys(j)[0] ?? ""} alt={j.title ?? j.caption} className="aspect-[4/3]" /> : p ? <Img src={p.image} alt={t(p.name)} className="aspect-[4/3]" /> : <div className="aspect-[4/3] bg-hero" />}
                 <div className="flex flex-1 flex-col p-4"><p className="text-xs text-muted-foreground">{j.date}</p><p className="line-clamp-2 min-h-[2.5rem] text-sm">{j.caption}</p></div>
               </div>;
         })}

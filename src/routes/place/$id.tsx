@@ -22,7 +22,7 @@ export const Route = createFileRoute("/place/$id")({
   head: ({ loaderData }) => ({ meta: loaderData?.p ? [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: `${loaderData.p.name} — SkyMate` },
+    { title: `${t(loaderData.p.name)} — SkyMate` },
     { name: "description", content: loaderData.p.description },
     { property: "og:title", content: loaderData.p.name },
     { property: "og:description", content: loaderData.p.description },
@@ -60,7 +60,7 @@ function PlaceDetails({p}: {p:Place}) {
         <div className="lg:col-span-3">
           <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
             <motion.div key={shot} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }}>
-              {ownPhotos[shot] ? <StoredPhoto photoKey={ownPhotos[shot]} alt={p.name} className="aspect-[4/3] w-full" /> : <Img src={p.image} alt={p.name} gradient={d.gradient} className="aspect-[4/3] w-full" />}
+              {ownPhotos[shot] ? <StoredPhoto photoKey={ownPhotos[shot]} alt={t(p.name)} className="aspect-[4/3] w-full" /> : <Img src={p.image} alt={t(p.name)} gradient={d.gradient} className="aspect-[4/3] w-full" />}
             </motion.div>
             <SaveButton placeId={p.id} className="absolute right-4 top-4" />
           </div>

@@ -42,11 +42,11 @@ function TripPage() {
     <div className="space-y-6">
       <Link to="/trips" className="inline-flex h-11 items-center gap-2 text-sm font-semibold text-teal"><ArrowLeft className="h-4 w-4" />{t("All trips")}</Link>
       <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
-        <Img src={d.image} alt={d.name} gradient={d.gradient} className="h-52 w-full" />
+        <Img src={d.image} alt={t(d.name)} gradient={d.gradient} className="h-52 w-full" />
         {d.image && <div className="absolute inset-0 bg-scrim" />}
         <div className={`absolute inset-x-0 bottom-0 p-6 ${d.image ? "text-on-image" : "text-secondary-foreground"}`}>
           <input aria-label={t("Trip name")} value={trip.title} onChange={(e) => save({ ...trip, title: e.target.value })} className="w-full bg-transparent font-display text-3xl font-semibold outline-none sm:text-4xl" />
-          <p className="opacity-90">{d.name}{t("· from")} {trip.startDate} · {trip.travelers}{t("travellers")}</p>
+          <p className="opacity-90">{t(d.name)}{t("· from")} {trip.startDate} · {trip.travelers}{t("travellers")}</p>
         </div>
       </div>
 
@@ -105,9 +105,9 @@ function TripPage() {
                   if (p) setDays(trip.days.map((x) => (x.id === day.id ? { ...x, items: [...x.items, { id: nid(), title: p.name, time: "10:00", cost: p.cost, placeId: p.id }] } : x)));
                 }} className="h-9 rounded-full border bg-card px-3 text-xs">
                   <option value="">{t("+ Suggested place…")}</option>
-                  {suggestions.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.cost ? formatMoney(s.cost, d.id) : "free"})</option>)}
+                  {suggestions.map((s) => <option key={s.id} value={s.id}>{t(s.name)} ({s.cost ? formatMoney(s.cost, d.id) : "free"})</option>)}
                 </select>
-                <select aria-label={t("Add food stop")} value="" className="h-9 max-w-full rounded-full border bg-card px-3 text-xs" onChange={(e) => { const dish = DISHES.find((d) => d.id === e.target.value); if (dish) setDays(trip.days.map((x) => x.id === day.id ? {...x,items:[...x.items,{id:nid(),title:`${dish.name} at ${dish.where}`,cost:dish.price,time:"13:00",kind:"food"}]} : x)); }}><option value="">{t("+ Local food…")}</option>{DISHES.filter((x) => x.destinationId === d.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+                <select aria-label={t("Add food stop")} value="" className="h-9 max-w-full rounded-full border bg-card px-3 text-xs" onChange={(e) => { const dish = DISHES.find((d) => d.id === e.target.value); if (dish) setDays(trip.days.map((x) => x.id === day.id ? {...x,items:[...x.items,{id:nid(),title:`${t(dish.name)} at ${dish.where}`,cost:dish.price,time:"13:00",kind:"food"}]} : x)); }}><option value="">{t("+ Local food…")}</option>{DISHES.filter((x) => x.destinationId === d.id).map((x) => <option key={x.id} value={x.id}>{t(x.name)}</option>)}</select>
               </div>
             </motion.section>
           ))}

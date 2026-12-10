@@ -16,9 +16,9 @@ export const Route = createFileRoute("/destination/$id")({
   head: ({ loaderData }) => ({ meta: loaderData ? [
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-    { title: `${loaderData.d.name} travel guide — SkyMate` },
+    { title: `${t(loaderData.d.name)} travel guide — SkyMate` },
     { name: "description", content: loaderData.d.description.slice(0, 155) },
-    { property: "og:title", content: `${loaderData.d.name} — ${loaderData.d.tagline}` },
+    { property: "og:title", content: `${t(loaderData.d.name)} — ${t(loaderData.d.tagline)}` },
     { property: "og:description", content: loaderData.d.description.slice(0, 155) },
     ...(loaderData.d.image.startsWith("https://") ? [{ property: "og:image", content: loaderData.d.image }, { name: "twitter:image", content: loaderData.d.image }] : []),
   ] : [{ title: t("Destination not found — SkyMate") }, { name: "robots", content: "noindex" }] }),
@@ -63,7 +63,7 @@ function DestinationPage() {
           <h2 className="mb-4 text-2xl font-semibold">{t("Taste of")} {t(d.name)}</h2>
           <div className="grid gap-3 sm:grid-cols-2">{dishes.map((x) => (
             <div key={x.id} className="flex gap-4 rounded-3xl bg-card p-3 shadow-soft">
-              <Img src={x.image} alt={x.name} gradient={d.gradient} className="h-20 w-20 shrink-0 rounded-2xl" />
+              <Img src={x.image} alt={t(x.name)} gradient={d.gradient} className="h-20 w-20 shrink-0 rounded-2xl" />
               <div><p className="font-semibold">{t(x.name)}</p><p className="text-sm text-muted-foreground">{t(x.description)}</p></div>
             </div>
           ))}</div>

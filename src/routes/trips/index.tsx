@@ -36,7 +36,7 @@ function Trips() {
             return (
               <motion.div key={trip.id} variants={rise} whileHover={{ y: -3 }} className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
                 <Link to="/trips/$id" params={{ id: trip.id }} className="block">
-                  <Img src={d.image} alt={d.name} gradient={d.gradient} className="h-40" />
+                  <Img src={d.image} alt={t(d.name)} gradient={d.gradient} className="h-40" />
                   <div className="p-5">
                     <h2 className="text-xl font-semibold">{trip.title}</h2>
                     <p className="text-sm text-muted-foreground">{trip.startDate} · {trip.days.length}{t("days ·")} {trip.travelers}{t("travellers")}</p>

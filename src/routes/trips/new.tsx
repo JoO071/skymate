@@ -58,14 +58,14 @@ function NewTrip() {
       <form className="space-y-6 rounded-3xl bg-card p-6 shadow-soft" onSubmit={(e) => {
         e.preventDefault();
         const id = uid();
-        actions.saveTrip({ id, title: title.trim() || `${d.name} getaway`, destinationId: dest, startDate: start, travelers, budgetPerPerson: budget, days: preview, interests, pace, requests });
+        actions.saveTrip({ id, title: title.trim() || `${t(d.name)} getaway`, destinationId: dest, startDate: start, travelers, budgetPerPerson: budget, days: preview, interests, pace, requests });
         void navigate({ to: "/trips/$id", params: { id } });
       }}>
         <fieldset>
           <legend className="mb-2 text-sm font-medium">{t("Destination")}</legend>
-          <select aria-label={t("Trip destination")} value={dest} onChange={(e) => setDest(e.target.value)} className="h-12 w-full min-w-0 rounded-lg border bg-card px-3 text-sm">{COUNTRIES.map((country) => <optgroup key={country.code} label={`${country.flag} ${country.name}`}>{DESTINATIONS.filter((destination) => destination.country === country.code).map((destination) => <option key={destination.id} value={destination.id}>{destination.name}</option>)}</optgroup>)}</select>
+          <select aria-label={t("Trip destination")} value={dest} onChange={(e) => setDest(e.target.value)} className="h-12 w-full min-w-0 rounded-lg border bg-card px-3 text-sm">{COUNTRIES.map((country) => <optgroup key={country.code} label={`${country.flag} ${t(country.name)}`}>{DESTINATIONS.filter((destination) => destination.country === country.code).map((destination) => <option key={destination.id} value={destination.id}>{t(destination.name)}</option>)}</optgroup>)}</select>
         </fieldset>
-        <label className="block text-sm font-medium">{t("Trip name")}<Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`${d.name} getaway`} className="mt-2 h-11 rounded-full" /></label>
+        <label className="block text-sm font-medium">{t("Trip name")}<Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`${t(d.name)} getaway`} className="mt-2 h-11 rounded-full" /></label>
         <div className="grid gap-6 sm:grid-cols-3">
           <label className="block text-sm font-medium">{t("Start date")}<Input type="date" required value={start} onChange={(e) => setStart(e.target.value)} className="mt-2 h-11 rounded-full" /></label>
           <Stepper label={t("Days")} value={days} set={setDays} min={1} max={10} />

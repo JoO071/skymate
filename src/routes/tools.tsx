@@ -39,7 +39,7 @@ function Tools() {
   const weather = useQuery({ queryKey: ["weather", d.id], queryFn: () => weatherFn({ data: { lat: d.lat, lng: d.lng } }), staleTime: 15 * 60e3 });
   const rates = useQuery({ queryKey: ["rates", from], queryFn: () => ratesFn({ data: { base: from } }), staleTime: 60 * 60e3 });
   const rate = rates.data?.rates[to];
-  const q = encodeURIComponent(`${d.name}, ${country.name}`);
+  const q = encodeURIComponent(`${t(d.name)}, ${t(country.name)}`);
   const links = [
     { label: t("Google Maps"), url: `https://www.google.com/maps/search/${q}` },
     { label: t("Hotels on Booking.com"), url: `https://www.booking.com/searchresults.html?ss=${q}` },
@@ -55,12 +55,12 @@ function Tools() {
       <PageHeader eyebrow={t("On the road")} title={t("Travel tools")} />
       <label className="block text-sm font-medium">{t("Destination")}
         <select value={destId} onChange={(e) => { setDestId(e.target.value); setTo(countryOf(e.target.value).currency); }} className="ml-3 h-11 rounded-full border bg-card px-3">
-          {DESTINATIONS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          {DESTINATIONS.map((x) => <option key={x.id} value={x.id}>{t(x.name)}</option>)}
         </select>
       </label>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-3xl bg-card p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><CloudSun className="h-5 w-5 text-sun" />{t("Live weather in")} {d.name}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><CloudSun className="h-5 w-5 text-sun" />{t("Live weather in")} {t(d.name)}</h2>
           {weather.isLoading && <p className="mt-3 text-sm text-muted-foreground">{t("Loading weather…")}</p>}
           {weather.data?.error && <p className="mt-3 text-sm text-destructive">{t("Weather is unavailable right now (are you offline?).")}</p>}
           {weather.data?.weather && (<>
@@ -82,7 +82,7 @@ function Tools() {
           {rates.data?.updated && <p className="mt-1 text-xs text-muted-foreground">{t("Rate updated")} {rates.data.updated}{t("· open.er-api.com")}</p>}
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />{t("Emergency numbers —")} {country.name}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />{t("Emergency numbers —")} {t(country.name)}</h2>
           <ul className="mt-3 space-y-2">{(EMERGENCY[country.code] ?? []).map((e) => <li key={e.label}><a href={`tel:${e.num.replace(/\s/g, "")}`} className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm"><span>{e.label}</span><span className="flex items-center gap-2 font-semibold"><Phone className="h-4 w-4" />{e.num}</span></a></li>)}</ul>
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">

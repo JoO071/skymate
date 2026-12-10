@@ -31,12 +31,12 @@ function Onboarding() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden lg:block">
-        <Img key={hero.id} src={hero.image} alt={hero.name} gradient={hero.gradient} className="absolute inset-0" eager />
+        <Img key={hero.id} src={hero.image} alt={t(hero.name)} gradient={hero.gradient} className="absolute inset-0" eager />
         <div className="absolute inset-0 bg-scrim" />
         <div className="absolute bottom-12 left-12 max-w-md text-on-image">
-          <p className="text-sm uppercase tracking-[0.2em] opacity-85">{hero.region}</p>
-          <p className="font-display text-5xl font-semibold">{hero.name}</p>
-          <p className="mt-2 opacity-90">{hero.tagline}</p>
+          <p className="text-sm uppercase tracking-[0.2em] opacity-85">{t(hero.region)}</p>
+          <p className="font-display text-5xl font-semibold">{t(hero.name)}</p>
+          <p className="mt-2 opacity-90">{t(hero.tagline)}</p>
         </div>
       </div>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col justify-center px-6 py-12 sm:px-12">
@@ -50,7 +50,7 @@ function Onboarding() {
             <button key={c.code} type="button" aria-pressed={country === c.code} onClick={() => setCountry(c.code)}
               className={cn("relative rounded-3xl border-2 bg-card p-5 text-left transition-all", country === c.code ? "border-primary shadow-lift" : "border-transparent shadow-soft hover:border-border")}>
               <span className="text-3xl" aria-hidden>{c.flag}</span>
-              <p className="mt-2 font-display text-xl font-semibold">{c.name}{c.code === "EG" && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle font-sans text-xs text-accent-foreground">{t("Starter")}</span>}</p>
+              <p className="mt-2 font-display text-xl font-semibold">{t(c.name)}{c.code === "EG" && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle font-sans text-xs text-accent-foreground">{t("Starter")}</span>}</p>
               <p className="mt-1 text-sm text-muted-foreground">{c.blurb}</p>
               {country === c.code && <Check className="absolute right-4 top-4 h-5 w-5 text-primary" />}
             </button>

@@ -32,7 +32,7 @@ function Food() {
   const [listTab,setListTab] = useState("all");
   const [vegOnly, setVeg] = useState(false);
   const [scope, setScope] = useState<"home" | "all">("home");
-  const list = DISHES.filter((d) => (!vegOnly || d.veg) && (listTab !== "wanted" || wanted.includes(d.id)) && (listTab !== "tried" || tried.includes(d.id)) && (!region || destinationById(d.destinationId)?.region===region) && `${d.name} ${d.where} ${d.description} ${destinationById(d.destinationId)?.name}`.toLowerCase().includes(q.toLowerCase()) && (scope === "all" || destinationById(d.destinationId)?.country === country));
+  const list = DISHES.filter((d) => (!vegOnly || d.veg) && (listTab !== "wanted" || wanted.includes(d.id)) && (listTab !== "tried" || tried.includes(d.id)) && (!region || destinationById(d.destinationId)?.region===region) && `${t(d.name)} ${d.where} ${t(d.description)} ${destinationById(d.destinationId)?.name}`.toLowerCase().includes(q.toLowerCase()) && (scope === "all" || destinationById(d.destinationId)?.country === country));
   const btn = (on: boolean) => cn("flex h-10 items-center gap-1 rounded-full px-4 text-sm font-medium", on ? "bg-primary text-primary-foreground" : "bg-card shadow-soft");
   return (
     <div>
@@ -52,14 +52,14 @@ function Food() {
             if (!d) return null;
             return (
               <motion.article key={x.id} variants={rise} whileHover={{ y: -4 }} className="flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-soft">
-                <Img src={x.image} alt={x.name} gradient={d.gradient} className="aspect-[4/3]" />
+                <Img src={x.image} alt={t(x.name)} gradient={d.gradient} className="aspect-[4/3]" />
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between text-xs"><Link to="/destination/$id" params={{ id: d.id }} className="font-semibold text-teal hover:underline">{t(d.name)}</Link>
                     {x.spice > 0 && <span className="flex" aria-label={`Spice level ${x.spice} of 3`}>{Array.from({ length: x.spice }, (_, i) => <Flame key={i} className="h-3.5 w-3.5 text-sun" />)}</span>}</div>
                   <h2 className="mt-1 text-xl font-semibold">{t(x.name)}</h2>
                   <p className="mt-1 line-clamp-3 min-h-[3.75rem] text-sm text-muted-foreground">{t(x.description)}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span>{t("Try at")} <b>{x.where}</b></span><span className="rounded-full bg-accent px-2.5 py-1 font-semibold text-accent-foreground">{x.guideOnly ? t("Price not listed") : `~${formatMoney(x.price, d.id)}`}</span></div>
-                  <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant={wanted.includes(x.id) ? "default" : "outline"} aria-label={`Want to try ${x.name}`} aria-pressed={wanted.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodWanted")}><Heart />{t("Want to try")}</Button><Button size="sm" variant={tried.includes(x.id) ? "secondary" : "ghost"} aria-label={`Tried ${x.name}`} aria-pressed={tried.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodTried")}><Check />{t("Tried")}</Button></div>
+                  <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant={wanted.includes(x.id) ? "default" : "outline"} aria-label={`Want to try ${t(x.name)}`} aria-pressed={wanted.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodWanted")}><Heart />{t("Want to try")}</Button><Button size="sm" variant={tried.includes(x.id) ? "secondary" : "ghost"} aria-label={`Tried ${t(x.name)}`} aria-pressed={tried.includes(x.id)} onClick={() => actions.toggleFood(x.id,"foodTried")}><Check />{t("Tried")}</Button></div>
                   {x.veg && <p className="mt-2 flex items-center gap-1 text-xs text-teal"><Leaf className="h-3 w-3" />{t("Vegetarian")}</p>}
                   <div className="mt-3"><CatalogCredit item={x} /></div>
                 </div>
