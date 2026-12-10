@@ -18,14 +18,14 @@ export const Route = createFileRoute("/tools")({
   component: Tools,
 });
 
-const WMO: Record<number, string> = { 0: t("Clear"), 1: t("Mostly clear"), 2: t("Partly cloudy"), 3: t("Cloudy"), 45: t("Fog"), 48: t("Fog"), 51: t("Drizzle"), 61: t("Rain"), 63: t("Rain"), 65: t("Heavy rain"), 80: t("Showers"), 81: t("Showers"), 95: t("Thunderstorm") };
+const WMO: Record<number, string> = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 95: "Thunderstorm" };
 const EMERGENCY: Record<string, { label: string; num: string }[]> = {
   IN: [{ label: t("All emergencies"), num: "112" }, { label: t("Police"), num: "100" }, { label: t("Ambulance"), num: "108" }, { label: t("Tourist helpline"), num: "1363" }],
   EG: [{ label: t("Police"), num: "122" }, { label: t("Ambulance"), num: "123" }, { label: t("Fire"), num: "180" }, { label: t("Tourist police"), num: "126" }],
   JP: [{ label: t("Police"), num: "110" }, { label: t("Ambulance / fire"), num: "119" }, { label: t("Japan visitor hotline"), num: "+81 50 3816 2787" }],
   ID: [{ label: t("All emergencies"), num: "112" }, { label: t("Police"), num: "110" }, { label: t("Ambulance"), num: "118" }],
 };
-const CURRENCIES = [t("USD"), t("EUR"), t("GBP"), t("EGP"), t("INR"), t("JPY"), t("IDR"), t("SAR"), t("AED")];
+const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
 
 function Tools() {
   const [destId, setDestId] = useState("udaipur");
@@ -64,7 +64,7 @@ function Tools() {
           {weather.isLoading && <p className="mt-3 text-sm text-muted-foreground">{t("Loading weather…")}</p>}
           {weather.data?.error && <p className="mt-3 text-sm text-destructive">{t("Weather is unavailable right now (are you offline?).")}</p>}
           {weather.data?.weather && (<>
-            <p className="mt-3 font-display text-4xl">{Math.round(weather.data.weather.temp)}°C <span className="text-base text-muted-foreground">{WMO[weather.data.weather.code] ?? ""}{t("· feels")} {Math.round(weather.data.weather.feels)}{t("° · wind")} {Math.round(weather.data.weather.wind)}{t("km/h")}</span></p>
+            <p className="mt-3 font-display text-4xl">{Math.round(weather.data.weather.temp)}°C <span className="text-base text-muted-foreground">{t(WMO[weather.data.weather.code] ?? "")}{t("· feels")} {Math.round(weather.data.weather.feels)}{t("° · wind")} {Math.round(weather.data.weather.wind)}{t("km/h")}</span></p>
             <ul className="mt-3 grid grid-cols-5 gap-2 text-center text-xs">{weather.data.weather.daily.map((x) => <li key={x.date} className="rounded-xl bg-muted p-2"><p className="font-semibold">{new Date(x.date).toLocaleDateString(undefined, { weekday: "short" })}</p><p>{Math.round(x.max)}° / {Math.round(x.min)}°</p><p className="text-muted-foreground">{x.rain}{t("% rain")}</p></li>)}</ul>
             <p className="mt-2 text-xs text-muted-foreground">{t("Source: Open-Meteo")}</p>
           </>)}

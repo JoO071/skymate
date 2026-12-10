@@ -51,7 +51,7 @@ function Onboarding() {
               className={cn("relative rounded-3xl border-2 bg-card p-5 text-left transition-all", country === c.code ? "border-primary shadow-lift" : "border-transparent shadow-soft hover:border-border")}>
               <span className="text-3xl" aria-hidden>{c.flag}</span>
               <p className="mt-2 font-display text-xl font-semibold">{t(c.name)}{c.code === "EG" && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle font-sans text-xs text-accent-foreground">{t("Starter")}</span>}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{c.blurb}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t(c.blurb)}</p>
               {country === c.code && <Check className="absolute right-4 top-4 h-5 w-5 text-primary" />}
             </button>
           ))}

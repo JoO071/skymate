@@ -29,7 +29,7 @@ export const Route = createFileRoute("/map")({
 });
 
 type Filter = "all" | "visited" | "saved" | "memories";
-const FILTER_LABELS: Record<Filter, string> = { all: t("All"), visited: t("Visited"), saved: t("Bucket list"), memories: t("Memories") };
+const FILTER_LABELS: Record<Filter, string> = { all: "All", visited: "Visited", saved: "Bucket list", memories: "Memories" };
 
 function MapPage() {
   const search = Route.useSearch();
@@ -54,7 +54,7 @@ function MapPage() {
       <PageHeader eyebrow={t("Wander")} title={t("Map")}>
         <div className="flex rounded-full bg-muted p-1" role="group" aria-label={t("Marker filter")}>
           {(["all", "visited", "saved", "memories"] as const).map((f) => (
-            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{FILTER_LABELS[f]}</button>
+            <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-9 rounded-full px-4 text-sm font-medium", filter === f ? "bg-card shadow-soft" : "text-muted-foreground")}>{t(FILTER_LABELS[f])}</button>
           ))}
         </div>
       </PageHeader>

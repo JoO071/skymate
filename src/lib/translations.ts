@@ -2439,6 +2439,12 @@ export const arabic: Record<string, string> = {
   "Protected grassland and shola forest that shelters the endangered Nilgiri tahr, with views to Anamudi peak. The tourism zone at Rajamalai is reached by park buses.": "مراعٍ محمية وغابات شولا تأوي طهر نيلجيري المهدد بالانقراض، مع إطلالات على قمة أنامودي. ويُوصل إلى منطقة السياحة في راجامالاي بحافلات المحمية.",
   "The honeycomb Palace of Winds, 953 latticed windows built so royal women could watch street life unseen.": "قصر الرياح بشبكة نخاريبه، 953 نافذة مشغولة بالشبكات بُنيت لتشاهد نساء القصر حياة الشارع دون أن يُرين.",
   "Tutankhamun's treasures and a colossal Ramses II in a vast modern hall near the Giza pyramids. Verify current opening and ticket availability.": "كنوز توت عنخ آمون وتمثال ضخم لرمسيس الثاني في قاعة حديثة واسعة قرب أهرامات الجيزة. تحقق من المواعيد وتوفر التذاكر حاليًا.",
+  "A starter guide to the Nile, the pyramids and old Cairo.": "دليل مبدئي للنيل والأهرامات والقاهرة القديمة.",
+  "Follow through": "إتمام ما بدأته",
+  "Journey architect": "مهندس الرحلات",
+  "Palaces, tea hills, spice markets and a thousand festivals.": "قصور وتلال شاي وأسواق توابل وألف مهرجان.",
+  "Temples, gardens and seasonal beauty.": "معابد وحدائق وجمال موسمي.",
+  "Volcanoes, rice terraces and island life.": "براكين ومصاطب أرز وحياة الجزر.",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
   "1–2 days": "يوم إلى يومين",
