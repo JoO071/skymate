@@ -19,7 +19,7 @@ function Row({ icon: Icon, label, value }: { icon: typeof Mail; label: string; v
   </div>;
 }
 
-const fmt = (d?: string) => d ? new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
+const fmt = (d?: string) => d ? new Date(d).toLocaleDateString(typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar-EG" : undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
 
 export function AccountDetails() {
   const { user, isAdmin, ready } = useAuth();
@@ -48,8 +48,8 @@ export function AccountDetails() {
       : user ? <>
         <Row icon={UserRound} label={t("Name")} value={displayName} />
         <Row icon={Mail} label={t("Email")} value={`${email}${confirmed ? "" : " · not verified"}`} />
-        <Row icon={Phone} label={t("Phone")} value={sky?.user.phoneNumber || "Not added"} />
-        <Row icon={ShieldCheck} label={t("Activity")} value={`${sky?.trips.length ?? 0} trips · ${sky?.preferences.length ?? 0} preferences${sky && sky.roles.length ? ` · ${sky.roles.join(", ")}` : ""}`} />
+        <Row icon={Phone} label={t("Phone")} value={sky?.user.phoneNumber || t("Not added")} />
+        <Row icon={ShieldCheck} label={t("Activity")} value={`${sky?.trips.length ?? 0} ${t("trips")} · ${sky?.preferences.length ?? 0} ${t("preferences")}${sky && sky.roles.length ? ` · ${sky.roles.map((r) => t(r)).join(", ")}` : ""}`} />
         <Row icon={BadgeCheck} label={t("Member since")} value={fmt(sky?.user.createdAt ?? user.createdAt)} />
         <div className="mt-3 flex flex-wrap gap-2">
           <Button asChild size="sm" variant="outline"><Link to="/backend">{t("Manage account")}<ChevronRight /></Link></Button>

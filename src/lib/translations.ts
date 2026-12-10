@@ -2492,6 +2492,11 @@ export const arabic: Record<string, string> = {
   "saved places": "أماكن محفوظة",
   "visited place": "مكان زار",
   "visited places": "أماكن زارها",
+  "Member": "عضو",
+  "Not added": "غير مضاف",
+  "User": "مستخدم",
+  "preferences": "تفضيلات",
+  "trips": "رحلات",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
   "1–2 days": "يوم إلى يومين",
