@@ -135,7 +135,7 @@ function Home() {
         <div className="absolute inset-0 bg-scrim" />
         <div className="absolute inset-x-0 top-0 hidden items-center justify-between p-6 text-on-image sm:flex sm:p-8"><SkyMateLogo /><span className="hidden rounded-full bg-on-image/15 px-4 py-2 text-xs font-semibold backdrop-blur sm:block">{t("Made for the journey")}</span></div>
         <div className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-8">
-          <p className="text-sm opacity-90" suppressHydrationWarning>{t(greeting())}, {name}</p>
+          <p className="text-sm opacity-90" suppressHydrationWarning>{t(greeting())}, {t(name)}</p>
           <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-[1.06] sm:text-6xl">{t("Your next chapter")}<br /><em className="text-sun">{t("starts somewhere new.")}</em></h1>
           <p className="mt-4 max-w-lg text-sm leading-6 opacity-85 sm:text-base">{t("Thoughtful guides, flexible plans and a private place for every memory.")}</p>
           <div className="mt-5 flex flex-wrap gap-2"><Button asChild variant="sun"><Link to="/trips/new">{t("Plan my next trip")} <ArrowRight /></Link></Button><Button asChild variant="glass"><Link to="/explore">{t("Explore places")}</Link></Button></div>
