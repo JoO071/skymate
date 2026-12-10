@@ -20,10 +20,10 @@ export const Route = createFileRoute("/tools")({
 
 const WMO: Record<number, string> = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 95: "Thunderstorm" };
 const EMERGENCY: Record<string, { label: string; num: string }[]> = {
-  IN: [{ label: t("All emergencies"), num: "112" }, { label: t("Police"), num: "100" }, { label: t("Ambulance"), num: "108" }, { label: t("Tourist helpline"), num: "1363" }],
-  EG: [{ label: t("Police"), num: "122" }, { label: t("Ambulance"), num: "123" }, { label: t("Fire"), num: "180" }, { label: t("Tourist police"), num: "126" }],
-  JP: [{ label: t("Police"), num: "110" }, { label: t("Ambulance / fire"), num: "119" }, { label: t("Japan visitor hotline"), num: "+81 50 3816 2787" }],
-  ID: [{ label: t("All emergencies"), num: "112" }, { label: t("Police"), num: "110" }, { label: t("Ambulance"), num: "118" }],
+  IN: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "100" }, { label: "Ambulance", num: "108" }, { label: "Tourist helpline", num: "1363" }],
+  EG: [{ label: "Police", num: "122" }, { label: "Ambulance", num: "123" }, { label: "Fire", num: "180" }, { label: "Tourist police", num: "126" }],
+  JP: [{ label: "Police", num: "110" }, { label: "Ambulance / fire", num: "119" }, { label: "Japan visitor hotline", num: "+81 50 3816 2787" }],
+  ID: [{ label: "All emergencies", num: "112" }, { label: "Police", num: "110" }, { label: "Ambulance", num: "118" }],
 };
 const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED"];
 
@@ -85,7 +85,7 @@ function Tools() {
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
           <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />{t("Emergency numbers —")} {t(country.name)}</h2>
-          <ul className="mt-3 space-y-2">{(EMERGENCY[country.code] ?? []).map((e) => <li key={e.label}><a href={`tel:${e.num.replace(/\s/g, "")}`} className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm"><span>{e.label}</span><span className="flex items-center gap-2 font-semibold"><Phone className="h-4 w-4" />{e.num}</span></a></li>)}</ul>
+          <ul className="mt-3 space-y-2">{(EMERGENCY[country.code] ?? []).map((e) => <li key={t(e.label)}><a href={`tel:${e.num.replace(/\s/g, "")}`} className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm"><span>{t(e.label)}</span><span className="flex items-center gap-2 font-semibold"><Phone className="h-4 w-4" />{e.num}</span></a></li>)}</ul>
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
           <h2 className="flex items-center gap-2 text-lg font-semibold"><ExternalLink className="h-5 w-5 text-ocean" />{t("Book & navigate")}</h2>
