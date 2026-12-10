@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </motion.div>
       </main>
 
-      <div dir="ltr" className={cn("fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 transition-[transform,opacity] duration-300 lg:bottom-6 lg:right-6 lg:gap-3", stripHidden && "pointer-events-none translate-y-24 opacity-0")} aria-label={t("Quick access")}>
+      <div dir="ltr" className={cn("fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 rounded-full bg-background/85 p-1 shadow-lift backdrop-blur transition-[transform,opacity] duration-300 lg:bottom-6 lg:right-6 lg:gap-3", stripHidden && "pointer-events-none translate-y-24 opacity-0")} aria-label={t("Quick access")}>
         <Sheet open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
           <Button variant="outline" size="icon" onClick={() => setShortcutsOpen(true)} className="h-12 w-12 bg-card shadow-lift" aria-label={t("All sections")} title={t("All sections")}><LayoutGrid className="size-5" /></Button>
           <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-2xl overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
