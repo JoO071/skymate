@@ -2432,6 +2432,13 @@ export const arabic: Record<string, string> = {
   "Founded in 1727 by Sawai Jai Singh II, Jaipur is known for its planned streets, astronomical observatory and Rajput architecture.": "أسّسها سوائي جاي سينغ الثاني عام 1727، وتشتهر بشوارعها المخططة ومرصدها الفلكي وعمارتها الراجبوتية.",
   "Munnar's tea-growing landscape developed through plantation agriculture in the late nineteenth century. The Western Ghats are a biodiversity hotspot.": "تشكّل مشهد مزارع الشاي في مونار عبر الزراعة المَزرعية في أواخر القرن التاسع عشر، والغات الغربية منطقة غنية بالتنوع الحيوي.",
   "The Giza pyramid complex dates to the Old Kingdom's Fourth Dynasty. Khufu, Khafre and Menkaure built monuments that still shape the plateau.": "يعود مجمع أهرامات الجيزة إلى الأسرة الرابعة في الدولة القديمة. بنى خوفو وخفرع ومنقرع آثارًا لا تزال تشكّل هضبة الجيزة حتى اليوم.",
+  "A hilltop fort-palace of red sandstone and marble above Maota Lake, with the glittering Sheesh Mahal.": "حصن-قصر على قمة تل من الحجر الرملي الأحمر والرخام فوق بحيرة ماوتا، وفيه شيش محل المتلألئ.",
+  "A medieval souk of brass lamps, spices and perfume bottles, and a good walk through workshops, cafés and busy market lanes.": "سوق عتيق من مصابيح النحاس والتوابل وزجاجات العطر، وممشى جميل بين الورش والمقاهي وحواري السوق المزدحمة.",
+  "A vast palace complex above Lake Pichola, with courtyards, mirrored halls, balconies and museums.": "مجمع قصور واسع فوق بحيرة بيشولا، فيه أفنية وقاعات مرايا وشرفات ومتاحف.",
+  "Painted royal tombs cut deep into the Theban hills on Luxor's west bank; tomb access depends on current ticket rules.": "مقابر ملكية مصوّرة محفورة عميقًا في تلال طيبة بالضفة الغربية للأقصر، والدخول للمقابر يعتمد على قواعد التذاكر الحالية.",
+  "Protected grassland and shola forest that shelters the endangered Nilgiri tahr, with views to Anamudi peak. The tourism zone at Rajamalai is reached by park buses.": "مراعٍ محمية وغابات شولا تأوي طهر نيلجيري المهدد بالانقراض، مع إطلالات على قمة أنامودي. ويُوصل إلى منطقة السياحة في راجامالاي بحافلات المحمية.",
+  "The honeycomb Palace of Winds, 953 latticed windows built so royal women could watch street life unseen.": "قصر الرياح بشبكة نخاريبه، 953 نافذة مشغولة بالشبكات بُنيت لتشاهد نساء القصر حياة الشارع دون أن يُرين.",
+  "Tutankhamun's treasures and a colossal Ramses II in a vast modern hall near the Giza pyramids. Verify current opening and ticket availability.": "كنوز توت عنخ آمون وتمثال ضخم لرمسيس الثاني في قاعة حديثة واسعة قرب أهرامات الجيزة. تحقق من المواعيد وتوفر التذاكر حاليًا.",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
   "1–2 days": "يوم إلى يومين",
