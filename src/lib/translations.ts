@@ -2375,7 +2375,6 @@ export const arabic: Record<string, string> = {
   "Nov": "نوفمبر",
   "Dec": "ديسمبر",
   "Arabic": "العربية",
-  "English": "الإنجليزية",
   "Great in": "رائع في",
   "First footprints": "أول خطوات",
   "Weekend wanderer": "متجول الويك إند",
