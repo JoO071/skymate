@@ -42,13 +42,13 @@ function DestinationPage() {
         <div className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
           <p className="flex items-center gap-2 text-sm"><CalendarDays className="h-4 w-4 text-teal" />{t("Best time:")} <b>{t(d.bestTime)}</b></p>
           <p className="flex flex-wrap items-center gap-2 text-sm"><Wallet className="h-4 w-4 text-teal" />{t("Daily budget:")} <b>{d.dailyBudget > 0 ? `${formatMoney(d.dailyBudget, d.id)} / person` : t("Not listed")}</b></p>
-          <div className="flex flex-wrap gap-2">{d.tags.map((t) => <span key={t} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{t}</span>)}</div>
+          <div className="flex flex-wrap gap-2">{d.tags.map((tag) => <span key={tag} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{t(tag)}</span>)}</div>
           <Button asChild variant="sun" className="w-full"><Link to="/trips/new" search={{ destination: d.id }}><Plane />{t("Plan a trip here")}</Link></Button>
         </div>
       </div>
       <CatalogCredit item={d} />
       {historyFor(d.id) && <section><h2 className="mb-3 text-2xl font-semibold">{t("History & character")}</h2><p className="leading-relaxed text-muted-foreground">{historyFor(d.id)}</p></section>}
-      {extraFor(d.id) && <section className="grid gap-3 sm:grid-cols-3">{[[t("Climate"), extraFor(d.id)?.climate], [t("Recommended stay"), extraFor(d.id)?.duration], [t("Things to do"), extraFor(d.id)?.activities.join(" · ")]].map(([k, v]) => <div key={k} className="rounded-3xl bg-card p-4 shadow-soft"><p className="text-xs font-semibold uppercase tracking-widest text-teal">{k}</p><p className="mt-1 text-sm">{v}</p></div>)}</section>}
+      {extraFor(d.id) && <section className="grid gap-3 sm:grid-cols-3">{[[t("Climate"), t(extraFor(d.id)?.climate ?? "")], [t("Recommended stay"), t(extraFor(d.id)?.duration ?? "")], [t("Things to do"), extraFor(d.id)?.activities.map((a) => t(a)).join(" · ") ?? ""]].map(([k, v]) => <div key={k} className="rounded-3xl bg-card p-4 shadow-soft"><p className="text-xs font-semibold uppercase tracking-widest text-teal">{k}</p><p className="mt-1 text-sm">{v}</p></div>)}</section>}
       <DestinationJourney d={d} places={places} />
       <SeasonGuide destinationId={d.id} />
       <section><h2 className="mb-3 text-2xl font-semibold">{t("Around")} {t(d.name)}</h2><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/map" search={places[0] ? {place:places[0].id} : {}}>{t("Map & directions")}</Link></Button><Button asChild variant="outline"><Link to="/food">{t("Food spots & dishes")}</Link></Button></div></section>
