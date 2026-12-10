@@ -151,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="flex min-h-16 flex-wrap items-center gap-1.5 px-3 py-2 sm:gap-3 sm:px-6">
           <Button variant="outline" className="hidden shrink-0 lg:inline-flex" aria-label={railOpen ? t("Hide navigation") : t("Show navigation")} aria-expanded={railOpen} aria-controls="desktop-navigation" onClick={() => setRailOpen((v) => !v)}>{railOpen ? <PanelLeftClose /> : <PanelLeftOpen />}{railOpen ? t("Hide menu") : t("Show menu")}</Button>
-          <Link to="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="SkyMate home"><span className="sm:hidden"><SkyMateLogo compact /></span><span className="hidden sm:inline"><SkyMateLogo /></span></Link>
+          <Link to="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="SkyMate home"><span className="sm:hidden"><SkyMateLogo dense /></span><span className="hidden sm:inline"><SkyMateLogo /></span></Link>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" className="ml-auto h-10 shrink-0 gap-1 rounded-full px-2.5 sm:h-11 sm:px-3" aria-label={`Country: ${c?.name ?? ""}. Change country`}><span aria-hidden>{c?.flag}</span><span className="hidden sm:inline">{c ? t(c.name) : ""}</span><ChevronDown className="h-4 w-4 opacity-60" /></Button>
@@ -164,9 +164,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
           {user ? (
-            <Button variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" aria-label={t("Sign out")} disabled={signingOut} onClick={() => void signOut()}><LogOut className="size-4" /><span>{t("Sign out")}</span></Button>
+            <Button variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" aria-label={t("Sign out")} disabled={signingOut} onClick={() => void signOut()}><LogOut className="size-4" /><span className="hidden sm:inline">{t("Sign out")}</span></Button>
           ) : (
-            <Button asChild variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" disabled={!ready}><Link to="/auth" search={{ next: pathname }} aria-label={t("Log in")}><LogIn className="size-4" /><span>{t("Log in")}</span></Link></Button>
+            <Button asChild variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" disabled={!ready}><Link to="/auth" search={{ next: pathname }} aria-label={t("Log in")}><LogIn className="size-4" /><span className="hidden sm:inline">{t("Log in")}</span></Link></Button>
           )}
           <Button variant="ghost" size="icon" type="button" onClick={() => actions.update({ theme: theme === "dark" ? "light" : "dark" })} aria-label={t("Toggle dark theme")} className="h-10 w-10 shrink-0 sm:h-11 sm:w-11">
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
