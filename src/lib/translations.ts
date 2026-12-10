@@ -2474,6 +2474,12 @@ export const arabic: Record<string, string> = {
   "Thu": "خميس",
   "Tue": "ثلاثاء",
   "Wed": "أربعاء",
+  "experience": "تجارب",
+  "food": "طعام",
+  "heritage": "تراث",
+  "market": "أسواق",
+  "nature": "طبيعة",
+  "spiritual": "روحاني",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
   "1–2 days": "يوم إلى يومين",
