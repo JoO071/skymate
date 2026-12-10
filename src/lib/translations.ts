@@ -2467,6 +2467,13 @@ export const arabic: Record<string, string> = {
   "The City of Lakes and palaces.": "مدينة البحيرات والقصور.",
   "The Pink City of forts and bazaars.": "المدينة الوردية بقلاعها وأسواقها.",
   "Volcanoes, rice terraces and island life": "براكين ومصاطب أرز وحياة الجزر",
+  "Fri": "جمعة",
+  "Mon": "إثنين",
+  "Sat": "سبت",
+  "Sun": "أحد",
+  "Thu": "خميس",
+  "Tue": "ثلاثاء",
+  "Wed": "أربعاء",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
   "1–2 days": "يوم إلى يومين",
