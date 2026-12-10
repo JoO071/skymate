@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui-bits";
 import { COUNTRIES, DESTINATIONS, countryOf } from "@/lib/data";
 import { getRates, getWeather } from "@/lib/tools.functions";
-import { t, useText } from "@/lib/i18n";
+import { t, useText, useLanguage } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({ meta: [
@@ -29,6 +29,7 @@ const CURRENCIES = ["USD", "EUR", "GBP", "EGP", "INR", "JPY", "IDR", "SAR", "AED
 
 function Tools() {
   const text = useText();
+  const { language } = useLanguage();
   const [destId, setDestId] = useState("udaipur");
   const d = DESTINATIONS.find((x) => x.id === destId) ?? DESTINATIONS[0]!;
   const country = countryOf(d.id);
@@ -80,7 +81,7 @@ function Tools() {
           {rates.isLoading && <p className="mt-3 text-sm text-muted-foreground">{t("Loading live rates…")}</p>}
           {rates.data?.error && <p className="mt-3 text-sm text-destructive">{t("Exchange rates are unavailable right now.")}</p>}
           {rate !== undefined && <p className="mt-3 font-display text-3xl">{(amount * rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} {to}</p>}
-          {rates.data?.updated && <p className="mt-1 text-xs text-muted-foreground">{t("Rate updated")} {rates.data.updated}{t("· open.er-api.com")}</p>}
+          {rates.data?.updated && <p className="mt-1 text-xs text-muted-foreground">{t("Rate updated")} {new Date(rates.data.updated).toLocaleString(language === "ar" ? "ar-EG" : undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}{t("· open.er-api.com")}</p>}
         </section>
         <section className="rounded-3xl bg-card p-5 shadow-soft">
           <h2 className="flex items-center gap-2 text-lg font-semibold"><Siren className="h-5 w-5 text-destructive" />{t("Emergency numbers —")} {t(country.name)}</h2>
