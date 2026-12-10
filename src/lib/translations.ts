@@ -2401,6 +2401,8 @@ export const arabic: Record<string, string> = {
   "Oct – May": "أكتوبر – مايو",
   "Sep – Mar": "سبتمبر – مارس",
   "Sep – May": "سبتمبر – مايو",
+  "Estimated / person (incl.": "تقديري للفرد (شامل",
+  "/day)": "/اليوم)",
   // Catalogue: tags, tips, climate, duration and activities (Arabic).
   "1 day": "يوم واحد",
   "1–2 days": "يوم إلى يومين",

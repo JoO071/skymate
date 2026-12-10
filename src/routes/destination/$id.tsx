@@ -41,7 +41,7 @@ function DestinationPage() {
         <p className="text-lg leading-relaxed lg:col-span-2">{t(d.description)}</p>
         <div className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
           <p className="flex items-center gap-2 text-sm"><CalendarDays className="h-4 w-4 text-teal" />{t("Best time:")} <b>{t(d.bestTime)}</b></p>
-          <p className="flex flex-wrap items-center gap-2 text-sm"><Wallet className="h-4 w-4 text-teal" />{t("Daily budget:")} <b>{d.dailyBudget > 0 ? `${formatMoney(d.dailyBudget, d.id)} / person` : t("Not listed")}</b></p>
+          <p className="flex flex-wrap items-center gap-2 text-sm"><Wallet className="h-4 w-4 text-teal" />{t("Daily budget:")} <b>{d.dailyBudget > 0 ? `${formatMoney(d.dailyBudget, d.id)} ${t("/ person")}` : t("Not listed")}</b></p>
           <div className="flex flex-wrap gap-2">{d.tags.map((tag) => <span key={tag} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{t(tag)}</span>)}</div>
           <Button asChild variant="sun" className="w-full"><Link to="/trips/new" search={{ destination: d.id }}><Plane />{t("Plan a trip here")}</Link></Button>
         </div>
