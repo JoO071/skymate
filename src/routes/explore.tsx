@@ -82,14 +82,14 @@ function Explore() {
         </div>
         <select aria-label={t("Country filter")} value={country} onChange={(e) => { setCountry(e.target.value as CountryCode | "all"); setRegion(""); setCity(""); }} className="h-11 rounded-full border bg-card px-4 text-sm">
           <option value="all">{t("All countries")}</option>
-          {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
+          {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {t(c.name)}</option>)}
         </select>
         <select aria-label={t("Sort")} value={sort} onChange={(e) => setSort(e.target.value as "rating" | "cost" | "name")} className="h-11 rounded-full border bg-card px-4 text-sm">
           <option value="rating">{t("Top rated")}</option><option value="cost">{t("Lowest cost")}</option><option value="name">{t("Name A–Z")}</option>
         </select>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2"><select aria-label={t("Region filter")} value={region} onChange={(e) => { setRegion(e.target.value); setCity(""); }} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">{t("All states / regions")}</option>{[...new Set(DESTINATIONS.filter((d) => !active || d.country===active).map((d) => d.region))].map((r) => <option key={r}>{r}</option>)}</select><select aria-label={t("City filter")} value={city} onChange={(e) => setCity(e.target.value)} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">{t("All cities")}</option>{DESTINATIONS.filter((d) => (!active || d.country===active) && (!region || d.region===region)).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
+      <div className="mt-3 flex flex-wrap gap-2"><select aria-label={t("Region filter")} value={region} onChange={(e) => { setRegion(e.target.value); setCity(""); }} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">{t("All states / regions")}</option>{[...new Set(DESTINATIONS.filter((d) => !active || d.country===active).map((d) => d.region))].map((r) => <option key={r}>{t(r)}</option>)}</select><select aria-label={t("City filter")} value={city} onChange={(e) => setCity(e.target.value)} className="h-11 max-w-full rounded-full border bg-card px-3 text-sm"><option value="">{t("All cities")}</option>{DESTINATIONS.filter((d) => (!active || d.country===active) && (!region || d.region===region)).map((d) => <option key={d.id} value={d.id}>{t(d.name)}</option>)}</select></div>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("Discovery filters")}>{DISCOVERY_FILTERS.map((f) => <Button key={f} size="sm" aria-pressed={filters.includes(f)} variant={filters.includes(f) ? "default" : "outline"} onClick={() => setFilters(filters.includes(f) ? filters.filter((x) => x !== f) : [...filters,f])} className="capitalize">{t(f)}</Button>)}{(filters.length > 0 || cat || q || region || city) && <Button variant="ghost" size="sm" onClick={() => { setFilters([]); setCat(null); setQ(""); setRegion(""); setCity(""); setCountry("all"); }}>{t("Clear filters")}</Button>}</div>
       {tab === "all" && dests.length > 0 && !cat && (
         <section className="mt-8">
@@ -101,7 +101,7 @@ function Explore() {
         </section>
       )}
 
-      {q.trim() && tab === "all" && (!cat || cat === "food") && <section className="mt-8"><h2 className="mb-3 text-2xl font-semibold">{t("Dishes & food spots")}</h2><div className="grid gap-3 sm:grid-cols-2">{DISHES.filter((x) => { const d=destinationById(x.destinationId); return (!active || d?.country===active) && (!region || d?.region===region) && (!city || city===x.destinationId) && `${x.name} ${x.where} ${x.description} ${d?.name} ${d?.region}`.toLowerCase().includes(q.toLowerCase()); }).map((x) => <Link key={x.id} to="/food" className="rounded-lg border bg-card p-4"><h3 className="font-semibold">{x.name}</h3><p className="text-sm text-muted-foreground">{x.where} · {destinationById(x.destinationId)?.name}</p></Link>)}</div></section>}
+      {q.trim() && tab === "all" && (!cat || cat === "food") && <section className="mt-8"><h2 className="mb-3 text-2xl font-semibold">{t("Dishes & food spots")}</h2><div className="grid gap-3 sm:grid-cols-2">{DISHES.filter((x) => { const d=destinationById(x.destinationId); return (!active || d?.country===active) && (!region || d?.region===region) && (!city || city===x.destinationId) && `${x.name} ${x.where} ${x.description} ${d?.name} ${d?.region}`.toLowerCase().includes(q.toLowerCase()); }).map((x) => <Link key={x.id} to="/food" className="rounded-lg border bg-card p-4"><h3 className="font-semibold">{t(x.name)}</h3><p className="text-sm text-muted-foreground">{x.where} · {destinationById(x.destinationId)?.name}</p></Link>)}</div></section>}
       <section className="mt-8">
         <h2 className="mb-4 text-2xl font-semibold">{results.length} {t("places")}</h2>
         {results.length ? (

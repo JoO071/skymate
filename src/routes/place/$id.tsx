@@ -55,7 +55,7 @@ function PlaceDetails({p}: {p:Place}) {
 
   return (
     <div className="space-y-6">
-      <Link to="/destination/$id" params={{ id: d.id }} className="inline-flex h-11 items-center gap-2 text-sm font-semibold text-teal"><ArrowLeft className="h-4 w-4" />{d.name}</Link>
+      <Link to="/destination/$id" params={{ id: d.id }} className="inline-flex h-11 items-center gap-2 text-sm font-semibold text-teal"><ArrowLeft className="h-4 w-4" />{t(d.name)}</Link>
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
@@ -74,9 +74,9 @@ function PlaceDetails({p}: {p:Place}) {
         </div>
         <div className="space-y-5 lg:col-span-2">
           <div>
-            <p className="text-sm font-semibold text-teal">{cat?.emoji} {cat?.label ? t(cat.label) : ""} · {d.name}</p>
-            <h1 className="mt-1 text-4xl font-semibold">{p.name}</h1>
-            <p className="mt-3 text-muted-foreground">{p.description}</p>
+            <p className="text-sm font-semibold text-teal">{cat?.emoji} {cat?.label ? t(cat.label) : ""} · {t(d.name)}</p>
+            <h1 className="mt-1 text-4xl font-semibold">{t(p.name)}</h1>
+            <p className="mt-3 text-muted-foreground">{t(p.description)}</p>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center text-sm">
             <div className="rounded-2xl bg-card p-3 shadow-soft"><Star className="mx-auto mb-1 h-4 w-4 fill-sun text-sun" />{p.rating || "—"}</div>
@@ -85,7 +85,7 @@ function PlaceDetails({p}: {p:Place}) {
           </div>
           <p className="text-xs text-muted-foreground">{t("Guide ratings and prices are indicative, not live facts.")}</p>
           <CatalogCredit item={p} />
-          <p className="flex gap-2 rounded-2xl bg-accent p-4 text-sm text-accent-foreground"><Lightbulb className="h-4 w-4 shrink-0" />{p.tip}</p>
+          <p className="flex gap-2 rounded-2xl bg-accent p-4 text-sm text-accent-foreground"><Lightbulb className="h-4 w-4 shrink-0" />{t(p.tip)}</p>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><a href={`https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}`} target="_blank" rel="noreferrer"><Navigation />{t("Directions")}</a></Button>
             <Button asChild variant="ghost"><Link to="/map" search={{ place: p.id }}>{t("Show on map")}</Link></Button>

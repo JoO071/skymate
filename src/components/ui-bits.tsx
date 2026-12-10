@@ -76,9 +76,9 @@ export function DestinationCard({ d, tall }: { d: Destination; tall?: boolean })
       <Link to="/destination/$id" params={{ id: d.id }} className="group relative flex h-full flex-col overflow-hidden rounded-lg bg-card shadow-soft hover:shadow-lift">
         <Img src={d.image} alt={`${d.name}, ${d.region}`} gradient={d.gradient} className={cn("w-full transition-transform duration-700 group-hover:scale-[1.03]", tall ? "aspect-[3/4]" : "aspect-[4/3]")} />
         <div className="flex flex-1 flex-col p-4 text-card-foreground">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">{t("Destination ·")} {countryName(d.country)} · {d.region}</p>
-          <h3 className="break-words text-xl font-semibold sm:text-2xl">{d.name}</h3>
-          <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">{d.tagline}</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{t("Destination ·")} {t(countryName(d.country))} · {t(d.region)}</p>
+          <h3 className="break-words text-xl font-semibold sm:text-2xl">{t(d.name)}</h3>
+          <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">{t(d.tagline)}</p>
         </div>
       </Link>
       <SaveButton placeId={d.id} className="absolute right-3 top-3" />
@@ -94,13 +94,13 @@ export function PlaceCard({ p }: { p: Place }) {
       <Link to="/place/$id" params={{ id: p.id }} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-soft hover:shadow-lift">
         <Img src={p.image} alt={p.name} gradient={d?.gradient} className="aspect-[4/3] w-full" />
         <div className="flex flex-1 flex-col p-4">
-          <p className="mb-2 text-xs font-semibold text-primary">{CATEGORIES.find((category) => category.id === p.category)?.label ?? t("Place")}</p>
+          <p className="mb-2 text-xs font-semibold text-primary">{t(CATEGORIES.find((category) => category.id === p.category)?.label ?? "Place")}</p>
           <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" aria-hidden />{d?.name}
+            <MapPin className="h-3.5 w-3.5" aria-hidden />{d ? t(d.name) : ""}
             {p.rating > 0 && <span className="ml-auto flex items-center gap-1 font-semibold text-foreground"><Star className="h-3.5 w-3.5 fill-sun text-sun" aria-hidden />{p.rating}</span>}
           </div>
-          <h3 className="font-sans text-base font-semibold text-foreground">{p.name}</h3>
-          <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">{p.description}</p>
+          <h3 className="font-sans text-base font-semibold text-foreground">{t(p.name)}</h3>
+          <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-muted-foreground">{t(p.description)}</p>
         </div>
       </Link>
       <SaveButton placeId={p.id} className="absolute right-3 top-3" />

@@ -22,10 +22,10 @@ export function JourneyHero({ d, children }: { d: Destination; children?: React.
       <div className="absolute inset-0 bg-scrim" />
       {children}
       <motion.div style={{ y, opacity: fade }} className="absolute inset-x-0 bottom-0 p-6 text-on-image sm:p-10">
-        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 0.85, y: 0 }} transition={{ delay: 0.2 }} className="text-sm uppercase tracking-[0.2em]">{d.region}</motion.p>
-        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.7 }} className="text-5xl font-semibold sm:text-6xl">{d.name}</motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 0.6 }} className="mt-1 text-lg">{d.tagline}</motion.p>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ delay: 1 }} className="mt-4 flex items-center gap-2 text-sm"><Footprints className="h-4 w-4" />{t("Scroll down to walk through")} {d.name}</motion.p>
+        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 0.85, y: 0 }} transition={{ delay: 0.2 }} className="text-sm uppercase tracking-[0.2em]">{t(d.region)}</motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.7 }} className="text-5xl font-semibold sm:text-6xl">{t(d.name)}</motion.h1>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} transition={{ delay: 0.6 }} className="mt-1 text-lg">{t(d.tagline)}</motion.p>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ delay: 1 }} className="mt-4 flex items-center gap-2 text-sm"><Footprints className="h-4 w-4" />{t("Scroll down to walk through")} {t(d.name)}</motion.p>
       </motion.div>
     </section>
   );

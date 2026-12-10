@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="SkyMate home"><span className="sm:hidden"><SkyMateLogo compact /></span><span className="hidden sm:inline"><SkyMateLogo /></span></Link>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" className="ml-auto h-10 shrink-0 gap-1 rounded-full px-2.5 sm:h-11 sm:px-3" aria-label={`Country: ${c?.name ?? ""}. Change country`}><span aria-hidden>{c?.flag}</span><span className="hidden sm:inline">{c?.name}</span><ChevronDown className="h-4 w-4 opacity-60" /></Button>
+              <Button variant="secondary" className="ml-auto h-10 shrink-0 gap-1 rounded-full px-2.5 sm:h-11 sm:px-3" aria-label={`Country: ${c?.name ?? ""}. Change country`}><span aria-hidden>{c?.flag}</span><span className="hidden sm:inline">{c ? t(c.name) : ""}</span><ChevronDown className="h-4 w-4 opacity-60" /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-96 w-60 overflow-y-auto">
               <DropdownMenuLabel>{t("Explore a country")}</DropdownMenuLabel><DropdownMenuSeparator />
