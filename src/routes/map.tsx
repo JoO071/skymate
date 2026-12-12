@@ -50,6 +50,8 @@ function MapPage() {
   const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number }>();
   const kindOf = (id: string): MarkerKind => (visits[id] ? "visited" : saved.includes(id) ? "saved" : "other");
   const inCountry = useMemo(() => [...PLACES, ...custom].filter((p) => country === "all" || destinationById(p.destinationId)?.country === country), [country, custom]);
+  // The cities themselves belong on the map: a country must never look empty just because its sights are not listed yet.
+  const cityPins = useMemo(() => DESTINATIONS.filter((d) => country === "all" || d.country === country).filter((d) => Number.isFinite(d.lat) && Number.isFinite(d.lng)).map((d) => ({ id: d.id, destinationId: d.id, name: d.name, description: d.description, category: "experience" as const, lat: d.lat, lng: d.lng, image: d.image, rating: 0, hours: 0, cost: 0, tip: "" })), [country]);
   const places = useMemo(() => inCountry.filter((p) => filter === "all" || (filter === "visited" ? visits[p.id] : filter === "saved" ? saved.includes(p.id) : journal.some((j) => j.placeId === p.id))), [inCountry, filter, visits, saved, journal]);
   // Centre the map on the chosen country, from its own places and cities, so a traveller lands where they are going.
   const countryFocus = useMemo(() => {
@@ -63,6 +65,7 @@ function MapPage() {
     return { lat, lng, zoom };
   }, [country, inCountry]);
   const sel = [...PLACES,...custom].find((p) => p.id === selected);
+  const selCity = DESTINATIONS.find((d) => d.id === selected);
 
   useEffect(() => { const offline=() => setTilesFailed(true); window.addEventListener("offline",offline); return () => window.removeEventListener("offline",offline); }, []);
   return (
@@ -83,14 +86,14 @@ function MapPage() {
             {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {t(c.name)}</option>)}
           </select>
         </label>
-        <p className="text-sm text-muted-foreground">{places.length} {t(places.length === 1 ? "place" : "places")}</p>
+        <p className="text-sm text-muted-foreground">{cityPins.length} {t(cityPins.length === 1 ? "city" : "cities")} · {places.length} {t(places.length === 1 ? "place" : "places")}</p>
       </div>
       {precise && <Button variant="outline" className="mb-3" onClick={() => { if (!navigator.geolocation) { setLocationError("Location is unavailable in this browser."); return; } navigator.geolocation.getCurrentPosition((p) => setFocus({lat:p.coords.latitude,lng:p.coords.longitude,zoom:13}), () => setLocationError("Location permission was denied or your position is unavailable.")); }}><LocateFixed />{t("My location")}</Button>}
       {locationError && <p role="status" className="mb-3 text-sm text-destructive">{locationError}</p>}
       <div className="relative h-[60vh] min-h-[420px] overflow-hidden rounded-[2rem] bg-muted shadow-soft">
         <ClientOnly fallback={<div className="h-full animate-pulse bg-muted" />}>
           <Suspense fallback={<div className="grid h-full place-items-center text-muted-foreground">{t("Loading map…")}</div>}>
-            <MapCanvas places={places} memoryKeys={memoryKeys} kindOf={kindOf} selected={selected} onSelect={setSelected} onTilesFailed={() => setTilesFailed(true)} {...((focus ?? countryFocus) ? { focus: (focus ?? countryFocus)! } : {})} />
+            <MapCanvas places={[...cityPins, ...places]} memoryKeys={memoryKeys} kindOf={kindOf} selected={selected} onSelect={setSelected} onTilesFailed={() => setTilesFailed(true)} {...((focus ?? countryFocus) ? { focus: (focus ?? countryFocus)! } : {})} />
           </Suspense>
         </ClientOnly>
         {tilesFailed && (
@@ -106,7 +109,18 @@ function MapPage() {
           <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-sun" />{t("Bucket list")}</span>
           <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full bg-ocean" />{t("Other")}</span>
         </div>
-        <BottomSheet open={Boolean(sel)} onClose={() => setSelected(null)} title={sel?.name ?? t("Place")}>
+        <BottomSheet open={Boolean(sel ?? selCity)} onClose={() => setSelected(null)} title={sel?.name ?? selCity?.name ?? t("Place")}>
+          {selCity && !sel && (
+            <div className="flex gap-4">
+              <Img src={selCity.image} alt={t(selCity.name)} gradient={selCity.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />
+              <div className="min-w-0 flex-1 pr-8">
+                <p className="text-xs text-muted-foreground">{t(selCity.region)}</p>
+                <h2 className="font-sans text-lg font-semibold">{t(selCity.name)}</h2>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{t(selCity.description)}</p>
+                <div className="mt-2 flex items-center gap-2"><Button asChild size="sm"><Link to="/destination/$id" params={{ id: selCity.id }}>{t("Open guide")}</Link></Button><SaveButton placeId={selCity.id} /></div>
+              </div>
+            </div>
+          )}
           {sel && (
             <motion.div key={sel.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-4">
               {memoryKeys[sel.id] ? <StoredPhoto photoKey={memoryKeys[sel.id]} alt={t(sel.name)} className="h-24 w-24 shrink-0 rounded-lg" /> : <Img src={sel.image} alt={t(sel.name)} gradient={destinationById(sel.destinationId)?.gradient} className="h-24 w-24 shrink-0 rounded-2xl" />}
@@ -122,8 +136,14 @@ function MapPage() {
       </div>
       <div className="mt-3">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{t("Places on the map")}</p>
-        {places.length === 0 ? <p className="text-sm text-muted-foreground">{t("No places in this filter yet.")}</p> : (
+        {(places.length + cityPins.length) === 0 ? <p className="text-sm text-muted-foreground">{t("No places in this filter yet.")}</p> : (
           <div className="flex flex-wrap gap-2">
+            {cityPins.map((city) => (
+              <button key={city.id} type="button" onClick={() => setSelected(city.id)} aria-pressed={selected === city.id} className={cn("flex max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold", selected === city.id ? "border-primary bg-secondary" : "bg-card")}>
+                <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-primary/70" />
+                <span className="min-w-0">{t(city.name)}</span>
+              </button>
+            ))}
             {places.map((place) => (
               <button key={place.id} type="button" onClick={() => setSelected(place.id)} aria-pressed={selected === place.id} className={cn("flex max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm", selected === place.id ? "border-primary bg-secondary font-semibold" : "bg-card")}>
                 <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", visits[place.id] ? "bg-primary" : saved.includes(place.id) ? "bg-sun" : "bg-ocean")} />
