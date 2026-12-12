@@ -43,6 +43,8 @@ function MapPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const home = useApp((s) => s.country);
   const [country, setCountry] = useState<CountryCode | "all">(home);
+  // The stored home country arrives after hydration, so the map follows it once it is known.
+  useEffect(() => { setCountry(home); }, [home]);
   const [selected, setSelected] = useState<string | null>(search.place ?? null);
   const [tilesFailed, setTilesFailed] = useState(false);
   const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number }>();
