@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { MapPinOff, Star, WifiOff, Navigation, LocateFixed } from "lucide-react";
 import { BottomSheet, Img, PageHeader, SaveButton } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
-import { DESTINATIONS, PLACES, destinationById } from "@/lib/data";
+import { COUNTRIES, DESTINATIONS, PLACES, destinationById, type CountryCode } from "@/lib/data";
 import { photoKeys } from "@/lib/analytics";
 import { StoredPhoto } from "@/components/StoredPhoto";
 import { useApp } from "@/lib/store";
@@ -41,11 +41,25 @@ function MapPage() {
   const visits = useApp((s) => s.visits);
   const saved = useApp((s) => s.saved);
   const [filter, setFilter] = useState<Filter>("all");
+  const home = useApp((s) => s.country);
+  const [country, setCountry] = useState<CountryCode | "all">(home);
   const [selected, setSelected] = useState<string | null>(search.place ?? null);
   const [tilesFailed, setTilesFailed] = useState(false);
   const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number }>();
   const kindOf = (id: string): MarkerKind => (visits[id] ? "visited" : saved.includes(id) ? "saved" : "other");
-  const places = useMemo(() => [...PLACES,...custom].filter((p) => filter === "all" || (filter === "visited" ? visits[p.id] : filter === "saved" ? saved.includes(p.id) : journal.some((j) => j.placeId===p.id))), [filter, visits, saved, custom, journal]);
+  const inCountry = useMemo(() => [...PLACES, ...custom].filter((p) => country === "all" || destinationById(p.destinationId)?.country === country), [country, custom]);
+  const places = useMemo(() => inCountry.filter((p) => filter === "all" || (filter === "visited" ? visits[p.id] : filter === "saved" ? saved.includes(p.id) : journal.some((j) => j.placeId === p.id))), [inCountry, filter, visits, saved, journal]);
+  // Centre the map on the chosen country, from its own places and cities, so a traveller lands where they are going.
+  const countryFocus = useMemo(() => {
+    if (country === "all") return undefined;
+    const pts = [...inCountry.map((p) => ({ lat: p.lat, lng: p.lng })), ...DESTINATIONS.filter((d) => d.country === country).map((d) => ({ lat: d.lat, lng: d.lng }))].filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+    if (!pts.length) return undefined;
+    const lat = pts.reduce((a, p) => a + p.lat, 0) / pts.length;
+    const lng = pts.reduce((a, p) => a + p.lng, 0) / pts.length;
+    const span = Math.max(...pts.map((p) => Math.abs(p.lat - lat)), ...pts.map((p) => Math.abs(p.lng - lng)));
+    const zoom = span < 0.6 ? 10 : span < 1.5 ? 9 : span < 4 ? 7 : span < 9 ? 6 : 5;
+    return { lat, lng, zoom };
+  }, [country, inCountry]);
   const sel = [...PLACES,...custom].find((p) => p.id === selected);
 
   useEffect(() => { const offline=() => setTilesFailed(true); window.addEventListener("offline",offline); return () => window.removeEventListener("offline",offline); }, []);
@@ -58,12 +72,23 @@ function MapPage() {
           ))}
         </div>
       </PageHeader>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Navigation className="h-4 w-4 text-teal" />
+          <span className="sr-only">{t("Country")}</span>
+          <select aria-label={t("Country")} value={country} onChange={(e) => setCountry(e.target.value as CountryCode | "all")} className="h-11 rounded-full border bg-card px-3 text-sm font-medium text-foreground">
+            <option value="all">{t("All countries")}</option>
+            {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.flag} {t(c.name)}</option>)}
+          </select>
+        </label>
+        <p className="text-sm text-muted-foreground">{places.length} {t(places.length === 1 ? "place" : "places")}</p>
+      </div>
       {precise && <Button variant="outline" className="mb-3" onClick={() => { if (!navigator.geolocation) { setLocationError("Location is unavailable in this browser."); return; } navigator.geolocation.getCurrentPosition((p) => setFocus({lat:p.coords.latitude,lng:p.coords.longitude,zoom:13}), () => setLocationError("Location permission was denied or your position is unavailable.")); }}><LocateFixed />{t("My location")}</Button>}
       {locationError && <p role="status" className="mb-3 text-sm text-destructive">{locationError}</p>}
       <div className="relative h-[60vh] min-h-[420px] overflow-hidden rounded-[2rem] bg-muted shadow-soft">
         <ClientOnly fallback={<div className="h-full animate-pulse bg-muted" />}>
           <Suspense fallback={<div className="grid h-full place-items-center text-muted-foreground">{t("Loading map…")}</div>}>
-            <MapCanvas places={places} memoryKeys={memoryKeys} kindOf={kindOf} selected={selected} onSelect={setSelected} onTilesFailed={() => setTilesFailed(true)} {...(focus ? { focus } : {})} />
+            <MapCanvas places={places} memoryKeys={memoryKeys} kindOf={kindOf} selected={selected} onSelect={setSelected} onTilesFailed={() => setTilesFailed(true)} {...((focus ?? countryFocus) ? { focus: (focus ?? countryFocus)! } : {})} />
           </Suspense>
         </ClientOnly>
         {tilesFailed && (
