@@ -51,7 +51,15 @@ function MapPage() {
   const kindOf = (id: string): MarkerKind => (visits[id] ? "visited" : saved.includes(id) ? "saved" : "other");
   const inCountry = useMemo(() => [...PLACES, ...custom].filter((p) => country === "all" || destinationById(p.destinationId)?.country === country), [country, custom]);
   // The cities themselves belong on the map: a country must never look empty just because its sights are not listed yet.
-  const cityPins = useMemo(() => DESTINATIONS.filter((d) => country === "all" || d.country === country).filter((d) => Number.isFinite(d.lat) && Number.isFinite(d.lng)).map((d) => ({ id: d.id, destinationId: d.id, name: d.name, description: d.description, category: "experience" as const, lat: d.lat, lng: d.lng, image: d.image, rating: 0, hours: 0, cost: 0, tip: "" })), [country]);
+  const cityPins = useMemo(() => {
+    const sights = new Map<string, number>();
+    for (const p of [...PLACES, ...custom]) sights.set(p.destinationId, (sights.get(p.destinationId) ?? 0) + 1);
+    return DESTINATIONS.filter((d) => country === "all" || d.country === country)
+      .filter((d) => Number.isFinite(d.lat) && Number.isFinite(d.lng))
+      .sort((a, b) => (sights.get(b.id) ?? 0) - (sights.get(a.id) ?? 0))
+      .slice(0, country === "all" ? 40 : 15)
+      .map((d) => ({ id: d.id, destinationId: d.id, name: d.name, description: d.description, category: "experience" as const, lat: d.lat, lng: d.lng, image: d.image, rating: 0, hours: 0, cost: 0, tip: "" }));
+  }, [country, custom]);
   const places = useMemo(() => inCountry.filter((p) => filter === "all" || (filter === "visited" ? visits[p.id] : filter === "saved" ? saved.includes(p.id) : journal.some((j) => j.placeId === p.id))), [inCountry, filter, visits, saved, journal]);
   // Centre the map on the chosen country, from its own places and cities, so a traveller lands where they are going.
   const countryFocus = useMemo(() => {
