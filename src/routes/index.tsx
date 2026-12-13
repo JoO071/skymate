@@ -138,7 +138,7 @@ function Home() {
           <p className="text-sm opacity-90" suppressHydrationWarning>{t(greeting())}, {t(name)}</p>
           <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-[1.06] sm:text-6xl">{t("Your next travel")}<br />{t("starts somewhere new.")}</h1>
           <p className="mt-4 max-w-lg text-sm leading-6 opacity-85 sm:text-base">{t("Thoughtful guides, flexible plans and a private place for every memory.")}</p>
-          <div className="mt-5 flex flex-wrap gap-2"><Button asChild variant="sun"><Link to="/trips/new">{t("Plan my next trip")} <ArrowRight /></Link></Button><Button asChild variant="glass"><Link to="/explore">{t("Explore places")}</Link></Button></div>
+          <div className="mt-5 flex flex-wrap gap-2"><Button asChild variant="sun" className="px-4 text-[13px] sm:px-5 sm:text-sm"><Link to="/trips/new">{t("Plan my next trip")} <ArrowRight /></Link></Button><Button asChild variant="glass" className="px-4 text-[13px] sm:px-5 sm:text-sm"><Link to="/explore">{t("Explore places")}</Link></Button></div>
         </div>
       </motion.section>
 
