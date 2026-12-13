@@ -204,7 +204,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Sheet>
         {!pathname.startsWith("/assistant") && (
           <Button asChild size="icon" className="h-14 w-14 overflow-hidden rounded-full bg-card p-0 shadow-lift ring-4 ring-background hover:bg-card" title={t("Ask SkyMate AI")}>
-            <Link to="/assistant" aria-label={t("Ask SkyMate AI")}><img src="/brand/skymate-assistant.png" alt="" width={56} height={56} className="h-full w-full object-cover" /></Link>
+            <Link to="/assistant" aria-label={t("Ask SkyMate AI")}><img src="/brand/skymate-assistant.webp" alt="" width={56} height={56} className="h-full w-full object-cover" /></Link>
           </Button>
         )}
       </div>
