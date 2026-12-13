@@ -209,6 +209,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </div>
 
+      {!pathname.startsWith("/assistant") && (
+        <div dir="ltr" className={cn("fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 transition-[transform,opacity] duration-300 lg:bottom-6 lg:right-6", stripHidden ? "opacity-100" : "pointer-events-none translate-y-24 opacity-0 lg:pointer-events-auto lg:translate-y-0 lg:opacity-100")}>
+          <Button asChild size="icon" className="h-14 w-14 overflow-hidden rounded-full bg-card p-0 shadow-lift ring-4 ring-background hover:bg-card" title={t("Ask SkyMate AI")}>
+            <Link to="/assistant" aria-label={t("Ask SkyMate AI")}><img src="/brand/skymate-assistant.webp" alt="" width={56} height={56} className="h-full w-full object-cover" /></Link>
+          </Button>
+        </div>
+      )}
+
       <nav aria-label={t("Main")} className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <ul className="mx-auto grid max-w-md grid-cols-5">
           {MOBILE_NAV.map(({ to, label, icon: Icon }) => {
