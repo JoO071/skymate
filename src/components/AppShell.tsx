@@ -131,16 +131,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       <motion.aside id="desktop-navigation" aria-label={t("Desktop navigation")} aria-hidden={!railOpen} inert={!railOpen} animate={{ x: railOpen ? 0 : -256 }} transition={{ duration: reduce ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }} className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto bg-sidebar px-4 py-6 text-sidebar-foreground lg:flex">
         <Link to="/" className="mb-8 px-2" aria-label="SkyMate home"><SkyMateLogo /></Link>
         <nav aria-label={t("Main")} className="flex flex-1 flex-col gap-1">
-          {NAV.map(({ to, label, icon: Icon }) => {
-            const active = isActive(pathname, to);
-            return (
-              <Link key={to} to={to} className={cn("relative flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors", active ? "text-sidebar-accent-foreground" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground")}>
-                {active && <motion.span layoutId="side-active" className="absolute inset-0 rounded-2xl bg-sidebar-accent" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
-                <Icon className={cn("relative h-5 w-5", active && "text-sidebar-primary")} aria-hidden />
-                <span className="relative">{t(label)}</span>
-              </Link>
-            );
-          })}
+          <ul className="flex flex-1 flex-col gap-1">
+            {NAV.map(({ to, label, icon: Icon }) => {
+              const active = isActive(pathname, to);
+              return (
+                <li key={to}>
+                  <Link to={to} className={cn("relative flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors", active ? "text-sidebar-accent-foreground" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground")}>
+                    {active && <motion.span layoutId="side-active" className="absolute inset-0 rounded-2xl bg-sidebar-accent" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
+                    <Icon className={cn("relative h-5 w-5", active && "text-sidebar-primary")} aria-hidden />
+                    <span className="relative">{t(label)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
         <div className="rounded-2xl bg-sidebar-accent p-4 text-sm">
           <p className="font-display text-lg">{t("Ready when you are")}</p>

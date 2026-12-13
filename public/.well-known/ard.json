@@ -1,0 +1,22 @@
+{
+  "name": "SkyMate",
+  "url": "https://skymate-taupe.vercel.app",
+  "description": "Travel planning app: countries, cities and places on a map, trips, bucket list, journal, and short destination guides in English and Arabic.",
+  "language": ["en", "ar"],
+  "type": "web-application",
+  "pages": [
+    { "path": "/", "title": "Home" },
+    { "path": "/explore", "title": "Explore countries, cities and places" },
+    { "path": "/map", "title": "Map of the selected country" },
+    { "path": "/trips", "title": "Trips" },
+    { "path": "/bucket-list", "title": "Bucket list" },
+    { "path": "/travels", "title": "My travels" },
+    { "path": "/journal", "title": "Journal" },
+    { "path": "/best-time", "title": "Best time to visit" },
+    { "path": "/regions", "title": "Regions" },
+    { "path": "/tools", "title": "Travel tools" },
+    { "path": "/assistant", "title": "SkyMate AI" }
+  ],
+  "languageParameter": "lang=en|ar",
+  "transactions": "none"
+}

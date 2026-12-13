@@ -105,15 +105,17 @@ export const Route = createRootRouteWithContext<{
       href: "/favicon.svg",
       type: "image/svg+xml"
     }, {
-      rel: "preconnect",
-      href: "https://fonts.googleapis.com"
-    }, {
-      rel: "preconnect",
-      href: "https://fonts.gstatic.com",
+      rel: "preload",
+      href: "/fonts/v40-6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2",
+      as: "font",
+      type: "font/woff2",
       crossOrigin: "anonymous"
     }, {
-      rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel: "preload",
+      href: "/fonts/v12-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2",
+      as: "font",
+      type: "font/woff2",
+      crossOrigin: "anonymous"
     }]
   }),
   shellComponent: RootShell,

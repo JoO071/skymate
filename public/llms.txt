@@ -1,0 +1,25 @@
+# SkyMate
+
+SkyMate is a travel planning app. It helps a traveller pick a country, browse real cities and places on a map, build trips, keep a bucket list and a travel journal, and read short guides about when to go, what to eat and how to get around.
+
+The site is available in English and Arabic. The language is chosen with the `lang` query parameter, for example `https://skymate-taupe.vercel.app/explore?lang=ar`.
+
+## Pages
+
+- `/` Home: a greeting, the next trip, quick actions and places to visit next.
+- `/explore` Explore: countries, cities and places, with filters for visited and bucket list.
+- `/map` Map: every city and place of the selected country on a map. The country is chosen from the country selector.
+- `/trips` Trips: plan a trip, with dates, budget per person and an itinerary.
+- `/bucket-list` Bucket list: places the traveller wants to visit.
+- `/travels` My travels: past trips and memories.
+- `/journal` Journal: written entries with photos.
+- `/best-time` Best time to visit: month-by-month guidance for each destination.
+- `/regions` Regions: what each region is known for.
+- `/tools` Travel tools: currency, weather and translation helpers.
+- `/assistant` SkyMate AI: ask travel questions.
+
+## Notes for agents
+
+- A place exists on the map only if it also exists in the place list, and the count under the map is the number of cities plus the number of places drawn.
+- The app stores a traveller's own data (trips, journal, bucket list) on the device, so a fresh browser shows an empty account.
+- Nothing on this site can be bought, booked or paid for.
