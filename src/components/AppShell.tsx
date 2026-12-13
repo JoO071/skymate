@@ -73,17 +73,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, ready } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   // The floating shortcut buttons sit over the page, so they wait until the reader reaches the end of it.
-  const [stripHidden, setStripHidden] = useState(true);
-  useEffect(() => {
-    const onScroll = () => {
-      const end = document.documentElement.scrollHeight - window.innerHeight - 96;
-      setStripHidden(window.scrollY < end);
-    };
-    const raf = requestAnimationFrame(onScroll);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
-  }, [pathname]);
   const reduce = useReducedMotion();
   const { language, dir, setLanguage } = useLanguage();
   // The language switch is a plain link so a tap works before React has hydrated; the choice arrives
@@ -187,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </motion.div>
       </main>
 
-      <div dir="ltr" className={cn("fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 rounded-full bg-background/85 p-1 shadow-lift backdrop-blur transition-[transform,opacity] duration-300 lg:hidden", stripHidden && "pointer-events-none translate-y-24 opacity-0")} aria-label={t("Quick access")}>
+      <div dir="ltr" className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-2 rounded-full bg-background/85 p-1 shadow-lift backdrop-blur lg:hidden" aria-label={t("Quick access")}>
         <Sheet open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
           <Button variant="outline" size="icon" onClick={() => setShortcutsOpen(true)} className="h-12 w-12 bg-card shadow-lift" aria-label={t("All sections")} title={t("All sections")}><LayoutGrid className="size-5" /></Button>
           <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-2xl overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -208,14 +197,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
         )}
       </div>
-
-      {!pathname.startsWith("/assistant") && (
-        <div dir="ltr" className={cn("fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 transition-[transform,opacity] duration-300 lg:bottom-6 lg:right-6", stripHidden ? "opacity-100" : "pointer-events-none translate-y-24 opacity-0 lg:pointer-events-auto lg:translate-y-0 lg:opacity-100")}>
-          <Button asChild size="icon" className="h-14 w-14 overflow-hidden rounded-full bg-card p-0 shadow-lift ring-4 ring-background hover:bg-card" title={t("Ask SkyMate AI")}>
-            <Link to="/assistant" aria-label={t("Ask SkyMate AI")}><img src="/brand/skymate-assistant.webp" alt="" width={56} height={56} className="h-full w-full object-cover" /></Link>
-          </Button>
-        </div>
-      )}
 
       <nav aria-label={t("Main")} className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <ul className="mx-auto grid max-w-md grid-cols-5">
