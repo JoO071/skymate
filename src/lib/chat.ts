@@ -13,6 +13,8 @@ export interface ChatMessage {
   role: string;
   content: string;
   createdAtUtc: string;
+  /** The API returns the rating saved on an assistant reply, or null when it has none. */
+  isHelpful?: boolean | null;
 }
 export interface ChatTurn {
   userMessage: ChatMessage;

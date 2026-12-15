@@ -103,12 +103,14 @@ function ThreadView({ id }: { id: number }) {
                   <ReactMarkdown components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}>{message.content}</ReactMarkdown>
                 </div>
                 <div className="-ml-2 mt-1 flex items-center gap-1">
-                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={t("Helpful")} aria-pressed={ratings[message.id] === true} onClick={() => void rate(message.id, true)}>
-                    <ThumbsUp className={ratings[message.id] === true ? "text-teal" : undefined} />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={t("Not helpful")} aria-pressed={ratings[message.id] === false} onClick={() => void rate(message.id, false)}>
-                    <ThumbsDown className={ratings[message.id] === false ? "text-teal" : undefined} />
-                  </Button>
+                  {(() => { const rated = ratings[message.id] ?? message.isHelpful ?? null; return (<>
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={t("Helpful")} aria-pressed={rated === true} onClick={() => void rate(message.id, true)}>
+                      <ThumbsUp className={rated === true ? "text-teal" : undefined} />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={t("Not helpful")} aria-pressed={rated === false} onClick={() => void rate(message.id, false)}>
+                      <ThumbsDown className={rated === false ? "text-teal" : undefined} />
+                    </Button>
+                  </>); })()}
                 </div>
               </div>
             </div>
