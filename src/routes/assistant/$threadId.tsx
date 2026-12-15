@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Compass, Send } from "lucide-react";
+import { Compass, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { isAssistantMessage, listMessages, sendChatMessage } from "@/lib/chat";
+import { isAssistantMessage, listMessages, rateMessage, sendChatMessage } from "@/lib/chat";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/assistant/$threadId")({
@@ -43,6 +43,7 @@ function ThreadView({ id }: { id: number }) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
+  const [ratings, setRatings] = useState<Record<number, boolean>>({});
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus(); }, [pending]);
@@ -66,6 +67,17 @@ function ThreadView({ id }: { id: number }) {
     }
   };
 
+  const rate = async (messageId: number, isHelpful: boolean) => {
+    setError("");
+    setRatings((current) => ({ ...current, [messageId]: isHelpful }));
+    try {
+      await rateMessage(id, messageId, isHelpful);
+    } catch (e) {
+      setRatings((current) => { const next = { ...current }; delete next[messageId]; return next; });
+      setError(e instanceof Error ? e.message : t("Couldn't save your rating"));
+    }
+  };
+
   const list = messages.data ?? [];
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:h-[calc(100dvh-12rem)] lg:min-h-[420px]">
@@ -86,8 +98,18 @@ function ThreadView({ id }: { id: number }) {
           isAssistantMessage(message.role) ? (
             <div key={message.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-sun/20 text-sun"><Compass className="h-4 w-4" /></span>
-              <div className="prose prose-sm max-w-none dark:prose-invert prose-a:text-teal [&_a]:underline">
-                <ReactMarkdown components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}>{message.content}</ReactMarkdown>
+              <div>
+                <div className="prose prose-sm max-w-none dark:prose-invert prose-a:text-teal [&_a]:underline">
+                  <ReactMarkdown components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}>{message.content}</ReactMarkdown>
+                </div>
+                <div className="-ml-2 mt-1 flex items-center gap-1">
+                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={t("Helpful")} aria-pressed={ratings[message.id] === true} onClick={() => void rate(message.id, true)}>
+                    <ThumbsUp className={ratings[message.id] === true ? "text-teal" : undefined} />
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={t("Not helpful")} aria-pressed={ratings[message.id] === false} onClick={() => void rate(message.id, false)}>
+                    <ThumbsDown className={ratings[message.id] === false ? "text-teal" : undefined} />
+                  </Button>
+                </div>
               </div>
             </div>
           ) : (

@@ -796,6 +796,7 @@ export const arabic: Record<string, string> = {
   "SkyMate": "SkyMate",
   "Something went wrong on our end. You can try refreshing or head back home.": "حدث خطأ من جانبنا. جرّب تحديث الصفحة أو العودة للرئيسية.",
   "Continue with Google": "المتابعة باستخدام جوجل",
+  "Couldn't save your rating": "معرفناش نحفظ تقييمك.",
   "Helpful": "مفيد",
   "Acceptable use for SkyMate.": "الاستخدام المقبول في SkyMate.",
   "The short terms of use for the SkyMate travel app.": "شروط استخدام مختصرة لتطبيق السفر SkyMate.",

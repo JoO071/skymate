@@ -31,6 +31,9 @@ export const createConversation = (title?: string) =>
 export const deleteConversation = (id: number) => run<null>({ op: "deleteConversation", id });
 export const listMessages = (id: number) => run<ChatMessage[]>({ op: "conversationMessages", id });
 export const sendChatMessage = (id: number, content: string) => run<ChatTurn>({ op: "sendChatMessage", id, content });
+/** Rates one assistant reply. The API answers 204, so there is no body to return. */
+export const rateMessage = (id: number, messageId: number, isHelpful: boolean) =>
+  run<null>({ op: "messageFeedback", id, messageId, isHelpful });
 
 export const isAssistantMessage = (role: string) => role.toLowerCase() === "assistant";
 export const conversationTitle = (conversation: Conversation) => conversation.title?.trim() || `Chat ${conversation.id}`;
