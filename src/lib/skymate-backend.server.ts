@@ -68,3 +68,48 @@ export async function withSession<T>(run: (token: string) => Promise<T>): Promis
   storeSession({ accessToken: login.accessToken, expiresInSeconds: login.expiresInSeconds ?? 900, refreshToken: login.refreshToken ?? null });
   return run(login.accessToken);
 }
+
+/** Admin sessions live in their own cookie so an admin sign-in never replaces the traveller's chat session. */
+const ADMIN_COOKIE = "skymate_admin_session";
+export class AdminForbiddenError extends Error {}
+export class AdminAuthError extends Error {}
+
+export function adminToken() {
+  const token = getCookie(ADMIN_COOKIE);
+  if (!token) throw new AdminAuthError("Sign in with an admin account first.");
+  return token;
+}
+
+export function storeAdminToken(token: string, seconds: number) {
+  setCookie(ADMIN_COOKIE, token, { httpOnly: true, secure: secure(), sameSite: "lax", path: "/", maxAge: Math.max(1, Math.min(seconds, 3600)) });
+}
+
+export function clearAdminToken() { deleteCookie(ADMIN_COOKIE, { path: "/" }); }
+
+/** Admin calls answer 401 for a missing session and 403 for a session without the Admin role, and those two read very differently. */
+export async function adminRequest(path: string, options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; token?: string } = {}) {
+  const response = await fetch(`${BASE}${path}`, {
+    method: options.method ?? "GET", redirect: "manual", signal: AbortSignal.timeout(60000),
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}) },
+    ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+  });
+  const text = await response.text();
+  let json: unknown = null;
+  try { json = text ? JSON.parse(text) : null; } catch { json = text ? { raw: text.slice(0, 2000) } : null; }
+  if (response.status === 401) throw new AdminAuthError("The admin session is not valid. Sign in again.");
+  if (response.status === 403) throw new AdminForbiddenError("This account is signed in but does not have the Admin role.");
+  if (!response.ok) {
+    const said = problemMessage(json);
+    throw new BackendError(said ?? `The admin API answered ${response.status}.`);
+  }
+  return json;
+}
+
+/** An admin session of its own, or the traveller session already open in this browser: both are SkyMate API tokens. */
+export function adminOrAppToken() {
+  const admin = getCookie(ADMIN_COOKIE);
+  if (admin) return admin;
+  const app = getCookie(COOKIE);
+  if (app) return app;
+  throw new AdminAuthError("Sign in with an admin account first.");
+}

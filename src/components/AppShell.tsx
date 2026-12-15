@@ -44,7 +44,7 @@ const NAV = [
 ] as const;
 const MOBILE = ["/", "/explore", "/trips", "/assistant", "/map"];
 const MOBILE_NAV = NAV.filter((item) => MOBILE.includes(item.to)).sort((a, b) => MOBILE.indexOf(a.to) - MOBILE.indexOf(b.to));
-const BARE_ROUTES = ["/onboarding", "/auth", "/reset-password", "/confirm-email", "/terms", "/privacy"];
+const BARE_ROUTES = ["/onboarding", "/auth", "/reset-password", "/confirm-email", "/terms", "/privacy", "/admin"];
 
 export function ThemeSync() {
   const theme = useApp((s) => s.theme);
