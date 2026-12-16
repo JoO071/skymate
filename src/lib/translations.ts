@@ -6,6 +6,10 @@
 export type Language = "en" | "ar";
 
 export const arabic: Record<string, string> = {
+  "That conversation is not on this account. Start a new chat.": "هذه المحادثة ليست على هذا الحساب. ابدأ محادثة جديدة.",
+  "The SkyMate AI service could not answer. Please try again.": "تعذّر على خدمة SkyMate AI الرد. جرّب مرة أخرى.",
+  "The SkyMate AI service did not return an answer. Please try again.": "لم تُرجع خدمة SkyMate AI ردًا. جرّب مرة أخرى.",
+  "SkyMate AI is unavailable right now. Please try again.": "خدمة SkyMate AI غير متاحة الآن. جرّب مرة أخرى.",
   " and ": " و",
   " · email not confirmed": " · البريد غير مؤكد",
   " · Visited": " · تمت زيارته",

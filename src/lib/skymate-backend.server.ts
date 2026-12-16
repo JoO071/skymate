@@ -1,6 +1,7 @@
 import { getCookie, setCookie, deleteCookie, getRequest, setResponseHeader } from "@tanstack/react-start/server";
 
-const BASE = "https://skymate-api.runasp.net/api/v1";
+// The SkyMate API address. SKYMATE_API_BASE exists so a local run can point at a stand-in server.
+const BASE = process.env["SKYMATE_API_BASE"] ?? "https://skymate-api.runasp.net/api/v1";
 const COOKIE = "skymate_external_session";
 const REFRESH = "skymate_external_refresh";
 export class BackendError extends Error {}

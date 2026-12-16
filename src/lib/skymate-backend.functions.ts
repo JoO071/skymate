@@ -22,6 +22,9 @@ export const skyMateCall = createServerFn({ method: "POST" })
           const [user, me] = await api.withSession((token) => Promise.all([
             api.backendRequest("/users/me", { token }), api.backendRequest("/auth/me", { token }),
           ]));
+          // A browser shared between accounts must not keep the previous account's AI chats in its cookie.
+          const chat = await import("./assistant-chat.server");
+          chat.reconcileOwnership(Number((user as { id?: number } | null)?.id ?? 0));
           return { ok: true, data: JSON.stringify({ user, roles: (me as { roles?: unknown })?.roles ?? [] }), connected: true };
         } catch (error) {
           if (!(error instanceof api.BackendAuthError)) throw error;
@@ -34,6 +37,7 @@ export const skyMateCall = createServerFn({ method: "POST" })
         const refreshToken = api.refreshTokenCookie();
         try { await api.withSession((token) => api.backendRequest(route.path, { method: "POST", token, body: { refreshToken: refreshToken ?? "" } })); } catch { /* still disconnect locally */ }
         api.clearExternalToken();
+        (await import("./assistant-chat.server")).clearOwned();
         return { ok: true, data: "null", connected: false };
       }
       if (data.op === "load") {
@@ -44,7 +48,7 @@ export const skyMateCall = createServerFn({ method: "POST" })
         return { ok: true, data: JSON.stringify({ user, roles: (me as { roles?: unknown })?.roles ?? [], trips: trips ?? [], preferences: preferences ?? [] }), connected: true };
       }
       const result = await api.withSession((token) => api.backendRequest(route.path, { method: route.method, body: route.body, token }));
-      if (data.op === "logoutAll" || data.op === "deleteAccount") api.clearExternalToken();
+      if (data.op === "logoutAll" || data.op === "deleteAccount") { api.clearExternalToken(); (await import("./assistant-chat.server")).clearOwned(); }
       return { ok: true, data: JSON.stringify(result ?? null), connected: !(data.op === "logoutAll" || data.op === "deleteAccount") };
     } catch (error) {
       const auth = error instanceof api.BackendAuthError;

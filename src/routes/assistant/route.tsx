@@ -4,7 +4,8 @@ import { Compass, MessageSquarePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { conversationTitle, createConversation, deleteConversation, listConversations } from "@/lib/chat";
+import { createConversation } from "@/lib/chat";
+import { chatStartsEmpty, deleteChat, listChats } from "@/lib/chat-api";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/assistant")({
@@ -27,7 +28,7 @@ function AssistantLayout() {
   const qc = useQueryClient();
   const params = useParams({ strict: false });
   const activeId = params.threadId;
-  const conversations = useQuery({ queryKey: ["conversations"], queryFn: listConversations, enabled: Boolean(user) });
+  const conversations = useQuery({ queryKey: ["conversations"], queryFn: listChats, enabled: Boolean(user) });
 
   if (!ready) return <p className="p-6 text-muted-foreground">{t("Loading…")}</p>;
   if (!user)
@@ -47,6 +48,8 @@ function AssistantLayout() {
     );
 
   const startNew = async () => {
+    // The AI service names a conversation on its first message, so a new chat opens empty and gets its id then.
+    if (chatStartsEmpty) { void navigate({ to: "/assistant/$threadId", params: { threadId: "new" } }); return; }
     try {
       const conversation = await createConversation();
       await qc.invalidateQueries({ queryKey: ["conversations"] });
@@ -55,11 +58,11 @@ function AssistantLayout() {
       toast.error(error instanceof Error ? error.message : t("Could not start a new chat"));
     }
   };
-  const remove = async (id: number) => {
+  const remove = async (id: string) => {
     try {
-      await deleteConversation(id);
+      await deleteChat(id);
       await qc.invalidateQueries({ queryKey: ["conversations"] });
-      if (activeId === String(id)) void navigate({ to: "/assistant" });
+      if (activeId === id) void navigate({ to: "/assistant" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("Could not delete the chat"));
     }
@@ -76,11 +79,11 @@ function AssistantLayout() {
           {conversations.isError && <p className="p-2 text-sm text-destructive">{t("Couldn't load your chats.")}</p>}
           {conversations.data?.length === 0 && <p className="p-2 text-sm text-muted-foreground">{t("No chats yet.")}</p>}
           {conversations.data?.map((conversation) => {
-            const title = conversationTitle(conversation);
-            const current = activeId === String(conversation.id);
+            const title = conversation.title;
+            const current = activeId === conversation.id;
             return (
               <div key={conversation.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-xl md:flex md:shrink-0 lg:grid lg:shrink lg:grid-cols-[minmax(0,1fr)_auto] ${current ? "bg-secondary" : "hover:bg-muted"}`}>
-                <Link to="/assistant/$threadId" params={{ threadId: String(conversation.id) }} className="truncate px-3 py-2 text-sm md:max-w-[9rem] lg:max-w-none">
+                <Link to="/assistant/$threadId" params={{ threadId: conversation.id }} className="truncate px-3 py-2 text-sm md:max-w-[9rem] lg:max-w-none">
                   {title}
                 </Link>
                 <button type="button" aria-label={`Delete ${title}`} onClick={() => void remove(conversation.id)} className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-destructive">

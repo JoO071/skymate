@@ -1,10 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Compass, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { isAssistantMessage, listMessages, rateMessage, sendChatMessage } from "@/lib/chat";
+import { chatMessages, chatStartsEmpty, isAssistant, rateChat, sendChat } from "@/lib/chat-api";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/assistant/$threadId")({
@@ -30,20 +30,25 @@ const STARTERS = [
   t("Emergency numbers and the nearest hospital in Munnar"),
 ];
 
+/** "new" is a chat the AI service has not named yet: nothing is stored until the first message. */
+const NEW_CHAT = "new";
+
 function Thread() {
   const { threadId } = Route.useParams();
-  const id = Number(threadId);
-  if (!Number.isInteger(id) || id < 1) return <p className="p-6 text-muted-foreground">{t("This conversation does not exist.")}</p>;
-  return <ThreadView key={id} id={id} />;
+  if (threadId === NEW_CHAT && chatStartsEmpty) return <ThreadView key={NEW_CHAT} id={null} />;
+  const valid = chatStartsEmpty ? /^[A-Za-z0-9-]{1,64}$/.test(threadId) : Number.isInteger(Number(threadId)) && Number(threadId) >= 1;
+  if (!valid) return <p className="p-6 text-muted-foreground">{t("This conversation does not exist.")}</p>;
+  return <ThreadView key={threadId} id={threadId} />;
 }
 
-function ThreadView({ id }: { id: number }) {
+function ThreadView({ id }: { id: string | null }) {
   const qc = useQueryClient();
-  const messages = useQuery({ queryKey: ["messages", id], queryFn: () => listMessages(id) });
+  const navigate = useNavigate();
+  const messages = useQuery({ queryKey: ["messages", id ?? NEW_CHAT], queryFn: () => chatMessages(id as string), enabled: id !== null });
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
-  const [ratings, setRatings] = useState<Record<number, boolean>>({});
+  const [ratings, setRatings] = useState<Record<string, boolean>>({});
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus(); }, [pending]);
@@ -56,22 +61,29 @@ function ThreadView({ id }: { id: number }) {
     setError("");
     setPending(content);
     try {
-      await sendChatMessage(id, content.slice(0, MAX_LENGTH));
+      const turn = await sendChat(id, content.slice(0, MAX_LENGTH));
+      if (turn.id !== id) {
+        // The service named this conversation on its first message: move to its own address so a reload finds it.
+        setPending(null);
+        await qc.invalidateQueries({ queryKey: ["conversations"] });
+        void navigate({ to: "/assistant/$threadId", params: { threadId: turn.id }, replace: true });
+        return;
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t("Something went wrong"));
       setText(content);
     } finally {
-      await qc.invalidateQueries({ queryKey: ["messages", id] });
+      await qc.invalidateQueries({ queryKey: ["messages", id ?? NEW_CHAT] });
       await qc.invalidateQueries({ queryKey: ["conversations"] });
       setPending(null);
     }
   };
 
-  const rate = async (messageId: number, isHelpful: boolean) => {
+  const rate = async (messageId: string, isHelpful: boolean) => {
     setError("");
     setRatings((current) => ({ ...current, [messageId]: isHelpful }));
     try {
-      await rateMessage(id, messageId, isHelpful);
+      await rateChat(id ?? "", messageId, isHelpful);
     } catch (e) {
       setRatings((current) => { const next = { ...current }; delete next[messageId]; return next; });
       setError(e instanceof Error ? e.message : t("Couldn't save your rating"));
@@ -83,8 +95,8 @@ function ThreadView({ id }: { id: number }) {
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:h-[calc(100dvh-12rem)] lg:min-h-[420px]">
       <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6" aria-live="polite">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        {messages.isLoading && <p className="text-muted-foreground">{t("Loading conversation…")}</p>}
-        {messages.isError && <p className="text-destructive">{t("Couldn't load this conversation.")}</p>}
+        {id !== null && messages.isLoading && <p className="text-muted-foreground">{t("Loading conversation…")}</p>}
+        {messages.isError && <p className="text-destructive">{messages.error instanceof Error ? messages.error.message : t("Couldn't load this conversation.")}</p>}
         {list.length === 0 && !pending && (
           <div className="grid gap-2 sm:grid-cols-2">
             {STARTERS.map((starter) => (
@@ -95,7 +107,7 @@ function ThreadView({ id }: { id: number }) {
           </div>
         )}
         {list.map((message) =>
-          isAssistantMessage(message.role) ? (
+          isAssistant(message.role) ? (
             <div key={message.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-sun/20 text-sun"><Compass className="h-4 w-4" /></span>
               <div>
