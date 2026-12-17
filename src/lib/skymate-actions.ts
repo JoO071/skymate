@@ -36,21 +36,6 @@ export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("sendChatMessage"), id, content: z.string().trim().min(1).max(1000) }),
   z.object({ op: z.literal("messageFeedback"), id, messageId: id, isHelpful: z.boolean() }),
 ]);
-/** Admin operations. They call the same SkyMate API with an admin session of their own. */
-export const adminAction = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("adminLogin"), email, password: pwd }),
-  z.object({ op: z.literal("adminSession") }),
-  z.object({ op: z.literal("adminKnowledgeList") }),
-  z.object({ op: z.literal("adminKnowledgeGet"), id }),
-  z.object({ op: z.literal("adminKnowledgeCreate"), title: text(300), content: text(20000), isActive: z.boolean() }),
-  z.object({ op: z.literal("adminKnowledgeUpdate"), id, title: text(300), content: text(20000), isActive: z.boolean() }),
-  z.object({ op: z.literal("adminKnowledgeDeactivate"), id }),
-  z.object({ op: z.literal("adminSeedDefaults") }),
-  z.object({ op: z.literal("adminTrainingExport"), onlyHelpful: z.boolean() }),
-]);
-export type AdminAction = z.infer<typeof adminAction>;
-export type AdminRoute = Route & { admin?: boolean };
-
 export type SkyMateAction = z.infer<typeof skyMateAction>;
 type Route = { path: string; method: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; auth: boolean };
 /** Pure mapping from an action to the documented SkyMate REST call. */
@@ -87,20 +72,5 @@ export function routeFor(a: SkyMateAction): Route {
     case "conversationMessages": return { path: `/conversations/${a.id}/messages`, method: "GET", auth: true };
     case "sendChatMessage": return { path: `/conversations/${a.id}/messages`, method: "POST", body: { content: a.content }, auth: true };
     case "messageFeedback": return { path: `/conversations/${a.id}/messages/${a.messageId}/feedback`, method: "POST", body: { isHelpful: a.isHelpful }, auth: true };
-  }
-}
-
-/** Pure mapping from an admin action to the documented admin REST call. */
-export function adminRouteFor(a: AdminAction): Route {
-  switch (a.op) {
-    case "adminLogin": return { path: "/auth/login", method: "POST", body: { email: a.email, password: a.password }, auth: false };
-    case "adminSession": return { path: "/auth/me", method: "GET", auth: true };
-    case "adminKnowledgeList": return { path: "/admin/assistant/knowledge-base", method: "GET", auth: true };
-    case "adminKnowledgeGet": return { path: `/admin/assistant/knowledge-base/${a.id}`, method: "GET", auth: true };
-    case "adminKnowledgeCreate": return { path: "/admin/assistant/knowledge-base", method: "POST", body: { title: a.title, content: a.content, isActive: a.isActive }, auth: true };
-    case "adminKnowledgeUpdate": return { path: `/admin/assistant/knowledge-base/${a.id}`, method: "PUT", body: { title: a.title, content: a.content, isActive: a.isActive }, auth: true };
-    case "adminKnowledgeDeactivate": return { path: `/admin/assistant/knowledge-base/${a.id}`, method: "DELETE", auth: true };
-    case "adminSeedDefaults": return { path: "/admin/assistant/knowledge-base/seed-defaults", method: "POST", auth: true };
-    case "adminTrainingExport": return { path: `/admin/assistant/training-data/export?onlyHelpful=${a.onlyHelpful}`, method: "GET", auth: true };
   }
 }

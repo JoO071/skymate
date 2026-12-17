@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AirportGuideRouteImport } from './routes/airport-guide'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AssistantRouteRouteImport } from './routes/assistant/route'
@@ -20,6 +19,7 @@ import { Route as BucketRouteImport } from './routes/bucket'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ConfirmEmailRouteImport } from './routes/confirm-email'
 import { Route as ConversationRouteImport } from './routes/conversation'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FoodRouteImport } from './routes/food'
 import { Route as MapRouteImport } from './routes/map'
@@ -38,6 +38,11 @@ import { Route as TranslatorRouteImport } from './routes/translator'
 import { Route as TravelsRouteImport } from './routes/travels'
 import { Route as AssistantIndexRouteImport } from './routes/assistant/index'
 import { Route as AssistantThreadIdRouteImport } from './routes/assistant/$threadId'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardAccountRouteImport } from './routes/dashboard/account'
+import { Route as DashboardConversationsRouteImport } from './routes/dashboard/conversations'
+import { Route as DashboardKnowledgeRouteImport } from './routes/dashboard/knowledge'
+import { Route as DashboardTripsRouteImport } from './routes/dashboard/trips'
 import { Route as DestinationIdRouteImport } from './routes/destination/$id'
 import { Route as PlaceIdRouteImport } from './routes/place/$id'
 import { Route as TripsIndexRouteImport } from './routes/trips/index'
@@ -47,11 +52,6 @@ import { Route as TripsNewRouteImport } from './routes/trips/new'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AirportGuideRoute = AirportGuideRouteImport.update({
@@ -97,6 +97,11 @@ const ConfirmEmailRoute = ConfirmEmailRouteImport.update({
 const ConversationRoute = ConversationRouteImport.update({
   id: '/conversation',
   path: '/conversation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExploreRoute = ExploreRouteImport.update({
@@ -189,6 +194,31 @@ const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
   path: '/$threadId',
   getParentRoute: () => AssistantRouteRoute,
 } as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardAccountRoute = DashboardAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardConversationsRoute = DashboardConversationsRouteImport.update({
+  id: '/conversations',
+  path: '/conversations',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardKnowledgeRoute = DashboardKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardTripsRoute = DashboardTripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DestinationIdRoute = DestinationIdRouteImport.update({
   id: '/destination/$id',
   path: '/destination/$id',
@@ -218,7 +248,7 @@ const TripsNewRoute = TripsNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRouteRouteWithChildren
-  '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/airport-guide': typeof AirportGuideRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
@@ -244,16 +274,20 @@ export interface FileRoutesByFullPath {
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/conversations': typeof DashboardConversationsRoute
+  '/dashboard/knowledge': typeof DashboardKnowledgeRoute
+  '/dashboard/trips': typeof DashboardTripsRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
   '/assistant/': typeof AssistantIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/trips/': typeof TripsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/airport-guide': typeof AirportGuideRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
@@ -279,18 +313,23 @@ export interface FileRoutesByTo {
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/conversations': typeof DashboardConversationsRoute
+  '/dashboard/knowledge': typeof DashboardKnowledgeRoute
+  '/dashboard/trips': typeof DashboardTripsRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
   '/assistant': typeof AssistantIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/trips': typeof TripsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/assistant': typeof AssistantRouteRouteWithChildren
-  '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/airport-guide': typeof AirportGuideRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
@@ -316,11 +355,16 @@ export interface FileRoutesById {
   '/translator': typeof TranslatorRoute
   '/travels': typeof TravelsRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/conversations': typeof DashboardConversationsRoute
+  '/dashboard/knowledge': typeof DashboardKnowledgeRoute
+  '/dashboard/trips': typeof DashboardTripsRoute
   '/destination/$id': typeof DestinationIdRoute
   '/place/$id': typeof PlaceIdRoute
   '/trips/$id': typeof TripsIdRoute
   '/trips/new': typeof TripsNewRoute
   '/assistant/': typeof AssistantIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/trips/': typeof TripsIndexRoute
 }
 export interface FileRouteTypes {
@@ -328,7 +372,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/assistant'
-    | '/admin'
+    | '/dashboard'
     | '/airport-guide'
     | '/analytics'
     | '/auth'
@@ -354,16 +398,20 @@ export interface FileRouteTypes {
     | '/translator'
     | '/travels'
     | '/assistant/$threadId'
+    | '/dashboard/account'
+    | '/dashboard/conversations'
+    | '/dashboard/knowledge'
+    | '/dashboard/trips'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
     | '/assistant/'
+    | '/dashboard/'
     | '/trips/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/airport-guide'
     | '/analytics'
     | '/auth'
@@ -389,17 +437,22 @@ export interface FileRouteTypes {
     | '/translator'
     | '/travels'
     | '/assistant/$threadId'
+    | '/dashboard/account'
+    | '/dashboard/conversations'
+    | '/dashboard/knowledge'
+    | '/dashboard/trips'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
     | '/assistant'
+    | '/dashboard'
     | '/trips'
   id:
     | '__root__'
     | '/'
     | '/assistant'
-    | '/admin'
+    | '/dashboard'
     | '/airport-guide'
     | '/analytics'
     | '/auth'
@@ -425,18 +478,23 @@ export interface FileRouteTypes {
     | '/translator'
     | '/travels'
     | '/assistant/$threadId'
+    | '/dashboard/account'
+    | '/dashboard/conversations'
+    | '/dashboard/knowledge'
+    | '/dashboard/trips'
     | '/destination/$id'
     | '/place/$id'
     | '/trips/$id'
     | '/trips/new'
     | '/assistant/'
+    | '/dashboard/'
     | '/trips/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssistantRouteRoute: typeof AssistantRouteRouteWithChildren
-  AdminRoute: typeof AdminRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   AirportGuideRoute: typeof AirportGuideRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
@@ -475,13 +533,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/airport-guide': {
@@ -545,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/conversation'
       fullPath: '/conversation'
       preLoaderRoute: typeof ConversationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explore': {
@@ -673,6 +731,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssistantThreadIdRouteImport
       parentRoute: typeof AssistantRouteRoute
     }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/account': {
+      id: '/dashboard/account'
+      path: '/account'
+      fullPath: '/dashboard/account'
+      preLoaderRoute: typeof DashboardAccountRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/conversations': {
+      id: '/dashboard/conversations'
+      path: '/conversations'
+      fullPath: '/dashboard/conversations'
+      preLoaderRoute: typeof DashboardConversationsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/knowledge': {
+      id: '/dashboard/knowledge'
+      path: '/knowledge'
+      fullPath: '/dashboard/knowledge'
+      preLoaderRoute: typeof DashboardKnowledgeRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/trips': {
+      id: '/dashboard/trips'
+      path: '/trips'
+      fullPath: '/dashboard/trips'
+      preLoaderRoute: typeof DashboardTripsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/destination/$id': {
       id: '/destination/$id'
       path: '/destination/$id'
@@ -725,10 +818,30 @@ const AssistantRouteRouteWithChildren = AssistantRouteRoute._addFileChildren(
   AssistantRouteRouteChildren,
 )
 
+interface DashboardRouteRouteChildren {
+  DashboardAccountRoute: typeof DashboardAccountRoute
+  DashboardConversationsRoute: typeof DashboardConversationsRoute
+  DashboardKnowledgeRoute: typeof DashboardKnowledgeRoute
+  DashboardTripsRoute: typeof DashboardTripsRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardAccountRoute: DashboardAccountRoute,
+  DashboardConversationsRoute: DashboardConversationsRoute,
+  DashboardKnowledgeRoute: DashboardKnowledgeRoute,
+  DashboardTripsRoute: DashboardTripsRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssistantRouteRoute: AssistantRouteRouteWithChildren,
-  AdminRoute: AdminRoute,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
   AirportGuideRoute: AirportGuideRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,

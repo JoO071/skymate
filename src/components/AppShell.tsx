@@ -44,7 +44,9 @@ const NAV = [
 ] as const;
 const MOBILE = ["/", "/explore", "/trips", "/assistant", "/map"];
 const MOBILE_NAV = NAV.filter((item) => MOBILE.includes(item.to)).sort((a, b) => MOBILE.indexOf(a.to) - MOBILE.indexOf(b.to));
-const BARE_ROUTES = ["/onboarding", "/auth", "/reset-password", "/confirm-email", "/terms", "/privacy", "/admin"];
+const BARE_ROUTES = ["/onboarding", "/auth", "/reset-password", "/confirm-email", "/terms", "/privacy", "/dashboard"];
+/** The dashboard is one area with its own sections, so every /dashboard/* path keeps its own shell. */
+const bareRoute = (pathname: string) => BARE_ROUTES.includes(pathname) || pathname.startsWith("/dashboard/");
 
 export function ThemeSync() {
   const theme = useApp((s) => s.theme);
@@ -98,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    if (BARE_ROUTES.includes(pathname)) return;
+    if (bareRoute(pathname)) return;
     if (!onboarded) {
       try {
         const raw = window.localStorage.getItem("travel-explorer:v1");
@@ -110,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [onboarded, pathname, navigate]);
 
-  if (BARE_ROUTES.includes(pathname)) return <>{children}</>;
+  if (bareRoute(pathname)) return <>{children}</>;
   const c = COUNTRIES.find((x) => x.code === country);
 
   return (
