@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { Compass, Home, Languages, Map, Plane, User, UtensilsCrossed, BookImage, Moon, Bell, Layers, Users, UserCircle, Sun, PanelLeftClose, PanelLeftOpen, MessageCircle, Wrench, LayoutGrid, Heart, CalendarDays, BookOpen, MapPinPlus, ChartNoAxesColumn, ChevronDown, LogIn, LogOut, Luggage } from "lucide-react";
+import { Compass, Home, Languages, Map, Plane, User, UtensilsCrossed, BookImage, Moon, Bell, Layers, Users, UserCircle, Sun, PanelLeftClose, PanelLeftOpen, MessageCircle, Wrench, LayoutGrid, LayoutDashboard, Heart, CalendarDays, BookOpen, MapPinPlus, ChartNoAxesColumn, ChevronDown, LogIn, LogOut, Luggage } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { actions, useApp } from "@/lib/store";
@@ -158,6 +158,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          {user && (
+            <Button asChild variant="outline" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" aria-label={t("Dashboard")}>
+              <Link to="/dashboard"><LayoutDashboard className="size-4" /><span>{t("Dashboard")}</span></Link>
+            </Button>
+          )}
           {user ? (
             <Button variant="secondary" className="h-10 shrink-0 gap-1 rounded-full px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm" aria-label={t("Sign out")} disabled={signingOut} onClick={() => void signOut()}><LogOut className="size-4" /><span className="hidden sm:inline">{t("Sign out")}</span></Button>
           ) : (
@@ -190,6 +195,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Link to={to} onClick={() => setShortcutsOpen(false)} aria-current={isActive(pathname, to) ? "page" : undefined}><Icon className="size-5 text-teal" /><span>{t(label)}</span></Link>
                 </Button>
               ))}
+              {user && (
+                <Button asChild variant={isActive(pathname, "/dashboard") ? "secondary" : "ghost"} className="h-auto min-h-16 justify-start whitespace-normal rounded-lg px-3 py-3 text-left">
+                  <Link to="/dashboard" onClick={() => setShortcutsOpen(false)} aria-current={isActive(pathname, "/dashboard") ? "page" : undefined}><LayoutDashboard className="size-5 text-teal" /><span>{t("Dashboard")}</span></Link>
+                </Button>
+              )}
             </nav>
           </SheetContent>
         </Sheet>

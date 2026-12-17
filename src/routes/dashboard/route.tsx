@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { BookOpen, Compass, LayoutDashboard, LogOut, MessageSquare, Plane, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -33,19 +34,12 @@ function DashboardShell() {
   const { user, isAdmin, ready } = useAuth();
   const navigate = useNavigate();
 
-  if (!ready) return <p className="p-8 text-sm text-muted-foreground">{t("Loading…")}</p>;
-  if (!user)
-    return (
-      <div className="grid min-h-dvh place-items-center bg-background px-4">
-        <div className="w-full max-w-md rounded-3xl bg-card p-8 text-center shadow-soft">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary text-teal"><Compass className="h-7 w-7" /></span>
-          <h1 className="mt-5 font-display text-3xl">{t("Admin dashboard")}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">{t("Sign in to open the dashboard. It reads your SkyMate account from the SkyMate API.")}</p>
-          <Button asChild size="lg" className="mt-6 w-full"><Link to="/auth">{t("Sign in")}</Link></Button>
-          <Button asChild variant="ghost" className="mt-2 w-full"><Link to="/">{t("Back to SkyMate")}</Link></Button>
-        </div>
-      </div>
-    );
+  // A visitor with no session goes to sign-in and comes straight back here, not to the home page.
+  useEffect(() => {
+    if (ready && !user) void navigate({ to: "/auth", search: { next: "/dashboard" }, replace: true });
+  }, [ready, user, navigate]);
+
+  if (!ready || !user) return <p className="p-8 text-sm text-muted-foreground">{t("Taking you to sign in…")}</p>;
 
   const signOut = async () => {
     try { await skyMateCall({ data: { op: "logout" } }); } catch { /* the session is cleared locally either way */ }

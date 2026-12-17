@@ -6,6 +6,8 @@
 export type Language = "en" | "ar";
 
 export const arabic: Record<string, string> = {
+  "Dashboard": "لوحة التحكم",
+  "Taking you to sign in…": "بنوديك لتسجيل الدخول…",
   "Admin dashboard": "لوحة التحكم",
   "Sign in to open the dashboard. It reads your SkyMate account from the SkyMate API.": "سجّل الدخول لفتح لوحة التحكم. بتقرأ حسابك على SkyMate من واجهة SkyMate.",
   "Dashboard sections": "أقسام لوحة التحكم",
