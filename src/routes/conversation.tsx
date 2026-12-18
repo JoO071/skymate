@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui-bits";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { RTL } from "@/lib/translator";
 import { useTranslation } from "@/hooks/useTranslation";
+import { translationFailureMessage } from "@/lib/online-translate";
 import { actions, uid } from "@/lib/store";
 import { t } from "@/lib/i18n";
 import { requestMicrophone, startVoiceInput, voiceMessage } from "@/lib/voice";
@@ -32,7 +33,7 @@ function Conversation() {
     const from = languages[side] ?? "en", to = languages[1 - side] ?? "ar";
     setBusy(side); setError("");
     try { const result = await service.translate({ text: input, from, to }); if (!active.current) return; setTexts((values) => values.map((v, i) => i === 1 - side ? result.text : i === side ? input : v)); actions.addTranslation({ id: uid(), from, to, source: input, result: result.text, favorite: false, at: Date.now() }); }
-    catch (e) { if (active.current) setError(e instanceof Error ? e.message : t("Translation unavailable. Please try again.")); }
+    catch (e) { if (active.current) setError(t(translationFailureMessage(e))); }
     finally { if (active.current) setBusy(null); }
   }
   async function listen(side: number) {
@@ -51,7 +52,7 @@ function Conversation() {
       },
     });
   }
-  return <div className="space-y-6"><PageHeader eyebrow={t("Across the table")} title={t("Conversation")}><Button size="icon" variant="outline" title={t("Swap sides")} aria-label={t("Swap conversation sides")} disabled={busy !== null || listening !== null} onClick={() => { setLanguages([...languages].reverse()); setTexts([...texts].reverse()); }}><ArrowLeftRight /></Button></PageHeader><div className="flex flex-wrap gap-2"><Button aria-pressed={!service.offline} variant={!service.offline ? "default" : "outline"} disabled={busy !== null} onClick={() => service.setOffline(false)}>{t("Online")}</Button><Button aria-pressed={service.offline} variant={service.offline ? "default" : "outline"} disabled={busy !== null} onClick={() => service.setOffline(true)}>{t("Offline phrases")}</Button></div><p className="text-sm text-muted-foreground">{service.offline ? t("Built-in travel phrases only. Text stays on this device.") : t("Text is sent to the online translation service (Google Translate) when you translate. Voice input depends on your browser.")}{service.mode && ` Last result: ${service.mode === "live" ? t("Online") : t("Offline phrase")}.`}</p>
+  return <div className="space-y-6"><PageHeader eyebrow={t("Across the table")} title={t("Conversation")}><Button size="icon" variant="outline" title={t("Swap sides")} aria-label={t("Swap conversation sides")} disabled={busy !== null || listening !== null} onClick={() => { setLanguages([...languages].reverse()); setTexts([...texts].reverse()); }}><ArrowLeftRight /></Button></PageHeader><div className="flex flex-wrap gap-2"><Button aria-pressed={!service.offline} variant={!service.offline ? "default" : "outline"} disabled={busy !== null} onClick={() => service.setOffline(false)}>{t("Online")}</Button><Button aria-pressed={service.offline} variant={service.offline ? "default" : "outline"} disabled={busy !== null} onClick={() => service.setOffline(true)}>{t("Offline phrases")}</Button></div><p className="text-sm text-muted-foreground">{service.offline ? t("Built-in travel phrases only. Text stays on this device.") : t("Text is sent to the online translation service when you translate: Google Translate first, then MyMemory if Google is unreachable. Voice input depends on your browser.")}{service.mode && ` Last result: ${service.mode === "live" ? t("Online") : t("Offline phrase")}.`}</p>
     <div className="grid gap-6 md:grid-cols-2">{[0,1].map((side) => <section key={side} className="space-y-4 border-t pt-5"><LanguageSelect label={side === 0 ? t("Your language") : t("Their language")} value={languages[side] ?? "en"} onChange={(language) => { setLanguages((v) => v.map((l, i) => i === side ? language : l)); setTexts(["", ""]); setError(""); }} /><Textarea aria-label={side === 0 ? t("Your words") : t("Their words")} dir={RTL.has(languages[side] ?? "") ? "rtl" : "ltr"} value={texts[side] ?? ""} maxLength={500} className="min-h-48 text-lg" onChange={(e) => setTexts((v) => v.map((t, i) => i === side ? e.target.value : t))} /><div className="flex gap-2"><Button size="icon" variant={listening === side ? "sun" : "outline"} aria-label={side === 0 ? t("Your microphone") : t("Their microphone")} aria-pressed={listening === side} disabled={busy !== null} onClick={() => void listen(side)}><Mic /></Button><Button size="icon" variant="outline" aria-label={side === 0 ? t("Speak your words") : t("Speak their words")} disabled={!texts[side]} onClick={() => speak(texts[side] ?? "", languages[side] ?? "en")}><Volume2 /></Button><Button disabled={busy !== null || listening !== null || !texts[side]?.trim()} onClick={() => void translate(side)}>{busy === side && <Loader2 className="animate-spin" />}{t("Translate")} {side === 0 ? "→" : "←"}</Button></div></section>)}</div>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </div>;
 }

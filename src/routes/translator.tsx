@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { LANGUAGES, PHRASE_SUGGESTIONS, RTL, languageName } from "@/lib/translator";
 import { useTranslation } from "@/hooks/useTranslation";
+import { translationFailureMessage } from "@/lib/online-translate";
 import { actions, uid, useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -70,7 +71,7 @@ function Translator() {
       const r = await service.translate({ text, from, to });
       setResult(r.text); setStatus("idle");
       actions.addTranslation({ id: uid(), from, to, source: text.trim(), result: r.text, favorite: false, at: Date.now() });
-    } catch (e) { setResult(""); setError(e instanceof Error ? e.message : t("Translation unavailable. Please try again.")); setStatus("error"); }
+    } catch (e) { setResult(""); setError(t(translationFailureMessage(e))); setStatus("error"); }
   }
   function speak(utterance: string, lang: string) {
     if (!("speechSynthesis" in window)) { toast.error(t("Speech isn't supported in this browser.")); return; }
@@ -102,7 +103,7 @@ function Translator() {
       <PageHeader eyebrow={t("Speak local")} title={t("Translator")} />
       <nav aria-label={t("Translation tools")} className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/phrasebook"><BookOpen />{t("My phrasebook")}</Link></Button><Button asChild variant="outline"><Link to="/conversation"><MessageCircle />{t("Conversation")}</Link></Button></nav>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("Translation mode")}><Button variant={!service.offline ? "default" : "outline"} aria-pressed={!service.offline} disabled={status === "loading"} onClick={() => { service.setOffline(false); setResult(""); }}>{t("Online")}</Button><Button variant={service.offline ? "default" : "outline"} aria-pressed={service.offline} disabled={status === "loading"} onClick={() => { service.setOffline(true); setResult(""); }}>{t("Offline phrases")}</Button></div>
-      <p className="text-sm text-muted-foreground">{service.offline ? t("Built-in travel phrases only. Text stays on this device.") : t("Text is sent to the online translation service (Google Translate) when you select Translate. Saved translations stay on this device.")}</p>
+      <p className="text-sm text-muted-foreground">{service.offline ? t("Built-in travel phrases only. Text stays on this device.") : t("Text is sent to the online translation service when you select Translate: Google Translate first, then MyMemory if Google is unreachable. Saved translations stay on this device.")}</p>
 
       <div className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
