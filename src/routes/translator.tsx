@@ -103,7 +103,7 @@ function Translator() {
       <PageHeader eyebrow={t("Speak local")} title={t("Translator")} />
       <nav aria-label={t("Translation tools")} className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/phrasebook"><BookOpen />{t("My phrasebook")}</Link></Button><Button asChild variant="outline"><Link to="/conversation"><MessageCircle />{t("Conversation")}</Link></Button></nav>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("Translation mode")}><Button variant={!service.offline ? "default" : "outline"} aria-pressed={!service.offline} disabled={status === "loading"} onClick={() => { service.setOffline(false); setResult(""); }}>{t("Online")}</Button><Button variant={service.offline ? "default" : "outline"} aria-pressed={service.offline} disabled={status === "loading"} onClick={() => { service.setOffline(true); setResult(""); }}>{t("Offline phrases")}</Button></div>
-      <p className="text-sm text-muted-foreground">{service.offline ? t("Built-in travel phrases only. Text stays on this device.") : t("Text is sent to the online translation service when you select Translate: Google Translate first, then MyMemory if Google is unreachable. Saved translations stay on this device.")}</p>
+      <p className="text-sm text-muted-foreground">{service.offline ? t("Built-in travel phrases only. Text stays on this device.") : t("Text goes to Google Translate when you select Translate, and to MyMemory if Google is unreachable. Saved translations stay on this device.")}</p>
 
       <div className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
