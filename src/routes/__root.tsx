@@ -3,26 +3,61 @@ import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scrip
 import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { MotionConfig } from "framer-motion";
+import { Compass } from "lucide-react";
 import { AppShell, ThemeSync } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
-import { t } from "@/lib/i18n";
+import { useLanguage, t } from "@/lib/i18n";
+
+/** The four lines this page says, in both interface languages. */
+const COMING_SOON = {
+  en: {
+    eyebrow: "Coming soon",
+    title: "This page is still being prepared.",
+    body: "It isn't live yet. The rest of SkyMate is ready whenever you are.",
+    home: "Back to home",
+    retry: "Try again"
+  },
+  ar: {
+    eyebrow: "قريبًا",
+    title: "الصفحة دي لسه بنجهزها.",
+    body: "لسه مش متاحة. باقي SkyMate جاهز وقت ما تحب.",
+    home: "العودة للرئيسية",
+    retry: "حاول مرة أخرى"
+  }
+} as const;
 
 /** A deploy replaces every hashed chunk; an old page still open in a tab then fails to load the next one. */
 function isChunkLoadError(error: unknown) {
   const message = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? "");
   return /ChunkLoadError|dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(message);
 }
-function NotFoundComponent() {
-  return <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("Page not found")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{t("The page you're looking for doesn't exist or has been moved.")}</p>
-        <div className="mt-6">
-          <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">{t("Go home")}</Link>
-        </div>
+/** A page that has no screen yet: calm, on-brand, and with one clear way back. */
+function ComingSoonPage({
+  onRetry
+}: {
+  onRetry?: () => void;
+}) {
+  const { language } = useLanguage();
+  const copy = COMING_SOON[language];
+  return <section className="mx-auto flex min-h-[58vh] w-full max-w-lg flex-col items-center justify-center py-10 text-center">
+      <div aria-hidden="true" className="relative mb-6">
+        <span className="absolute inset-0 rounded-full bg-secondary opacity-80 blur-xl" />
+        <span className="relative grid h-20 w-20 place-items-center overflow-hidden rounded-3xl bg-hero text-on-image shadow-lift">
+          <span className="absolute -bottom-4 -left-3 h-9 w-9 rounded-full bg-sun/80" />
+          <Compass className="relative h-9 w-9" strokeWidth={1.7} />
+        </span>
       </div>
-    </div>;
+      <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-teal">{copy.eyebrow}</p>
+      <h1 className="mt-3 text-3xl leading-tight sm:text-4xl">{copy.title}</h1>
+      <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">{copy.body}</p>
+      <div className="mt-7 flex flex-col items-center gap-3">
+        <Link to="/" className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-soft transition-colors hover:bg-primary/90">{copy.home}</Link>
+        {onRetry && <button type="button" onClick={onRetry} className="text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{copy.retry}</button>}
+      </div>
+    </section>;
+}
+function NotFoundComponent() {
+  return <ComingSoonPage />;
 }
 function ErrorComponent({
   error,
@@ -44,25 +79,16 @@ function ErrorComponent({
     sessionStorage.setItem(key, String(Date.now()));
     window.location.reload();
   }, [error]);
-  return <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("This page didn't load")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("Something went wrong on our end. You can try refreshing or head back home.")}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button onClick={() => {
-          // A missing chunk cannot be fixed by re-rendering: it needs a fresh page load.
-          if (isChunkLoadError(error)) {
-            sessionStorage.removeItem("skymate:chunk-reload");
-            window.location.reload();
-            return;
-          }
-          router.invalidate();
-          reset();
-        }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">{t("Try again")}</button>
-          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">{t("Go home")}</a>
-        </div>
-      </div>
-    </div>;
+  return <ComingSoonPage onRetry={() => {
+    // A missing chunk cannot be fixed by re-rendering: it needs a fresh page load.
+    if (isChunkLoadError(error)) {
+      sessionStorage.removeItem("skymate:chunk-reload");
+      window.location.reload();
+      return;
+    }
+    router.invalidate();
+    reset();
+  }} />;
 }
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
