@@ -4,9 +4,10 @@ import { ArrowLeft, Plus, Trash2, CalendarPlus, Plane, ArrowUp, ArrowDown } from
 import { EmptyState, Img } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { DISHES, CATEGORIES, destinationById, formatMoney, placesFor, placeById } from "@/lib/data";
 import { actions, useApp } from "@/lib/store";
-import { budgetSplit, moveStop, activityCostPerPerson, estimateGroupTotal, estimatePerPerson, type Trip } from "@/lib/trip";
+import { HEALTH_NOTE_MAX, budgetSplit, moveStop, activityCostPerPerson, estimateGroupTotal, estimatePerPerson, type Trip } from "@/lib/trip";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/trips/$id")({
@@ -67,6 +68,10 @@ function TripPage() {
         <label className="block text-sm">{t("Pace")}<select aria-label={t("Trip pace")} value={trip.pace ?? "balanced"} onChange={(e) => save({...trip,pace:e.target.value as "relaxed" | "balanced" | "busy"})} className="ml-3 h-11 rounded-full border bg-card px-3"><option value="relaxed">{t("Relaxed")}</option><option value="balanced">{t("Balanced")}</option><option value="busy">{t("Busy")}</option></select></label>
         <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Button key={c.id} variant={(trip.interests ?? []).includes(c.id) ? "default" : "outline"} aria-pressed={(trip.interests ?? []).includes(c.id)} onClick={() => save({...trip,interests:(trip.interests ?? []).includes(c.id) ? (trip.interests ?? []).filter((x) => x !== c.id) : [...(trip.interests ?? []),c.id]})}>{c.label}</Button>)}</div>
         <label className="block text-sm">{t("Special requests")}<Input aria-label={t("Special requests")} value={trip.requests ?? ""} onChange={(e) => save({...trip,requests:e.target.value})} /></label>
+        <label className="block text-sm">{t("Health status")}
+          <Textarea aria-label={t("Health status")} value={trip.health ?? ""} onChange={(e) => save({...trip,health:e.target.value})} maxLength={HEALTH_NOTE_MAX} placeholder={t("Allergies, medication, mobility needs…")} className="mt-2 min-h-20 rounded-2xl" />
+          <span className="mt-1 flex justify-between gap-2 text-xs text-muted-foreground"><span>{t("Optional. Only shown on this trip's plan.")}</span><span dir="ltr">{(trip.health ?? "").length}/{HEALTH_NOTE_MAX}</span></span>
+        </label>
         <p className="text-sm text-muted-foreground">{t("Indicative local estimate, not live prices. Food stops are additional to the meal allowance; adjust costs to avoid double-counting. Requests are saved for your planning; no bookings or availability checks.")}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{Object.entries(split).map(([label,value]) => <div key={label}><p className="text-sm capitalize text-muted-foreground">{label}{t("/ person")}</p><p className="font-semibold">~{formatMoney(value,d.id)}</p></div>)}</div>
       </section>

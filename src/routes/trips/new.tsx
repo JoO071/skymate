@@ -4,9 +4,10 @@ import { Minus, Plus, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES, COUNTRIES, DESTINATIONS, destinationById, formatMoney, placeById } from "@/lib/data";
 import { actions, uid } from "@/lib/store";
-import { budgetSplit, estimatePerPerson, suggestItinerary } from "@/lib/trip";
+import { HEALTH_NOTE_MAX, budgetSplit, estimatePerPerson, suggestItinerary } from "@/lib/trip";
 import { t } from "@/lib/i18n";
 
 export const Route = createFileRoute("/trips/new")({
@@ -46,6 +47,7 @@ function NewTrip() {
   const [interests, setInterests] = useState<string[]>([]);
   const [pace, setPace] = useState<"relaxed" | "balanced" | "busy">("balanced");
   const [requests, setRequests] = useState("");
+  const [health, setHealth] = useState("");
   const d = destinationById(dest);
   if (!d) return null;
   const preview = suggestItinerary(dest, days, interests, pace);
@@ -58,7 +60,7 @@ function NewTrip() {
       <form className="space-y-6 rounded-3xl bg-card p-6 shadow-soft" onSubmit={(e) => {
         e.preventDefault();
         const id = uid();
-        actions.saveTrip({ id, title: title.trim() || `${t(d.name)} getaway`, destinationId: dest, startDate: start, travelers, budgetPerPerson: budget, days: preview, interests, pace, requests });
+        actions.saveTrip({ id, title: title.trim() || `${t(d.name)} getaway`, destinationId: dest, startDate: start, travelers, budgetPerPerson: budget, days: preview, interests, pace, requests, health });
         void navigate({ to: "/trips/$id", params: { id } });
       }}>
         <fieldset>
@@ -77,6 +79,10 @@ function NewTrip() {
         <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Button type="button" key={c.id} aria-pressed={interests.includes(c.id)} variant={interests.includes(c.id) ? "default" : "outline"} onClick={() => setInterests(interests.includes(c.id) ? interests.filter((x) => x !== c.id) : [...interests,c.id])}>{c.label}</Button>)}</div>
         <label className="block text-sm">{t("Pace")}<select aria-label={t("Pace")} value={pace} onChange={(e) => setPace(e.target.value as typeof pace)} className="ml-3 h-11 rounded-full border bg-card px-3"><option value="relaxed">{t("Relaxed")}</option><option value="balanced">{t("Balanced")}</option><option value="busy">{t("Busy")}</option></select></label>
         <label className="block text-sm">{t("Special requests")}<Input aria-label={t("Special requests")} value={requests} onChange={(e) => setRequests(e.target.value)} /></label>
+        <label className="block text-sm">{t("Health status")}
+          <Textarea aria-label={t("Health status")} value={health} onChange={(e) => setHealth(e.target.value)} maxLength={HEALTH_NOTE_MAX} placeholder={t("Allergies, medication, mobility needs…")} className="mt-2 min-h-20 rounded-2xl" />
+          <span className="mt-1 flex justify-between gap-2 text-xs text-muted-foreground"><span>{t("Optional. Only shown on this trip's plan.")}</span><span dir="ltr">{health.length}/{HEALTH_NOTE_MAX}</span></span>
+        </label>
         <div className="rounded-2xl bg-muted p-4 text-sm">
           <p className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-sun" />{t("We'll suggest")} {preview.reduce((s, x) => s + x.items.length, 0)}{t("stops across")} {days}{t("days")}</p>
           <p className="mt-1 text-muted-foreground">{partialEstimate ? t("Known costs only:") : t("Estimated")} {formatMoney(estimate, dest)}{t("per person ·")} {formatMoney(estimate * travelers, dest)}{t("for the group")} {estimate > budget && <span className="font-semibold text-destructive">{t("— over budget")}</span>}</p>

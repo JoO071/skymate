@@ -6,7 +6,12 @@ export interface Trip {
   id: string; title: string; destinationId: string; startDate: string; travelers: number;
   budgetPerPerson: number; days: TripDay[];
   interests?: string[]; pace?: "relaxed" | "balanced" | "busy"; requests?: string;
+  /** Optional free text: allergies, medication, mobility needs. Missing on trips saved before it existed. */
+  health?: string;
 }
+
+/** Longest health note the planner accepts. */
+export const HEALTH_NOTE_MAX = 300;
 
 const TIMES = ["09:00", "13:00", "17:00"];
 
