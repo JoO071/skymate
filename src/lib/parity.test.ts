@@ -42,7 +42,7 @@ describe("local SkyMate rules", () => {
     expect(budgetSplit({days:[{id:"a",items:[{id:"1",title:"x",time:"09:00",cost:300}]}]},1000)).toEqual({accommodation:500,meals:300,transport:200,stops:300});
   });
   it("filters free/paid and visited/unvisited from real state", () => {
-    const p = PLACES.find((p) => p.id === "city-palace");
+    const p = PLACES.find((p) => p.id === "udaipur.city-palace");
     if (!p) throw new Error("Missing test place");
     expect(matchesFilter(p,"free",true)).toBe(false);
     expect(matchesFilter(p,"paid",true)).toBe(true);

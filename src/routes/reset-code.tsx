@@ -50,7 +50,7 @@ function ResetCode() {
   };
 
   return <main lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="grid min-h-screen place-items-center bg-background px-5 py-10">
-    <form noValidate className="w-full max-w-md rounded-3xl bg-card p-6 shadow-lift sm:p-8" onSubmit={async (event) => {
+    <form noValidate className="w-full max-w-md rounded-3xl bg-card p-6 shadow-lift sm:p-8 lg:max-w-xl lg:p-10" onSubmit={async (event) => {
       event.preventDefault();
       const nextErrors = validatePasswordReset(password, confirm);
       setErrors(nextErrors);
@@ -67,7 +67,7 @@ function ResetCode() {
       <div className="mb-6 flex justify-end"><AuthLanguagePicker language={language} onChange={setLanguage} hrefs={{ en: langHref("en"), ar: langHref("ar") }} /></div>
       <SkyMateLogo />
       <p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t("Account recovery")}</p>
-      <h1 className="mt-2 text-3xl">{t("Use the code from your email")}</h1>
+      <h1 className="mt-2 text-3xl lg:text-4xl">{t("Use the code from your email")}</h1>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Type the address and the reset code from the email, then choose a new password. The code works once.")}</p>
       <label className="mt-4 block text-sm font-semibold">{t("Email address")}<Input dir="ltr" type="email" inputMode="email" autoComplete="email" aria-label={t("Email address")} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 h-12 rounded-xl" /></label>
       <label className="mt-4 block text-sm font-semibold">{t("Reset code")}<Input dir="ltr" autoComplete="one-time-code" aria-label={t("Reset code")} value={code} onChange={(event) => setCode(event.target.value)} className="mt-2 h-12 rounded-xl" /></label>

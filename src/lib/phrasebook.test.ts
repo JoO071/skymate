@@ -28,7 +28,7 @@ describe("Flutter phrasebook parity", () => {
     unmount();
   });
   it("updates personal places without duplicating them or removing visits", () => {
-    const base = PLACES.find((p) => p.id === "city-palace");
+    const base = PLACES.find((p) => p.id === "udaipur.city-palace");
     if (!base) throw new Error("Missing place fixture");
     const personal = { ...base, id: "personal-test" };
     act(() => actions.update({ customPlaces: [personal], visits: { "personal-test": { date: "2026-12-05", rating: 4 } } }));
@@ -40,7 +40,7 @@ describe("Flutter phrasebook parity", () => {
     unmount();
   });
   it("deletes only a personal place and its related records", () => {
-    const base = PLACES.find((p) => p.id === "city-palace");
+    const base = PLACES.find((p) => p.id === "udaipur.city-palace");
     if (!base) throw new Error("Missing place fixture");
     act(() => actions.update({ ...DEFAULT_STATE, customPlaces: [{ ...base, id: "personal-test" }], saved: ["personal-test", "amber-fort"], notes: { "personal-test": "private", "amber-fort": "keep" }, visits: { "personal-test": { date: "2026-12-05", rating: 4 } }, journal: [{ id: "personal-memory", placeId: "personal-test", caption: "garden", date: "2026-12-05" }, { id: "other-memory", caption: "keep", date: "2026-12-05" }] }));
     const { result, unmount } = renderHook(() => useApp((s) => s));

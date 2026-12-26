@@ -67,15 +67,15 @@ function ConfirmEmailChange() {
     void confirm(linkEmail, linkToken);
   }, [ready, accountId, linkEmail, linkToken, confirm]);
 
-  return <main className="grid min-h-screen place-items-center bg-background px-5 py-10"><section className="w-full max-w-md rounded-3xl bg-card p-8 shadow-lift">
+  return <main className="grid min-h-screen place-items-center bg-background px-5 py-10"><section className="w-full max-w-md rounded-3xl bg-card p-8 shadow-lift lg:max-w-xl lg:p-10">
     <div className="text-center"><SkyMateLogo />
       <div className="mt-8">
-        {state === "ok" ? <CheckCircle2 className="mx-auto h-10 w-10 text-teal" />
-          : state === "error" ? <XCircle className="mx-auto h-10 w-10 text-destructive" />
-          : state === "busy" ? <Loader2 className="mx-auto h-10 w-10 animate-spin text-teal" aria-label={t("Checking your link")} />
-          : <KeyRound className="mx-auto h-10 w-10 text-teal" />}
+        {state === "ok" ? <CheckCircle2 className="mx-auto h-10 w-10 text-teal lg:h-12 lg:w-12" />
+          : state === "error" ? <XCircle className="mx-auto h-10 w-10 text-destructive lg:h-12 lg:w-12" />
+          : state === "busy" ? <Loader2 className="mx-auto h-10 w-10 animate-spin text-teal lg:h-12 lg:w-12" aria-label={t("Checking your link")} />
+          : <KeyRound className="mx-auto h-10 w-10 text-teal lg:h-12 lg:w-12" />}
       </div>
-      <h1 className="mt-4 text-2xl">{state === "ok" ? t("New email confirmed") : t("Confirm your new email")}</h1>
+      <h1 className="mt-4 text-2xl lg:text-3xl">{state === "ok" ? t("New email confirmed") : t("Confirm your new email")}</h1>
       {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
     </div>
     {state !== "ok" && <form className="mt-6 space-y-3 text-start" onSubmit={(event) => { event.preventDefault(); void confirm(email, code); }}>
