@@ -48,6 +48,19 @@ export const skyMateCall = createServerFn({ method: "POST" })
         ]));
         return { ok: true, data: JSON.stringify({ user, roles: (me as { roles?: unknown })?.roles ?? [], trips: trips ?? [], preferences: preferences ?? [] }), connected: true };
       }
+      if (data.op === "googleLink") {
+        // A 403 here is the API refusing the Google identity (already linked elsewhere), not an ended
+        // session, so it must not clear the cookies and sign the traveller out.
+        try {
+          const linked = await api.withSession((token) => api.backendRequest(route.path, { method: route.method, body: route.body, token }));
+          return { ok: true, data: JSON.stringify(linked ?? null), connected: true };
+        } catch (error) {
+          if (error instanceof api.BackendAuthError && error.status !== 401) {
+            return { ok: false, error: "This Google account could not be linked. It may already be linked to another SkyMate account.", connected: true };
+          }
+          throw error;
+        }
+      }
       const result = await api.withSession((token) => api.backendRequest(route.path, { method: route.method, body: route.body, token }));
       if (data.op === "logoutAll" || data.op === "deleteAccount") { api.clearExternalToken(); (await import("./assistant-chat.server")).clearOwned(); }
       return { ok: true, data: JSON.stringify(result ?? null), connected: !(data.op === "logoutAll" || data.op === "deleteAccount") };

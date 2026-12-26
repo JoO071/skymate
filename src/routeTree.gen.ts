@@ -18,6 +18,7 @@ import { Route as BackendRouteImport } from './routes/backend'
 import { Route as BucketRouteImport } from './routes/bucket'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ConfirmEmailRouteImport } from './routes/confirm-email'
+import { Route as ConfirmEmailChangeRouteImport } from './routes/confirm-email-change'
 import { Route as ConversationRouteImport } from './routes/conversation'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as ExploreRouteImport } from './routes/explore'
@@ -29,6 +30,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PhrasebookRouteImport } from './routes/phrasebook'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ResetCodeRouteImport } from './routes/reset-code'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SeasonsRouteImport } from './routes/seasons'
 import { Route as StatesRouteImport } from './routes/states'
@@ -94,6 +96,11 @@ const ConfirmEmailRoute = ConfirmEmailRouteImport.update({
   path: '/confirm-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfirmEmailChangeRoute = ConfirmEmailChangeRouteImport.update({
+  id: '/confirm-email-change',
+  path: '/confirm-email-change',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConversationRoute = ConversationRouteImport.update({
   id: '/conversation',
   path: '/conversation',
@@ -147,6 +154,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetCodeRoute = ResetCodeRouteImport.update({
+  id: '/reset-code',
+  path: '/reset-code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -256,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/bucket': typeof BucketRoute
   '/community': typeof CommunityRoute
   '/confirm-email': typeof ConfirmEmailRoute
+  '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
   '/food': typeof FoodRoute
@@ -266,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/phrasebook': typeof PhrasebookRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/reset-code': typeof ResetCodeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seasons': typeof SeasonsRoute
   '/states': typeof StatesRoute
@@ -295,6 +309,7 @@ export interface FileRoutesByTo {
   '/bucket': typeof BucketRoute
   '/community': typeof CommunityRoute
   '/confirm-email': typeof ConfirmEmailRoute
+  '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
   '/food': typeof FoodRoute
@@ -305,6 +320,7 @@ export interface FileRoutesByTo {
   '/phrasebook': typeof PhrasebookRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/reset-code': typeof ResetCodeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seasons': typeof SeasonsRoute
   '/states': typeof StatesRoute
@@ -337,6 +353,7 @@ export interface FileRoutesById {
   '/bucket': typeof BucketRoute
   '/community': typeof CommunityRoute
   '/confirm-email': typeof ConfirmEmailRoute
+  '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/conversation': typeof ConversationRoute
   '/explore': typeof ExploreRoute
   '/food': typeof FoodRoute
@@ -347,6 +364,7 @@ export interface FileRoutesById {
   '/phrasebook': typeof PhrasebookRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/reset-code': typeof ResetCodeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seasons': typeof SeasonsRoute
   '/states': typeof StatesRoute
@@ -380,6 +398,7 @@ export interface FileRouteTypes {
     | '/bucket'
     | '/community'
     | '/confirm-email'
+    | '/confirm-email-change'
     | '/conversation'
     | '/explore'
     | '/food'
@@ -390,6 +409,7 @@ export interface FileRouteTypes {
     | '/phrasebook'
     | '/privacy'
     | '/profile'
+    | '/reset-code'
     | '/reset-password'
     | '/seasons'
     | '/states'
@@ -419,6 +439,7 @@ export interface FileRouteTypes {
     | '/bucket'
     | '/community'
     | '/confirm-email'
+    | '/confirm-email-change'
     | '/conversation'
     | '/explore'
     | '/food'
@@ -429,6 +450,7 @@ export interface FileRouteTypes {
     | '/phrasebook'
     | '/privacy'
     | '/profile'
+    | '/reset-code'
     | '/reset-password'
     | '/seasons'
     | '/states'
@@ -460,6 +482,7 @@ export interface FileRouteTypes {
     | '/bucket'
     | '/community'
     | '/confirm-email'
+    | '/confirm-email-change'
     | '/conversation'
     | '/explore'
     | '/food'
@@ -470,6 +493,7 @@ export interface FileRouteTypes {
     | '/phrasebook'
     | '/privacy'
     | '/profile'
+    | '/reset-code'
     | '/reset-password'
     | '/seasons'
     | '/states'
@@ -502,6 +526,7 @@ export interface RootRouteChildren {
   BucketRoute: typeof BucketRoute
   CommunityRoute: typeof CommunityRoute
   ConfirmEmailRoute: typeof ConfirmEmailRoute
+  ConfirmEmailChangeRoute: typeof ConfirmEmailChangeRoute
   ConversationRoute: typeof ConversationRoute
   ExploreRoute: typeof ExploreRoute
   FoodRoute: typeof FoodRoute
@@ -512,6 +537,7 @@ export interface RootRouteChildren {
   PhrasebookRoute: typeof PhrasebookRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  ResetCodeRoute: typeof ResetCodeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SeasonsRoute: typeof SeasonsRoute
   StatesRoute: typeof StatesRoute
@@ -591,6 +617,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfirmEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confirm-email-change': {
+      id: '/confirm-email-change'
+      path: '/confirm-email-change'
+      fullPath: '/confirm-email-change'
+      preLoaderRoute: typeof ConfirmEmailChangeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/conversation': {
       id: '/conversation'
       path: '/conversation'
@@ -666,6 +699,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-code': {
+      id: '/reset-code'
+      path: '/reset-code'
+      fullPath: '/reset-code'
+      preLoaderRoute: typeof ResetCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -849,6 +889,7 @@ const rootRouteChildren: RootRouteChildren = {
   BucketRoute: BucketRoute,
   CommunityRoute: CommunityRoute,
   ConfirmEmailRoute: ConfirmEmailRoute,
+  ConfirmEmailChangeRoute: ConfirmEmailChangeRoute,
   ConversationRoute: ConversationRoute,
   ExploreRoute: ExploreRoute,
   FoodRoute: FoodRoute,
@@ -859,6 +900,7 @@ const rootRouteChildren: RootRouteChildren = {
   PhrasebookRoute: PhrasebookRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  ResetCodeRoute: ResetCodeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SeasonsRoute: SeasonsRoute,
   StatesRoute: StatesRoute,

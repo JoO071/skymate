@@ -5,7 +5,8 @@ const BASE = process.env["SKYMATE_API_BASE"] ?? "https://skymate-api.runasp.net/
 const COOKIE = "skymate_external_session";
 const REFRESH = "skymate_external_refresh";
 export class BackendError extends Error {}
-export class BackendAuthError extends BackendError {}
+/** A 401 or 403 from the API. `status` tells an expired session (401) from a refusal (403). */
+export class BackendAuthError extends BackendError { status?: number }
 export function verifyBackendRequest() {
   const request = getRequest();
   const origin = request.headers.get("origin");
@@ -32,7 +33,7 @@ export async function backendRequest(path: string, options: { method?: "GET" | "
   if (response.status === 401 || response.status === 403) {
     // The API answers a bad or unconfirmed sign-in with its own generic ProblemDetails; say that instead of blaming the session.
     const said = problemMessage(json);
-    throw new BackendAuthError(said ?? "SkyMate could not sign you in. Check your email and password, or confirm your email first.");
+    throw Object.assign(new BackendAuthError(said ?? "SkyMate could not sign you in. Check your email and password, or confirm your email first."), { status: response.status });
   }
   if (!response.ok) {
     const message = [400, 404, 409, 422].includes(response.status) ? problemMessage(json) : null;

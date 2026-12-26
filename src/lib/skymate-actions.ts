@@ -21,7 +21,8 @@ export const skyMateAction = z.discriminatedUnion("op", [
   z.object({ op: z.literal("logoutAll") }),
   z.object({ op: z.literal("changePassword"), currentPassword: pwd, newPassword: pwd, confirmPassword: pwd }),
   z.object({ op: z.literal("changeEmail"), newEmail: email, currentPassword: pwd }),
-  z.object({ op: z.literal("deleteAccount"), password: pwd }),
+  /** A password account confirms with its password; a Google-only account confirms with a Google ID token. */
+  z.object({ op: z.literal("deleteAccount"), password: pwd.optional(), googleIdToken: text(4096).optional() }),
   z.object({ op: z.literal("updateProfile"), firstName: text(100), lastName: text(100) }),
   z.object({ op: z.literal("setPhone"), phoneNumber: z.string().trim().regex(/^\+[1-9]\d{6,14}$/, "Use international format, e.g. +201001234567") }),
   z.object({ op: z.literal("removePhone") }),
@@ -58,7 +59,7 @@ export function routeFor(a: SkyMateAction): Route {
     case "logoutAll": return { path: "/auth/logout-all", method: "POST", auth: true };
     case "changePassword": return { path: "/auth/change-password", method: "POST", body: rest, auth: true };
     case "changeEmail": return { path: "/auth/email", method: "PUT", body: rest, auth: true };
-    case "deleteAccount": return { path: "/auth/account", method: "DELETE", body: rest, auth: true };
+    case "deleteAccount": return { path: "/auth/account", method: "DELETE", body: { password: a.password, googleIdToken: a.googleIdToken }, auth: true };
     case "updateProfile": return { path: "/users/me", method: "PUT", body: rest, auth: true };
     case "setPhone": return { path: "/users/me/phone-number", method: "PUT", body: rest, auth: true };
     case "removePhone": return { path: "/users/me/phone-number", method: "DELETE", auth: true };

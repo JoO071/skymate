@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Loader2, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowUpRight, Loader2, ThumbsDown, ThumbsUp } from "lucide-react";
+import { listAssistantSessions } from "@/lib/assistant-chat";
 import { dateOnly, loadConversations, loadMessages } from "@/lib/dashboard";
 import { t } from "@/lib/i18n";
 
@@ -13,12 +14,11 @@ function Conversations() {
   const chats = useQuery({ queryKey: ["dashboard", "conversations"], queryFn: loadConversations });
   const [openId, setOpenId] = useState<number | null>(null);
   const messages = useQuery({ queryKey: ["dashboard", "messages", openId], queryFn: () => loadMessages(openId as number), enabled: openId !== null });
+  // Chats started on the assistant page live on the AI team's service, not on the SkyMate API, so
+  // they are listed here as they are and open on that page. Nothing is copied or changed.
+  const assistant = useQuery({ queryKey: ["dashboard", "assistant-chats"], queryFn: listAssistantSessions, retry: false });
 
-  if (chats.isLoading) return <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t("Loading conversations…")}</p>;
-  if (chats.isError || !chats.data) return <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">{t("Could not read conversations from the SkyMate API.")}</p>;
-
-  const list = chats.data;
-  const title = (id: number, value?: string | null) => value?.trim() || `${t("Chat")} ${id}`;
+  const assistantChats = assistant.data ?? [];
 
   return (
     <div className="space-y-5">
@@ -27,15 +27,16 @@ function Conversations() {
           <h1 className="font-display text-2xl sm:text-3xl">{t("Conversations")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("GET /api/v1/conversations. Open one to read every message and the rating the user gave it.")}</p>
         </div>
-        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-teal">{list.length} {t("on this account")}</span>
+        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-teal">{chats.data ? chats.data.length : "…"} {t("on this account")}</span>
       </header>
 
-      {list.length === 0 ? (
-        <p className="rounded-3xl bg-card p-6 text-sm text-muted-foreground shadow-soft">{t("No conversations on this account yet.")}</p>
-      ) : (
+      {chats.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t("Loading conversations…")}</p>
+        : chats.isError || !chats.data ? <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">{t("Could not read conversations from the SkyMate API.")}</p>
+        : chats.data.length === 0 ? <p className="rounded-3xl bg-card p-6 text-sm text-muted-foreground shadow-soft">{t("No conversations on this account yet.")}</p>
+        : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
           <ul className="space-y-2">
-            {list.map((chat) => (
+            {chats.data.map((chat) => (
               <li key={chat.id}>
                 <button
                   type="button"
@@ -80,6 +81,38 @@ function Conversations() {
           </section>
         </div>
       )}
+
+      <section className="space-y-3 border-t border-border/70 pt-5">
+        <header className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl">{t("SkyMate AI assistant chats")}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t("Chats started on the assistant page. They live on the AI service, so they are listed here as they are and open on that page.")}</p>
+          </div>
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-teal">{assistantChats.length} {t("assistant chats")}</span>
+        </header>
+        {assistant.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t("Loading assistant chats…")}</p>
+          : assistant.isError ? <p className="text-sm text-muted-foreground">{t("Assistant chats could not be read in this browser. Open the assistant page to see them.")}</p>
+          : assistantChats.length === 0 ? <p className="rounded-3xl bg-card p-6 text-sm text-muted-foreground shadow-soft">{t("No assistant chats started in this browser yet.")}</p>
+          : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {assistantChats.map((chat) => (
+              <li key={chat.id}>
+                <Link to="/assistant/$threadId" params={{ threadId: chat.id }} className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-soft hover:bg-muted/60">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{chat.title?.trim() || t("Chat")}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{dateOnly(chat.updatedAt ?? chat.createdAt)}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-xs text-teal">{t("Open chat")}<ArrowUpRight className="h-4 w-4" /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
+}
+
+function title(id: number, value?: string | null) {
+  return value?.trim() || `${t("Chat")} ${id}`;
 }

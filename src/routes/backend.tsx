@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Loader2, Unplug, Trash2, Plus, Send, ThumbsUp, ThumbsDown } from "lucide-react";
@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/ui-bits";
 import { skyMateCall } from "@/lib/skymate-backend.functions";
 import type { SkyMateAction } from "@/lib/skymate-actions";
-import { t } from "@/lib/i18n";
+import { GoogleButton } from "@/components/GoogleButton";
+import { t, useLanguage } from "@/lib/i18n";
 
 export const Route = createFileRoute("/backend")({ head: () => ({ meta: [
   { title: t("SkyMate account — SkyMate") }, { name: "description", content: t("Your SkyMate account: profile, trips, preferences and security.") },
@@ -72,7 +73,23 @@ function SignedOut({ run, busy, onConnected, status }: { run: Run; busy: boolean
 
 function SignedIn({ account, run, busy, reload, status, onLeave }: { account: Account; run: Run; busy: boolean; reload: () => Promise<void>; status: ReactNode; onLeave: () => void }) {
   const u = account.user;
+  const { language } = useLanguage();
+  // One Google control per page: Google keeps a single callback, so the same button serves the
+  // "link Google" job and the "delete with Google" confirmation, whichever one is armed.
+  const [googleIntent, setGoogleIntent] = useState<"link" | "delete">("link");
+  const [googleError, setGoogleError] = useState("");
   const act = async (a: SkyMateAction, msg?: string) => { const r = await run(a, msg); if (r) await reload(); return r; };
+  const google = async (idToken: string) => {
+    setGoogleError("");
+    if (googleIntent === "delete") {
+      if (!window.confirm(t("Delete your SkyMate account permanently?"))) return;
+      const r = await run({ op: "deleteAccount", googleIdToken: idToken });
+      if (r) onLeave();
+      return;
+    }
+    const r = await run({ op: "googleLink", idToken }, "Google is linked to this account. You can now sign in with Google.");
+    if (r) setGoogleIntent("link");
+  };
   return <>
     <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-y py-4"><div className="min-w-0"><h2 className="truncate text-xl">{[u.firstName, u.lastName].filter(Boolean).join(" ") || t("SkyMate account")}</h2><p className="truncate text-sm text-muted-foreground">{u.email}{u.emailConfirmed === false && t(" · email not confirmed")}{account.roles.length > 0 && ` · ${account.roles.join(", ")}`}</p></div><Button variant="outline" disabled={busy} onClick={async () => { await run({ op: "logout" }); onLeave(); }}><Unplug />{t("Disconnect")}</Button></section>
     {status}
@@ -88,9 +105,26 @@ function SignedIn({ account, run, busy, reload, status, onLeave }: { account: Ac
       <TabsContent value="security" className="space-y-6 pt-4">
         <Section title={t("Change password")}><MiniForm busy={busy} submit="Change password" fields={[["currentPassword", t("Current password"), "password"], ["newPassword", t("New password"), "password"], ["confirmPassword", t("Confirm new password"), "password"]]} onSubmit={(v) => run({ op: "changePassword", currentPassword: v["currentPassword"] ?? "", newPassword: v["newPassword"] ?? "", confirmPassword: v["confirmPassword"] ?? "" }, "Password changed.")} /></Section>
         <Section title={t("Change email")}><MiniForm busy={busy} submit="Send confirmation" fields={[["newEmail", t("New email"), "email"], ["currentPassword", t("Current password"), "password"]]} onSubmit={(v) => run({ op: "changeEmail", newEmail: v["newEmail"] ?? "", currentPassword: v["currentPassword"] ?? "" }, "Check the new inbox for the confirmation code.")} />
-          <MiniForm busy={busy} submit="Confirm new email" fields={[["newEmail", t("New email"), "email"], ["token", t("Code from the email")]]} onSubmit={(v) => act({ op: "confirmEmailChange", userId: u.id ?? 0, newEmail: v["newEmail"] ?? "", token: v["token"] ?? "" }, "Email updated.")} /></Section>
+          <MiniForm busy={busy} submit="Confirm new email" fields={[["newEmail", t("New email"), "email"], ["token", t("Code from the email")]]} onSubmit={(v) => act({ op: "confirmEmailChange", userId: u.id ?? 0, newEmail: v["newEmail"] ?? "", token: v["token"] ?? "" }, "Email updated.")} />
+          <p className="text-sm text-muted-foreground">{t("The same confirmation has its own page, so the code can be typed there too.")} <Link to="/confirm-email-change" className="font-semibold text-teal hover:underline">{t("Open the confirmation page")}</Link></p></Section>
+        <Section title={t("Google sign-in")}>
+          {googleIntent === "link" ? <>
+            <p className="text-sm text-muted-foreground">{t("Link Google to this account so you can sign in with one tap next time. Your email and password keep working.")}</p>
+            <GoogleButton language={language} onToken={(token) => void google(token)} onError={(message) => setGoogleError(t(message))} />
+          </> : <p className="text-sm text-muted-foreground">{t("The deletion is waiting for your Google confirmation below.")}</p>}
+          {googleError && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{googleError}</p>}
+        </Section>
         <Section title={t("Sessions")}><Button variant="outline" disabled={busy} onClick={async () => { if (await run({ op: "logoutAll" })) onLeave(); }}><Unplug />{t("Sign out on all devices")}</Button></Section>
-        <Section title={t("Delete SkyMate account")}><p className="text-sm text-muted-foreground">{t("Permanently deletes the account and its server data. This device's journal stays.")}</p><MiniForm busy={busy} submit="Delete permanently" fields={[["password", t("Password to confirm"), "password"]]} onSubmit={async (v) => { if (!window.confirm("Delete your SkyMate mobile account permanently?")) return null; const r = await run({ op: "deleteAccount", password: v["password"] ?? "" }); if (r) onLeave(); return r; }} /></Section>
+        <Section title={t("Delete SkyMate account")}><p className="text-sm text-muted-foreground">{t("Permanently deletes the account and its server data. This device's journal stays.")}</p><MiniForm busy={busy} submit="Delete permanently" fields={[["password", t("Password to confirm"), "password"]]} onSubmit={async (v) => { if (!window.confirm(t("Delete your SkyMate account permanently?"))) return null; const r = await run({ op: "deleteAccount", password: v["password"] ?? "" }); if (r) onLeave(); return r; }} />
+          <div className="space-y-2 border-t pt-4">
+            <p className="text-sm text-muted-foreground">{t("No password on this account? If you created it with Google, confirm the deletion with Google instead.")}</p>
+            {googleIntent === "delete" ? <>
+              <p className="text-sm text-destructive">{t("Tap Continue with Google to delete the account. Nothing is deleted until you do.")}</p>
+              <GoogleButton language={language} onToken={(token) => void google(token)} onError={(message) => setGoogleError(t(message))} />
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => { setGoogleError(""); setGoogleIntent("link"); }}>{t("Cancel")}</Button>
+            </> : <Button type="button" variant="outline" disabled={busy} onClick={() => { setGoogleError(""); setGoogleIntent("delete"); }}><Trash2 />{t("Delete with Google instead")}</Button>}
+          </div>
+        </Section>
       </TabsContent>
     </Tabs>
   </>;

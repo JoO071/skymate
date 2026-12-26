@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { BookOpen, Compass, LayoutDashboard, LogOut, MessageSquare, Plane, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { skyMateCall } from "@/lib/skymate-backend.functions";
 import { endSession } from "@/lib/session";
 import { fullName } from "@/lib/dashboard";
 import { t } from "@/lib/i18n";
@@ -41,8 +40,9 @@ function DashboardShell() {
 
   if (!ready || !user) return <p className="p-8 text-sm text-muted-foreground">{t("Taking you to sign in…")}</p>;
 
+  // endSession already revokes the refresh token and clears the local session; calling logout here
+  // as well sent the same sign-out twice.
   const signOut = async () => {
-    try { await skyMateCall({ data: { op: "logout" } }); } catch { /* the session is cleared locally either way */ }
     await endSession();
     void navigate({ to: "/dashboard" });
   };

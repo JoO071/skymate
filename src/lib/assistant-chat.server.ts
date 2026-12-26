@@ -9,7 +9,8 @@ import { deleteCookie, getCookie, getRequest, setCookie } from "@tanstack/react-
  * HttpOnly cookie, and only shows those. This is isolation inside our interface; it is not access
  * control on the service itself, which has none.
  */
-const CHAT_BASE = "https://skymatechat.runasp.net/api/assistant";
+// SKYMATE_CHAT_BASE exists for the same reason as SKYMATE_API_BASE: a local run can point at a stand-in.
+const CHAT_BASE = process.env["SKYMATE_CHAT_BASE"] ?? "https://skymatechat.runasp.net/api/assistant";
 const OWNED_COOKIE = "skymate_chat_sessions";
 const OWNED_LIMIT = 50;
 const OWNED_DAYS = 30;
