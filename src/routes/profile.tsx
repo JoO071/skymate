@@ -48,7 +48,8 @@ function Profile() {
       <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end">
         <div className="-mt-12 grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-card bg-primary font-display text-4xl text-primary-foreground">{s.avatarKey ? <StoredPhoto photoKey={s.avatarKey} alt="Avatar" /> : (s.name.slice(0,1) || "S").toUpperCase()}</div>
         <div className="min-w-0 flex-1"><p className="truncate font-display text-2xl">{accountName ?? t(s.name || "Traveller")}</p>{s.bio && <p className="line-clamp-2 text-sm text-muted-foreground">{s.bio}</p>}</div>
-        <div className="flex gap-4 text-center">{[[t("Level"),a.level],["XP",a.xp],[t("Badges"),badges.filter((b) => b.unlocked).length]].map(([k,v]) => <div key={k}><p className="font-display text-xl text-primary">{v}</p><p className="text-xs text-muted-foreground">{k}</p></div>)}</div>
+        {/* Points and levels are gone; the badges earned stay. */}
+        <div className="flex gap-4 text-center">{[[t("Badges"),badges.filter((b) => b.unlocked).length]].map(([k,v]) => <div key={k}><p className="font-display text-xl text-primary">{v}</p><p className="text-xs text-muted-foreground">{k}</p></div>)}</div>
       </div>
     </section>
     <AccountDetails />

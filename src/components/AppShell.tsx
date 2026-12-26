@@ -101,6 +101,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (bareRoute(pathname)) return;
+    // The site opens on the login screen: a visitor with no session starts there, not on the
+    // country picker. Signed-in travellers still land on the home page.
+    if (ready && !user && pathname === "/") { void navigate({ to: "/auth", search: { next: "/" }, replace: true }); return; }
     if (!onboarded) {
       try {
         const raw = window.localStorage.getItem("travel-explorer:v1");
@@ -110,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         void navigate({ to: "/onboarding" });
       }
     }
-  }, [onboarded, pathname, navigate]);
+  }, [onboarded, pathname, navigate, ready, user]);
 
   if (bareRoute(pathname)) return <>{children}</>;
   const c = COUNTRIES.find((x) => x.code === country);

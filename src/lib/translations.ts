@@ -6,6 +6,9 @@
 export type Language = "en" | "ar";
 
 export const arabic: Record<string, string> = {
+  "Confirm current access, opening hours and prices locally.": "اتأكد من الدخول والمواعيد والأسعار محليًا.",
+  "Places explored": "أماكن زرتها",
+  "Featured places explored": "أماكن زرتها من المعالم",
   "Confirm your email": "أكد إيميلك",
   "We sent a confirmation email to": "بعتنا إيميل تأكيد على",
   ". Open the link in it, or paste the code from the email below.": ". افتح اللينك اللي فيه، أو الصق الكود اللي في الإيميل تحت.",

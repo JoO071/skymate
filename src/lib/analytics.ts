@@ -9,8 +9,7 @@ export function travelAnalytics(s: AppState) {
   const regions = new Set(places.map((p) => destinationById(p.destinationId)?.region).filter(Boolean));
   const photos = s.journal.reduce((n, j) => n + photoKeys(j).length, 0);
   const completed = s.trips.flatMap((t) => t.days.flatMap((d) => d.items)).filter((i) => i.completed).length;
-  const xp = places.length * 100 + s.journal.length * 40 + s.trips.length * 75 + s.foodTried.length * 25;
-  return { places, cities, countries, regions, photos, completed, xp, level: Math.floor(xp / 500) + 1, levelProgress: xp % 500 / 5 };
+  return { places, cities, countries, regions, photos, completed };
 }
 export function achievements(s: AppState) {
   const a = travelAnalytics(s);

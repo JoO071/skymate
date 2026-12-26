@@ -66,7 +66,7 @@ function Reset() {
     <div className="mb-6 flex justify-end"><AuthLanguagePicker language={language} onChange={setLanguage} hrefs={{ en: langHref("en"), ar: langHref("ar") }} /></div><SkyMateLogo /><p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-teal">{t("Account recovery")}</p><h1 className="mt-2 text-3xl">{t("Choose a new password")}</h1>
     {!ready ? <>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Open the reset link from your email to choose a new password. The link carries the code for your account.")}</p>
-      <Button asChild className="mt-6 h-12 w-full rounded-xl"><Link to="/reset-code">{t("I have a reset code")}</Link></Button>
+      <Button asChild className="mt-6 h-12 w-full rounded-xl"><Link to="/reset-code" search={{ email }}>{t("I have a reset code")}</Link></Button>
       <Button asChild variant="outline" className="mt-2 h-12 w-full rounded-xl"><Link to="/auth">{t("Back to log in")}</Link></Button>
     </> : <>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Use at least 12 characters. A unique phrase with numbers and symbols works best.")}</p>

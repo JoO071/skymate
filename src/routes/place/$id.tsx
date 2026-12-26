@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, Clock, Navigation, Star, Wallet, Lightbulb } from "lucide-react";
+import { ArrowLeft, Check, Clock, Compass, Landmark, Leaf, Lightbulb, Navigation, ShoppingBasket, Sparkles, Star, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { JournalEditor } from "@/components/JournalEditor";
 import { StoredPhoto } from "@/components/StoredPhoto";
@@ -32,6 +32,11 @@ export const Route = createFileRoute("/place/$id")({
   component: PlacePage,
 });
 
+/** One icon per category, drawn from the same icon set as the rest of the app so it renders everywhere. */
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  heritage: Landmark, nature: Leaf, food: UtensilsCrossed, market: ShoppingBasket, spiritual: Sparkles, experience: Compass,
+};
+
 function PlacePage() {
   const { p: builtin } = Route.useLoaderData();
   const { id } = Route.useParams();
@@ -50,20 +55,23 @@ function PlaceDetails({p}: {p:Place}) {
   const ownPhotos = entries.flatMap(photoKeys);
   const [shot, setShot] = useState(0);
   const cat = CATEGORIES.find((c) => c.id === p.category);
+  const CatIcon = cat ? CATEGORY_ICONS[cat.id] : undefined;
   const today = new Date().toISOString().slice(0, 10);
   if (!d) return <p>{t("Destination unavailable.")}</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 lg:pb-0">
       <Link to="/destination/$id" params={{ id: d.id }} className="inline-flex h-11 items-center gap-2 text-sm font-semibold text-teal"><ArrowLeft className="h-4 w-4" />{t(d.name)}</Link>
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
-            <motion.div key={shot} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }}>
-              {ownPhotos[shot] ? <StoredPhoto photoKey={ownPhotos[shot]} alt={t(p.name)} className="aspect-[4/3] w-full" /> : <Img src={p.image} alt={t(p.name)} gradient={d.gradient} className="aspect-[4/3] w-full" />}
-            </motion.div>
-            <SaveButton placeId={p.id} className="absolute right-4 top-4" />
-          </div>
+          {(ownPhotos.length > 0 || p.image) && (
+            <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
+              <motion.div key={shot} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }}>
+                {ownPhotos[shot] ? <StoredPhoto photoKey={ownPhotos[shot]} alt={t(p.name)} className="aspect-[4/3] w-full" /> : <Img src={p.image} alt={t(p.name)} gradient={d.gradient} className="aspect-[4/3] w-full" />}
+              </motion.div>
+              <SaveButton placeId={p.id} className="absolute right-4 top-4" />
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             {ownPhotos.map((key, i) => (
               <Button key={key} variant="ghost" onClick={() => setShot(i)} aria-label={`Show photo ${i + 1}`} className={cn("h-16 w-20 overflow-hidden rounded-lg p-0 ring-2 ring-offset-2 ring-offset-background", i === shot ? "ring-primary" : "ring-transparent")}>
@@ -74,7 +82,7 @@ function PlaceDetails({p}: {p:Place}) {
         </div>
         <div className="space-y-5 lg:col-span-2">
           <div>
-            <p className="text-sm font-semibold text-teal">{cat?.emoji} {cat?.label ? t(cat.label) : ""} · {t(d.name)}</p>
+            <p className="text-sm font-semibold text-teal">{CatIcon && <CatIcon className="me-1 inline h-4 w-4 align-[-3px]" aria-hidden />}{cat?.label ? t(cat.label) : ""} · {t(d.name)}</p>
             <h1 className="mt-1 text-4xl font-semibold">{t(p.name)}</h1>
             <p className="mt-3 text-muted-foreground">{t(p.description)}</p>
           </div>

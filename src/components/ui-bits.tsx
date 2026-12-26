@@ -20,6 +20,9 @@ export function Img({ src, alt, gradient, className, eager = false }: { src: str
     const image = imageRef.current;
     if (image?.complete) setStatus({ src, value: image.naturalWidth > 0 ? "ok" : "error" });
   }, [src]);
+  // A place with no photo of its own simply has no picture: the card carries its text, with no
+  // empty frame and no grey placeholder. Rendering nothing keeps that true in every layout.
+  if (!src) return null;
   return (
     <div className={cn("relative overflow-hidden bg-hero", className)} style={gradient ? { backgroundImage: gradient } : undefined}>
       {src && state !== "error" && (
@@ -90,10 +93,10 @@ export function PlaceCard({ p }: { p: Place }) {
   const visited = useApp((s) => Boolean(s.visits[p.id]));
   const d = destinationById(p.destinationId);
   return (
-    <motion.div variants={rise} whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} className="relative h-full">
+    <motion.div variants={rise} whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} className={p.image ? "relative h-full" : "relative self-start"}>
       <Link to="/place/$id" params={{ id: p.id }} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-soft hover:shadow-lift">
         <Img src={p.image} alt={p.name} gradient={d?.gradient} className="aspect-[4/3] w-full" />
-        <div className="flex flex-1 flex-col p-4">
+        <div className={p.image ? "flex flex-1 flex-col p-4" : "flex flex-1 flex-col px-4 pb-4 pt-14"}>
           <p className="mb-2 text-xs font-semibold text-primary">{t(CATEGORIES.find((category) => category.id === p.category)?.label ?? "Place")}</p>
           <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5" aria-hidden />{d ? t(d.name) : ""}

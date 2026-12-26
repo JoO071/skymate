@@ -5,7 +5,7 @@ import { ArrowRight, BookImage, Compass, Languages, Map, Plane, UtensilsCrossed,
 import { AnimatedNumber, DestinationCard, PlaceCard, Img, rise, stagger } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, DESTINATIONS, PLACES, destinationById, placeById, formatMoney } from "@/lib/data";
-import { photoKeys, travelAnalytics } from "@/lib/analytics";
+import { photoKeys } from "@/lib/analytics";
 import { StoredPhoto } from "@/components/StoredPhoto";
 import { actions, useApp } from "@/lib/store";
 import { t, useText } from "@/lib/i18n";
@@ -115,7 +115,6 @@ function Home() {
     journal,
     interests
   } = state;
-  const analytics = travelAnalytics(state);
   const [today, setToday] = useState("");
   useEffect(() => {
     setToday(new Date().toISOString().slice(0, 10));
@@ -196,19 +195,19 @@ function Home() {
             </div>}
         </motion.section>
         <motion.section variants={rise} className="rounded-3xl bg-primary p-6 text-primary-foreground shadow-soft lg:col-span-2">
-          <h2 className="text-2xl font-semibold">{t("Explorer level")} {analytics.level}</h2><p className="text-sm">{analytics.xp}{t(" XP · ")}{Math.round(analytics.levelProgress)}{t("% to next level")}</p>
+          <h2 className="text-2xl font-semibold">{t("Places explored")}</h2>
           <p className="mt-1 text-sm opacity-85">{visitedHere}{t(" of ")}{totalPlaces}{t(" featured places visited")}</p>
-          <div className="mt-6 h-3 overflow-hidden rounded-full bg-primary-foreground/20" role="progressbar" aria-label="Explorer level progress" aria-valuenow={analytics.levelProgress} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-6 h-3 overflow-hidden rounded-full bg-primary-foreground/20" role="progressbar" aria-label={t("Featured places explored")} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <motion.div initial={{
             width: 0
           }} animate={{
-            width: `${analytics.levelProgress}%`
+            width: `${pct}%`
           }} transition={{
             duration: 1.2,
             ease: "easeOut"
           }} className="h-full rounded-full bg-sun" />
           </div>
-          <p className="mt-3 font-display text-5xl font-semibold"><AnimatedNumber value={analytics.levelProgress} />%</p><p className="mt-1 text-xs opacity-85">{pct}{t("% of featured places explored")}</p>
+          <p className="mt-3 font-display text-5xl font-semibold"><AnimatedNumber value={pct} />%</p><p className="mt-1 text-xs opacity-85">{t("% of featured places explored")}</p>
         </motion.section>
       </div>
 
