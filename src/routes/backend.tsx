@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui-bits";
 import { skyMateCall } from "@/lib/skymate-backend.functions";
 import type { SkyMateAction } from "@/lib/skymate-actions";
 import { GoogleButton } from "@/components/GoogleButton";
+import { formatUsd, toUsd } from "@/lib/data";
 import { t, useLanguage } from "@/lib/i18n";
 
 export const Route = createFileRoute("/backend")({ head: () => ({ meta: [
@@ -171,5 +172,5 @@ function Conversations({ run, busy }: { run: Run; busy: boolean }) {
 function Trips({ trips, run }: { trips: Trip[]; run: Run }) {
   const [detail, setDetail] = useState<Trip | null>(null);
   if (!trips.length) return <p className="text-sm text-muted-foreground">{t("No trips in this SkyMate account yet. Trips are created in the mobile app.")}</p>;
-  return <div className="space-y-2">{trips.map((trip) => <button key={trip.id} type="button" className="block w-full rounded-xl border p-3 text-left hover:bg-muted" onClick={async () => { const r = await run({ op: "trip", id: trip.id }); if (r) setDetail(r.data as Trip); }}><h3 className="text-lg">{trip.destination}</h3><p className="text-sm text-muted-foreground">{trip.startDate?.slice(0, 10)} · {trip.daysNumber}{t("days ·")} {trip.travellersCount ?? 1}{t("travellers ·")} {trip.budget} {trip.currency} · {trip.pace}</p>{detail?.id === trip.id && <p className="mt-2 text-xs">{t("Trip #")}{detail.id}{t("loaded from SkyMate · pace")} {detail.pace ?? "not set"}</p>}</button>)}</div>;
+  return <div className="space-y-2">{trips.map((trip) => <button key={trip.id} type="button" className="block w-full rounded-xl border p-3 text-left hover:bg-muted" onClick={async () => { const r = await run({ op: "trip", id: trip.id }); if (r) setDetail(r.data as Trip); }}><h3 className="text-lg">{trip.destination}</h3><p className="text-sm text-muted-foreground">{trip.startDate?.slice(0, 10)} · {trip.daysNumber}{t("days ·")} {trip.travellersCount ?? 1}{t("travellers ·")} {formatUsd(toUsd(trip.budget ?? 0, trip.currency))} · {trip.pace}</p>{detail?.id === trip.id && <p className="mt-2 text-xs">{t("Trip #")}{detail.id}{t("loaded from SkyMate · pace")} {detail.pace ?? "not set"}</p>}</button>)}</div>;
 }

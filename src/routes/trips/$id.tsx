@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Plus, Trash2, CalendarPlus, Plane, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Trash2, CalendarPlus, Plane, ArrowUp, ArrowDown } from "lucide-react";
 import { EmptyState, Img } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { DISHES, CATEGORIES, destinationById, formatMoney, placesFor, placeById } from "@/lib/data";
+import { DISHES, CATEGORIES, destinationById, formatMoney, formatUsd, placesFor, placeById, usdFor } from "@/lib/data";
 import { actions, useApp } from "@/lib/store";
 import { HEALTH_NOTE_MAX, budgetSplit, moveStop, activityCostPerPerson, estimateGroupTotal, estimatePerPerson, type Trip } from "@/lib/trip";
 import { t } from "@/lib/i18n";
@@ -34,7 +34,8 @@ function TripPage() {
   const save = (t: Trip) => actions.saveTrip(t);
   const setDays = (days: Trip["days"]) => save({ ...trip, days });
   const perPerson = estimatePerPerson(trip, d.dailyBudget);
-  const over = perPerson > trip.budgetPerPerson;
+  // The budget is kept in dollars; the estimate is in the destination's currency until it is shown.
+  const over = usdFor(perPerson, d.id) > trip.budgetPerPerson;
   const suggestions = placesFor(d.id);
   const split = budgetSplit(trip, d.dailyBudget);
   const partialEstimate = d.dailyBudget === 0 || trip.days.some((day) => day.items.some((item) => item.placeId && placeById(item.placeId)?.guideOnly && item.cost === 0));
@@ -53,7 +54,7 @@ function TripPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-3xl bg-card p-5 shadow-soft"><p className="text-sm text-muted-foreground">{t("Activities / person")}</p><p className="font-display text-2xl">{formatMoney(activityCostPerPerson(trip), d.id)}</p></div>
-        <div className="rounded-3xl bg-card p-5 shadow-soft"><p className="text-sm text-muted-foreground">{partialEstimate ? t("Known costs / person") : `${t("Estimated / person (incl.")} ${formatMoney(d.dailyBudget, d.id)}${t("/day)")}`}</p><p className={`font-display text-2xl ${over ? "text-destructive" : "text-primary"}`}>{formatMoney(perPerson, d.id)}</p><p className="text-xs text-muted-foreground">{t("Budget")} {formatMoney(trip.budgetPerPerson, d.id)}{over ? t(" — over") : partialEstimate ? t(" — incomplete estimate") : t(" — on track")}</p></div>
+        <div className="rounded-3xl bg-card p-5 shadow-soft"><p className="text-sm text-muted-foreground">{partialEstimate ? t("Known costs / person") : `${t("Estimated / person (incl.")} ${formatMoney(d.dailyBudget, d.id)}${t("/day)")}`}</p><p className={`font-display text-2xl ${over ? "text-destructive" : "text-primary"}`}>{formatMoney(perPerson, d.id)}</p><p className="text-xs text-muted-foreground">{t("Budget")} {formatUsd(trip.budgetPerPerson)}{over ? t(" — over") : partialEstimate ? t(" — incomplete estimate") : t(" — on track")}</p></div>
         <div className="rounded-3xl bg-primary p-5 text-primary-foreground shadow-soft"><p className="text-sm opacity-85">{t("Group total")}</p><p className="font-display text-2xl">{formatMoney(estimateGroupTotal(trip, d.dailyBudget), d.id)}</p></div>
       </div>
       {partialEstimate && <p className="text-sm text-muted-foreground">{t("Some activity prices or daily living costs are not listed. Totals include known costs only.")}</p>}
@@ -63,7 +64,7 @@ function TripPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-sm">{t("Start date")}<Input aria-label={t("Trip start date")} type="date" value={trip.startDate} onChange={(e) => save({...trip,startDate:e.target.value})} /></label>
           <label className="text-sm">{t("Travellers")}<Input aria-label={t("Trip travellers")} type="number" min={1} max={12} value={trip.travelers} onChange={(e) => save({...trip,travelers:Math.max(1,Math.min(12,Number(e.target.value)||1))})} /></label>
-          <label className="text-sm">{t("Budget per person")}<Input aria-label={t("Trip budget")} type="number" min={0} value={trip.budgetPerPerson} onChange={(e) => save({...trip,budgetPerPerson:Math.max(0,Number(e.target.value)||0)})} /></label>
+          <label className="text-sm">{t("Budget per person")} ($)<Input aria-label={t("Trip budget")} type="number" min={0} step={10} value={trip.budgetPerPerson} onChange={(e) => save({...trip,budgetPerPerson:Math.max(0,Number(e.target.value)||0), currency:"USD"})} /></label>
         </div>
         <label className="block text-sm">{t("Pace")}<select aria-label={t("Trip pace")} value={trip.pace ?? "balanced"} onChange={(e) => save({...trip,pace:e.target.value as "relaxed" | "balanced" | "busy"})} className="ml-3 h-11 rounded-full border bg-card px-3"><option value="relaxed">{t("Relaxed")}</option><option value="balanced">{t("Balanced")}</option><option value="busy">{t("Busy")}</option></select></label>
         <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Button key={c.id} variant={(trip.interests ?? []).includes(c.id) ? "default" : "outline"} aria-pressed={(trip.interests ?? []).includes(c.id)} onClick={() => save({...trip,interests:(trip.interests ?? []).includes(c.id) ? (trip.interests ?? []).filter((x) => x !== c.id) : [...(trip.interests ?? []),c.id]})}>{c.label}</Button>)}</div>
@@ -119,6 +120,14 @@ function TripPage() {
         </AnimatePresence>
         <Button variant="sun" onClick={() => setDays([...trip.days, { id: nid(), items: [] }])}><CalendarPlus />{t("Add day")}</Button>
       </div>
+      {/* The way on from here, so nobody has to scroll back to the top to leave the plan. */}
+      <section className="flex flex-col gap-3 rounded-3xl bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-display text-xl">{t("Happy with the price?")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Everything on this plan is saved on this device. Continue when the cost looks right.")}</p>
+        </div>
+        <Button asChild size="lg" className="w-full shrink-0 sm:w-auto"><Link to="/trips">{t("Continue")}<ArrowRight /></Link></Button>
+      </section>
     </div>
   );
 }

@@ -63,6 +63,10 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [failedEmail, setFailedEmail] = useState("");
   const [resent, setResent] = useState(false);
+  // The address waiting for its confirmation code, and the code or link the traveller pastes here.
+  const [pendingConfirm, setPendingConfirm] = useState("");
+  const [confirmCode, setConfirmCode] = useState("");
+  const [confirmBusy, setConfirmBusy] = useState(false);
   // A sign-up or reset failure used to reach the visitor only as a toast that disappears after a
   // few seconds; the API's own message now stays on the form until they change something.
   const [formError, setFormError] = useState("");
@@ -110,8 +114,8 @@ function AuthPage() {
           toast.success(t("Your account is ready. Welcome to SkyMate."));
           if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
         } else {
-          toast.success(t("Your account is created. Confirm it from your email, then log in."));
-          changeMode("in");
+          toast.success(t("Your account is created. Confirm your email, then log in."));
+          setPendingConfirm(email.trim());
         }
       } else {
         const result = await call({ data: { op: "login", email: email.trim(), password, remember } });
@@ -145,6 +149,50 @@ function AuthPage() {
     } finally { setGoogleBusy(false); }
   };
   googleCredential.current = (credential) => void handleGoogleCredential(credential);
+
+  /** The API emails a link with the code inside it, so a pasted link is accepted as well as the code. */
+  const readConfirmation = (raw: string) => {
+    const value = raw.trim();
+    const email = /[?&#]email=([^&\s]+)/.exec(value)?.[1];
+    const token = /[?&#]token=([^&\s]+)/.exec(value)?.[1];
+    return { email: email ? decodeURIComponent(email) : pendingConfirm, token: token ? decodeURIComponent(token) : value };
+  };
+
+  const confirmEmailNow = async () => {
+    if (!confirmCode.trim() || !pendingConfirm) return;
+    setConfirmBusy(true);
+    setFormError("");
+    try {
+      const parsed = readConfirmation(confirmCode);
+      const result = await call({ data: { op: "confirmEmail", email: parsed.email, token: parsed.token } });
+      if (!result.ok) throw new Error(result.error);
+      // Confirmed: sign in with the password still on the form so nobody has to type it twice.
+      if (password) {
+        const signedIn = await call({ data: { op: "login", email: parsed.email, password, remember } });
+        if (signedIn.ok && signedIn.data && signedIn.data !== "null") {
+          setSession({ user: JSON.parse(signedIn.data) as SessionUser });
+          toast.success(t("Email confirmed. Welcome to SkyMate."));
+          if (next !== "/") window.location.assign(next); else void navigate({ to: "/" });
+          return;
+        }
+      }
+      toast.success(t("Email confirmed. You can log in now."));
+      setEmail(parsed.email);
+      setPendingConfirm("");
+      setConfirmCode("");
+      changeMode("in");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : t("That code did not work. Ask for a new email and try again."));
+    } finally { setConfirmBusy(false); }
+  };
+
+  const resendConfirmation = async (address: string) => {
+    setBusy(true);
+    try {
+      const r = await call({ data: { op: "resendConfirmation", email: address } });
+      if (r.ok) { setResent(true); toast.success(t("If that account exists, a new confirmation email is on its way.")); }
+    } finally { setBusy(false); }
+  };
 
   useEffect(() => {
     if (!googleId) return;
@@ -196,13 +244,28 @@ function AuthPage() {
       <div className="flex flex-wrap items-center justify-between gap-3"><AuthLanguagePicker language={language} onChange={setLanguage} hrefs={{ en: langHref("en"), ar: langHref("ar") }} /><Link to="/" className="ms-auto inline-flex h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{t('Back to exploring')}</Link></div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
         <Link to="/" aria-label="SkyMate home" className="mb-8 inline-flex lg:hidden"><SkyMateLogo /></Link>
-        <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{t('Your next chapter')}</p><h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{subtitle}</p></div>
+        {!pendingConfirm && <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{t('Your next chapter')}</p><h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{subtitle}</p></div>}
         {googleId && <div className="mb-6">
           <div ref={googleSlot} data-testid="google-button" className="flex min-h-12 w-full items-center justify-center overflow-hidden" />
           {googleBusy && <p role="status" className="mt-2 text-xs text-muted-foreground">{t("Signing you in with Google…")}</p>}
           {googleError && <div role="alert" className="mt-3 rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{googleError}</p><Button type="button" variant="ghost" size="sm" className="mt-2 px-0 text-teal" onClick={() => { setGoogleError(""); setGoogleAttempt((value) => value + 1); }}>{t("Try again")}</Button></div>}
         </div>}
-        <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
+        {pendingConfirm ? <section className="space-y-4 rounded-2xl border bg-card p-5">
+          <div>
+            <h2 className="text-2xl font-semibold">{t("Confirm your email")}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("We sent a confirmation email to")} <b dir="ltr" className="break-all">{pendingConfirm}</b>{t(". Open the link in it, or paste the code from the email below.")}</p>
+          </div>
+          <Field label={t("Confirmation code")} error={undefined}>
+            <Input dir="ltr" autoComplete="one-time-code" aria-label={t("Confirmation code")} placeholder={t("Code or link from the email")} value={confirmCode} onChange={(e) => setConfirmCode(e.target.value)} className="h-12 rounded-xl bg-card px-4" />
+          </Field>
+          {formError && <div role="alert" className="rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{formError}</p></div>}
+          <Button type="button" size="lg" disabled={confirmBusy || !confirmCode.trim()} onClick={() => void confirmEmailNow()} className="h-13 w-full rounded-xl">{confirmBusy ? <Loader2 className="animate-spin" /> : <Check />}{confirmBusy ? t("Please wait…") : t("Confirm email")}</Button>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <button type="button" disabled={busy || resent} className="min-h-11 font-semibold text-teal underline disabled:opacity-60" onClick={() => void resendConfirmation(pendingConfirm)}>{resent ? t("Confirmation sent") : t("Send the email again")}</button>
+            <button type="button" className="min-h-11 font-semibold text-teal underline" onClick={() => { setPendingConfirm(""); setConfirmCode(""); setFormError(""); setResent(false); changeMode("in"); }}>{t("Back to log in")}</button>
+          </div>
+          <p className="text-xs leading-5 text-muted-foreground">{t("Nothing arrived? Check the spam folder, and make sure the address above is the one you typed.")}</p>
+        </section> : <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
           {mode === "up" && <Field label={t("Full name")} error={errors.fullName}><Input autoComplete="name" aria-label={t("Full name")} aria-invalid={Boolean(errors.fullName)} placeholder={t("Enter your name")} value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>}
           <Field label={t("Email address")} error={errors.email}><Input dir="ltr" type="email" inputMode="email" autoComplete="email" aria-label={t("Email address")} aria-invalid={Boolean(errors.email)} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 rounded-xl bg-card px-4" /></Field>
           {mode !== "forgot" && <Field label={t("Password")} error={errors.password}><div className="relative"><Input type={showPassword ? "text" : "password"} autoComplete={mode === "up" ? "new-password" : "current-password"} aria-label={t("Password")} aria-invalid={Boolean(errors.password)} placeholder={mode === "up" ? t("At least 12 characters") : t("Your password")} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 rounded-xl bg-card px-4 pe-12" /><Button type="button" size="icon" variant="ghost" aria-label={showPassword ? t("Hide password") : t("Show password")} onClick={() => setShowPassword((value) => !value)} className="absolute end-1 top-1 h-10 w-10">{showPassword ? <EyeOff /> : <Eye />}</Button></div></Field>}
@@ -212,14 +275,17 @@ function AuthPage() {
           </>}
           {mode === "in" && failedEmail && <div role="status" className="rounded-xl bg-secondary p-3 text-sm">
             <p>{t("Could not sign in. If the account is new, confirm it from the email we sent, or send the confirmation again.")}</p>
-            <button type="button" disabled={busy || resent} className="mt-2 min-h-11 font-semibold text-teal underline disabled:opacity-60" onClick={async () => { setBusy(true); try { const r = await call({ data: { op: "resendConfirmation", email: failedEmail } }); if (r.ok) { setResent(true); toast.success(t("If that account exists, a new confirmation email is on its way.")); } } finally { setBusy(false); } }}>{resent ? t("Confirmation sent") : t("Send the confirmation email again")}</button>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <button type="button" disabled={busy || resent} className="min-h-11 font-semibold text-teal underline disabled:opacity-60" onClick={() => void resendConfirmation(failedEmail)}>{resent ? t("Confirmation sent") : t("Send the confirmation email again")}</button>
+              <button type="button" className="min-h-11 font-semibold text-teal underline" onClick={() => { setPendingConfirm(failedEmail); setFormError(""); }}>{t("I have the confirmation code")}</button>
+            </div>
           </div>}
           {mode === "in" && <div className="flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />{t('Keep me signed in')}</label><button type="button" onClick={() => changeMode("forgot")} className="min-h-11 text-sm font-semibold text-teal hover:underline">{t('Forgot password?')}</button></div>}
           {mode === "up" && <div><label className="flex cursor-pointer items-start gap-3 text-sm leading-6"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" /><span>{t('I agree to the ')}<Link to="/terms" className="font-semibold text-teal underline">{t('Terms')}</Link>{t(' and ')}<Link to="/privacy" className="font-semibold text-teal underline">{t('Privacy Policy')}</Link>{t(".")}</span></label>{errors.terms && <p role="alert" className="mt-1 text-xs text-destructive">{authErrorText(errors.terms, language)}</p>}<p className="mt-2 pl-7 text-xs leading-5 text-muted-foreground">{t('Your travel journal stays on your device. Account conversations are private to you.')}</p></div>}
           {mode === "up" && <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-primary" />{t('Keep me signed in on this device')}</label>}
           {mode !== "in" && formError && <div role="alert" className="rounded-xl bg-secondary p-3 text-sm"><p className="text-destructive">{formError}</p></div>}
           <Button type="submit" size="lg" disabled={busy} className="h-13 w-full rounded-xl">{busy ? <Loader2 className="animate-spin" /> : mode === "up" ? <Check /> : <LockKeyhole />}{busy ? t("Please wait…") : mode === "up" ? t("Create my account") : mode === "forgot" ? t("Send reset link") : t("Log in to SkyMate")}</Button>
-        </form>
+        </form>}
         <div className="mt-6 text-center text-sm text-muted-foreground">{mode === "in" ? <>{t('New to SkyMate? ')}<button type="button" className="min-h-11 font-bold text-teal hover:underline" onClick={() => changeMode("up")}>{t('Create an account')}</button></> : mode === "up" ? <>{t('Already have an account? ')}<button type="button" className="min-h-11 font-bold text-teal hover:underline" onClick={() => changeMode("in")}>{t('Log in')}</button></> : <span className="inline-flex flex-wrap items-center justify-center gap-x-3"><button type="button" className="min-h-11 font-bold text-teal hover:underline" onClick={() => changeMode("in")}>{t('Back to log in')}</button><Link to="/reset-code" className="min-h-11 font-semibold text-teal hover:underline">{t('I have a reset code')}</Link></span>}</div>
       </div>
       <p className="text-center text-xs text-muted-foreground">{t('By continuing, you agree to thoughtful, safe travel. ')}<Link to="/privacy" className="underline">{t('How we protect your data')}</Link></p>

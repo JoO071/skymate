@@ -21,7 +21,14 @@ export const Route = createFileRoute("/confirm-email")({
 
 function ConfirmEmail() {
   const call = useServerFn(skyMateCall);
-  const { email = "", token = "" } = Route.useSearch();
+  const search = Route.useSearch();
+  // The API's email link carries the code in the URL fragment, which the router never sees.
+  const [{ email, token }] = useState(() => {
+    if (search.email && search.token) return { email: search.email, token: search.token };
+    if (typeof window === "undefined") return { email: search.email ?? "", token: search.token ?? "" };
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    return { email: search.email || hash.get("email") || "", token: search.token || hash.get("token") || "" };
+  });
   const [state, setState] = useState<"waiting" | "ok" | "error">("waiting");
   const [message, setMessage] = useState("");
   useEffect(() => {

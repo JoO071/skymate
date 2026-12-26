@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Minus, Plus, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CATEGORIES, COUNTRIES, DESTINATIONS, destinationById, formatMoney, placeById } from "@/lib/data";
+import { CATEGORIES, COUNTRIES, DESTINATIONS, destinationById, formatMoney, placeById, usdFor } from "@/lib/data";
 import { actions, uid } from "@/lib/store";
 import { HEALTH_NOTE_MAX, budgetSplit, estimatePerPerson, suggestItinerary } from "@/lib/trip";
 import { t } from "@/lib/i18n";
@@ -35,6 +35,12 @@ function Stepper({ label, value, set, min, max }: { label: string; value: number
   );
 }
 
+/** A sensible dollar budget to start from: the destination's daily living cost in dollars, plus a fifth. */
+const defaultBudget = (destinationId: string, dayCount: number) => {
+  const daily = usdFor(destinationById(destinationId)?.dailyBudget ?? 0, destinationId);
+  return Math.max(50, Math.round((daily * Math.max(1, dayCount) * 1.2) / 10) * 10);
+};
+
 function NewTrip() {
   const search = Route.useSearch();
   const navigate = useNavigate();
@@ -42,13 +48,16 @@ function NewTrip() {
   const [start, setStart] = useState(() => new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10));
   const [days, setDays] = useState(3);
   const [travelers, setTravelers] = useState(2);
-  const [budget, setBudget] = useState(15000);
+  const [budget, setBudget] = useState(() => defaultBudget(dest, days));
+  const [budgetEdited, setBudgetEdited] = useState(false);
   const [title, setTitle] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [pace, setPace] = useState<"relaxed" | "balanced" | "busy">("balanced");
   const [requests, setRequests] = useState("");
   const [health, setHealth] = useState("");
   const d = destinationById(dest);
+  // The suggested budget follows the destination and the trip length until the traveller types their own.
+  useEffect(() => { if (!budgetEdited) setBudget(defaultBudget(dest, days)); }, [dest, days, budgetEdited]);
   if (!d) return null;
   const preview = suggestItinerary(dest, days, interests, pace);
   const estimate = estimatePerPerson({ days: preview }, d.dailyBudget);
@@ -60,7 +69,7 @@ function NewTrip() {
       <form className="space-y-6 rounded-3xl bg-card p-6 shadow-soft" onSubmit={(e) => {
         e.preventDefault();
         const id = uid();
-        actions.saveTrip({ id, title: title.trim() || `${t(d.name)} getaway`, destinationId: dest, startDate: start, travelers, budgetPerPerson: budget, days: preview, interests, pace, requests, health });
+        actions.saveTrip({ id, title: title.trim() || `${t(d.name)} getaway`, destinationId: dest, startDate: start, travelers, budgetPerPerson: budget, currency: "USD", days: preview, interests, pace, requests, health });
         void navigate({ to: "/trips/$id", params: { id } });
       }}>
         <fieldset>
@@ -73,8 +82,8 @@ function NewTrip() {
           <Stepper label={t("Days")} value={days} set={setDays} min={1} max={10} />
           <Stepper label={t("Travellers")} value={travelers} set={setTravelers} min={1} max={12} />
         </div>
-        <label className="block text-sm font-medium">{t("Budget per person (")}{d.id && formatMoney(0, d.id).replace("0", "")})
-          <Input type="number" min={0} step={500} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="mt-2 h-11 rounded-full" />
+        <label className="block text-sm font-medium">{t("Budget per person (")}$)
+          <Input type="number" min={0} step={10} value={budget} onChange={(e) => { setBudgetEdited(true); setBudget(Math.max(0, Number(e.target.value) || 0)); }} className="mt-2 h-11 rounded-full" />
         </label>
         <div className="flex flex-wrap gap-2">{CATEGORIES.map((c) => <Button type="button" key={c.id} aria-pressed={interests.includes(c.id)} variant={interests.includes(c.id) ? "default" : "outline"} onClick={() => setInterests(interests.includes(c.id) ? interests.filter((x) => x !== c.id) : [...interests,c.id])}>{c.label}</Button>)}</div>
         <label className="block text-sm">{t("Pace")}<select aria-label={t("Pace")} value={pace} onChange={(e) => setPace(e.target.value as typeof pace)} className="ml-3 h-11 rounded-full border bg-card px-3"><option value="relaxed">{t("Relaxed")}</option><option value="balanced">{t("Balanced")}</option><option value="busy">{t("Busy")}</option></select></label>
@@ -85,7 +94,7 @@ function NewTrip() {
         </label>
         <div className="rounded-2xl bg-muted p-4 text-sm">
           <p className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-sun" />{t("We'll suggest")} {preview.reduce((s, x) => s + x.items.length, 0)}{t("stops across")} {days}{t("days")}</p>
-          <p className="mt-1 text-muted-foreground">{partialEstimate ? t("Known costs only:") : t("Estimated")} {formatMoney(estimate, dest)}{t("per person ·")} {formatMoney(estimate * travelers, dest)}{t("for the group")} {estimate > budget && <span className="font-semibold text-destructive">{t("— over budget")}</span>}</p>
+          <p className="mt-1 text-muted-foreground">{partialEstimate ? t("Known costs only:") : t("Estimated")} {formatMoney(estimate, dest)}{t("per person ·")} {formatMoney(estimate * travelers, dest)}{t("for the group")} {usdFor(estimate, dest) > budget && <span className="font-semibold text-destructive">{t("— over budget")}</span>}</p>
           {partialEstimate && <p className="mt-2 text-sm text-muted-foreground">{t("Some prices and daily living costs are not listed. This is not a complete trip budget.")}</p>}
         </div>
         <section><h2 className="mb-3 text-xl font-semibold">{t("Day-by-day itinerary preview")}</h2>

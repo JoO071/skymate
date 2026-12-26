@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import type { CountryCode, Place } from "./data";
+import { usdFor, type CountryCode, type Place } from "./data";
 import type { Trip } from "./trip";
 import { savePhrase, type SavedPhrase } from "./phrasebook";
 
@@ -43,14 +43,22 @@ let state: AppState = DEFAULT_STATE;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function load() {
-  if (loaded || typeof window === "undefined") return;
+/**
+ * Trips saved before the site moved to dollars keep their budget in the destination's own currency.
+ * Turn that number into dollars once, so an old trip does not read as "$15,000".
+ */
+function migrateTrips(trips: Trip[] | undefined): Trip[] {
+  if (!Array.isArray(trips)) return [];
+  return trips.map((trip) => (trip.currency === "USD" ? trip : { ...trip, budgetPerPerson: Math.round(usdFor(trip.budgetPerPerson ?? 0, trip.destinationId)), currency: "USD" as const }));
+}
+
+function load() {  if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const old = JSON.parse(raw) as Partial<AppState>;
-      state = { ...DEFAULT_STATE, ...old, privacy: { ...DEFAULT_STATE.privacy, ...old.privacy }, notifications: { ...DEFAULT_STATE.notifications, ...old.notifications } };
+      state = { ...DEFAULT_STATE, ...old, privacy: { ...DEFAULT_STATE.privacy, ...old.privacy }, notifications: { ...DEFAULT_STATE.notifications, ...old.notifications }, trips: migrateTrips(old.trips) };
     }
   } catch { /* corrupted storage falls back to defaults */ }
 }

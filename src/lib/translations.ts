@@ -6,6 +6,21 @@
 export type Language = "en" | "ar";
 
 export const arabic: Record<string, string> = {
+  "Confirm your email": "أكد إيميلك",
+  "We sent a confirmation email to": "بعتنا إيميل تأكيد على",
+  ". Open the link in it, or paste the code from the email below.": ". افتح اللينك اللي فيه، أو الصق الكود اللي في الإيميل تحت.",
+  "Confirmation code": "كود التأكيد",
+  "Code or link from the email": "الكود أو اللينك اللي في الإيميل",
+  "Send the email again": "ابعت الإيميل تاني",
+  "I have the confirmation code": "معايا كود التأكيد",
+  "Nothing arrived? Check the spam folder, and make sure the address above is the one you typed.": "مفيش إيميل وصل؟ شوف مجلد السبام، وتأكد إن العنوان اللي فوق هو اللي كتبته.",
+  "Email confirmed. Welcome to SkyMate.": "الإيميل اتأكد. أهلًا بيك في SkyMate.",
+  "Email confirmed. You can log in now.": "الإيميل اتأكد. تقدر تسجل دخول دلوقتي.",
+  "That code did not work. Ask for a new email and try again.": "الكود ده مش شغال. اطلب إيميل جديد وجرب تاني.",
+  "Your account is created. Confirm your email, then log in.": "حسابك اتعمل. أكد إيميلك وبعدها سجّل دخول.",
+  "Happy with the price?": "السعر مناسب؟",
+  "Everything on this plan is saved on this device. Continue when the cost looks right.": "كل حاجة في الخطة محفوظة على الجهاز ده. كمّل لما السعر يبقى مناسب.",
+  "Continue": "كمّل",
   "Dashboard": "لوحة التحكم",
   "Taking you to sign in…": "بنوديك لتسجيل الدخول…",
   "Admin dashboard": "لوحة التحكم",

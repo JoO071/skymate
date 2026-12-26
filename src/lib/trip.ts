@@ -5,6 +5,8 @@ export interface TripDay { id: string; items: ItineraryItem[] }
 export interface Trip {
   id: string; title: string; destinationId: string; startDate: string; travelers: number;
   budgetPerPerson: number; days: TripDay[];
+  /** "USD" on trips made after every price moved to dollars; missing on older trips saved in the destination's currency. */
+  currency?: "USD";
   interests?: string[]; pace?: "relaxed" | "balanced" | "busy"; requests?: string;
   /** Optional free text: allergies, medication, mobility needs. Missing on trips saved before it existed. */
   health?: string;

@@ -51,7 +51,8 @@ function ThreadView({ id }: { id: string | null }) {
   const [ratings, setRatings] = useState<Record<string, boolean>>({});
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { box.current?.focus(); }, [pending]);
+  // On a phone, focusing the box again after every send reopens the keyboard and shoves the page around.
+  useEffect(() => { if (window.matchMedia("(min-width: 1024px)").matches) box.current?.focus(); }, [pending]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.data, pending]);
 
   const submit = async (value: string) => {
@@ -92,8 +93,8 @@ function ThreadView({ id }: { id: string | null }) {
 
   const list = messages.data ?? [];
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:h-[calc(100dvh-12rem)] lg:min-h-[420px]">
-      <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6" aria-live="polite">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:h-[calc(100dvh-12rem)] lg:min-h-[420px]">
+      <div className="space-y-4 p-4 sm:p-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain" aria-live="polite">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         {id !== null && messages.isLoading && <p className="text-muted-foreground">{t("Loading conversation…")}</p>}
         {messages.isError && <p className="text-destructive">{messages.error instanceof Error ? messages.error.message : t("Couldn't load this conversation.")}</p>}
@@ -140,7 +141,7 @@ function ThreadView({ id }: { id: string | null }) {
         <div ref={end} />
         </div>
       </div>
-      <form className="mx-auto flex w-full max-w-3xl items-end gap-2 border-t p-3" onSubmit={(e) => { e.preventDefault(); void submit(text); }}>
+      <form className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto flex w-full max-w-3xl items-end gap-2 border-t bg-card p-3 lg:static lg:bottom-auto" onSubmit={(e) => { e.preventDefault(); void submit(text); }}>
         <textarea
           ref={box}
           aria-label={t("Message")}
@@ -150,7 +151,7 @@ function ThreadView({ id }: { id: string | null }) {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(text); } }}
           placeholder={t("Ask about prices, routes, visas…")}
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border bg-background px-4 py-2.5 text-sm"
+          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border bg-background px-4 py-2.5 text-sm scroll-mt-24"
         />
         <Button type="submit" size="icon" aria-label={t("Send")} disabled={!text.trim() || Boolean(pending)} className="h-11 w-11 shrink-0"><Send /></Button>
       </form>

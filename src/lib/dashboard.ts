@@ -1,3 +1,4 @@
+import { formatUsd, toUsd } from "./data";
 import { adminDataCall } from "./skymate-backend.functions";
 import { skyMateCall } from "./skymate-backend.functions";
 import type { SkyMateAction } from "./skymate-actions";
@@ -59,4 +60,5 @@ export const fullName = (user: AdminUser | null | undefined) =>
   [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || user?.email || "SkyMate account";
 
 export const dateOnly = (value?: string | null) => (value ? value.slice(0, 10) : "—");
-export const money = (trip: AdminTrip) => (trip.budget === undefined || trip.budget === null ? "—" : `${trip.budget.toLocaleString()} ${trip.currency ?? ""}`.trim());
+/** A trip record keeps its own currency; the dashboard shows every budget in dollars. */
+export const money = (trip: AdminTrip) => (trip.budget === undefined || trip.budget === null ? "—" : formatUsd(toUsd(trip.budget, trip.currency)));

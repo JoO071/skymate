@@ -117,4 +117,31 @@ export const destinationById = (id: string) => DESTINATIONS.find((d) => d.id ===
 export const placeById = (id: string) => PLACES.find((p) => p.id === id);
 export const placesFor = (destId: string) => PLACES.filter((p) => p.destinationId === destId);
 export const countryOf = (destId: string): Country => COUNTRIES.find((c) => c.code === destinationById(destId)?.country) ?? { code: "IN", name: "India", flag: "🇮🇳", currency: "INR", symbol: "₹", language: "Hindi", blurb: "" };
-export const formatMoney = (amount: number, destId: string) => `${countryOf(destId).symbol}${Math.round(amount).toLocaleString("en-IN")}`;
+
+/**
+ * US dollars per one unit of each currency in the catalogue. The guide's prices and daily budgets
+ * are written in the local currency, so every amount is turned into dollars before it is shown.
+ * The rates are fixed on purpose: a price must not drift between two visits to the same page.
+ * Taken from open.er-api.com on 26 Dec 2026.
+ */
+const USD_PER_UNIT: Record<string, number> = {
+  USD: 1, EUR: 1.0703521, GBP: 1.27822644, CHF: 1.15847336,
+  EGP: 0.0185582, INR: 0.01075793, JPY: 0.00617532, IDR: 0.00005426,
+  LKR: 0.00300154, NPR: 0.00672372, THB: 0.02949953, VND: 0.00003848,
+  AED: 0.27229408, MVR: 0.06481057, SGD: 0.76975302, AUD: 0.65169591, NZD: 0.53911233,
+};
+
+/** A local amount in dollars. Unknown currencies pass through unchanged. */
+export const toUsd = (amount: number, currency?: string | null) => amount * (USD_PER_UNIT[(currency ?? "USD").toUpperCase()] ?? 1);
+
+/** A destination's local price in dollars. */
+export const usdFor = (amount: number, destId: string) => toUsd(amount, countryOf(destId).currency);
+
+/** Dollars, always with the $ sign and English digit grouping. Small amounts keep their cents. */
+export const formatUsd = (amount: number) => {
+  const value = Math.abs(amount) >= 100 ? Math.round(amount) : Math.round(amount * 100) / 100;
+  return `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+};
+
+/** Every price on the site is shown in US dollars, whatever the destination's own currency is. */
+export const formatMoney = (amount: number, destId: string) => formatUsd(usdFor(amount, destId));
